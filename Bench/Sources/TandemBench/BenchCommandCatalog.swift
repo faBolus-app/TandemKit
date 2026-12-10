@@ -229,10 +229,14 @@ public enum BenchCommandCatalog {
     /// a known read — the runner never fabricates a parameterized delivery/write instance this way.
     public static func makeReadInstance(_ name: String) -> Message? {
         guard let cmd = all.first(where: { $0.name == name }), cmd.lane == .read,
-            let type = typesByName[name]
+            !readsNeedingProfileID.contains(name), let type = typesByName[name]
         else { return nil }
         return type.init()
     }
+
+    /// Reads whose cargo names a profile from a ProfileStatus reply. Their `init()` carries no cargo, which
+    /// a pump rejects with op-77: that is how the T-1 sweep came to record both as rejected on P1.
+    public static let readsNeedingProfileID: Set<String> = ["IDPSettingsRequest", "IDPSegmentRequest"]
 
     // MARK: - Convenience slices (used by tests + the runner's summary)
 

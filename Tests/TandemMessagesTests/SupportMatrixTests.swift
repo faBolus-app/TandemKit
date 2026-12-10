@@ -42,6 +42,19 @@ import Testing
         #expect(m.entry(for: HistoryLogRequest(), unit: nil, model: .tslim, apiVersion: .v2_5).status == .supported)
     }
 
+    /// The profile reads are never pre-marked suspected: the sweep's op-77 came from empty cargo, and the
+    /// official apps send both to every t:slim. They go as ordinary untested reads, not one-a-connection probes.
+    @Test func profileReadsAreNeverPreMarked() {
+        let m = SupportMatrix()
+        let reads: [any Message] = [IDPSettingsRequest(idpId: 0), IDPSegmentRequest(idpId: 0, segmentIndex: 0)]
+        for api in [ApiVersion.v2_5, p2API, ApiVersion.v3_4] {
+            for read in reads {
+                let e = m.entry(for: read, unit: nil, model: .tslim, apiVersion: api)
+                #expect(e.status == .untested && !e.suspected, "\(type(of: read)) API \(api)")
+            }
+        }
+    }
+
     @Test func noClassEvidenceIsUntested() {
         let e = SupportMatrix().entry(for: LoadStatusRequest(), unit: nil, model: .tslim, apiVersion: .v3_4)
         #expect(e.status == .untested && !e.suspected && e.evidence.isEmpty)

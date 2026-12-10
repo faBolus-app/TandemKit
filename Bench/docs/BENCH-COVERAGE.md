@@ -5,6 +5,12 @@
 > link now learns what each pump supports itself, through careful probing recorded in `SupportMatrix`,
 > and refuses to send what a pump has rejected. This file records how the T-1 evidence was gathered;
 > for running the bench today see [`../README.md`](../README.md).
+>
+> **Correction (2026-12-10):** the T-1 rows for `IDPSettingsRequest` and `IDPSegmentRequest` (op-77 and a
+> dropped link) are no evidence. The sweep built every read with `init()`, which gives these two no cargo,
+> while they take a profile ID (and a segment index) from a ProfileStatus reply. `SupportMatrix` no longer
+> counts them, and the catalog no longer builds them without an ID. A retest builds them from a ProfileStatus
+> reply in a step of its own.
 
 A resumable, per-command coverage matrix for validating **every** TandemKit command across **every** pump
 
