@@ -789,6 +789,8 @@ public enum CGMSessionState: Sendable, Hashable {
     case startPending
     case active
     case stopPending
+    /// An id pumpX2 doesn't list. Build values with `init(id:)`: `.unknown(2)` written by hand has id 2
+    /// but isn't equal to `.active`.
     case unknown(Int)
 
     public init(id: Int) {
