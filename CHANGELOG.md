@@ -15,8 +15,8 @@ The profile reads are no longer held back on API 2.5 pumps. faBolus pins this re
 - `IDPSettingsRequest` and `IDPSegmentRequest` were suspected on every API 2.5 t:slim, from a bench sweep on
   P1 that sent them with no cargo (they take a profile ID, and a segment index, from a ProfileStatus reply).
   They now go out as ordinary untested reads, as t:connect sends them to every t:slim after each
-  ProfileStatus reply; a unit that rejects them is still recorded per unit. The bench no longer builds them
-  without a profile ID.
+  ProfileStatus reply. A unit that rejects one answers op-77 and, on API 2.5, drops the link once; that is
+  recorded for the unit and held back from then on. The bench no longer builds them without a profile ID.
 
 ## [0.16.0] — 2026-12-10
 
