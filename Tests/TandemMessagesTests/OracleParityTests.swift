@@ -86,6 +86,7 @@ struct OracleParityTests {
         ("ExtendedBolusStatusV2Request", ExtendedBolusStatusV2Request()),
         ("CGMStatusRequest", CGMStatusRequest()),
         ("CgmStatusV2Request", CgmStatusV2Request()),
+        ("CGMStatusCRequest", CGMStatusCRequest()),
         ("CGMHardwareInfoRequest", CGMHardwareInfoRequest())
     ]
 

@@ -285,6 +285,74 @@ import Testing
         #expect(msg.sessionActive == (id == 2))
     }
 
+    @Test(arguments: sessionStates) func cgmStatusCResponseSessionState(id: Int, state: CGMSessionState) throws {
+        let packets = try OracleRunner.encode(
+            txId: 35, messageName: "CGMStatusCResponse",
+            json: "[\(id), 461500000, 461400000, 3, 864000, 432000, 3, false, 1800, 600]"
+        ).packets
+        let msg = try #require(try parse(packets).message as? CGMStatusCResponse)
+        #expect(msg.sessionStateId == id)
+        #expect(msg.sessionState == state)
+        #expect(msg.sessionActive == (id == 2))
+    }
+
+    @Test func cgmStatusCResponseParses() throws {
+        // [sessionState, lastCal, sensorStarted, battery, duration, timeRemaining, sensorType, gracePeriod,
+        //  sensorWarmupDuration, remainingWarmupDuration]
+        let packets = try OracleRunner.encode(
+            txId: 35, messageName: "CGMStatusCResponse",
+            json: "[2, 461500000, 461400000, 3, 864000, 432000, 3, true, 1800, 65535]"
+        ).packets
+        let msg = try #require(try parse(packets).message as? CGMStatusCResponse)
+        #expect(msg.cargo.count == 24)
+        #expect(msg.sessionState == .active)
+        #expect(msg.lastCalibrationTimestamp == 461500000)
+        #expect(msg.sensorStartedTimestamp == 461400000)
+        #expect(msg.transmitterBatteryStatusId == 3)
+        #expect(msg.sessionDurationSeconds == 864000)
+        #expect(msg.sessionTimeRemainingSeconds == 432000)
+        #expect(msg.sensorType == .dexcomG7)
+        #expect(msg.gracePeriod)
+        #expect(msg.sensorWarmupDurationSeconds == 1800)
+        #expect(msg.remainingWarmupDurationSeconds == 65535)
+    }
+
+    /// Byte 18 in t:connect's `CGMType` numbering; pumpX2 encodes any id, and calls 4 UNKNOWN where
+    /// t:connect names it Libre 3.
+    static let sensorTypes: [(id: Int, type: CGMSensorType)] = [
+        (0, .notApplicable), (1, .dexcomG6), (2, .libre2), (3, .dexcomG7), (4, .libre3), (5, .unknown(5)),
+        (255, .unknown(255))
+    ]
+
+    @Test(arguments: sensorTypes) func cgmSensorTypeInFormsBAndC(id: Int, type: CGMSensorType) throws {
+        let b = try OracleRunner.encode(
+            txId: 33, messageName: "CgmStatusV2Response",
+            json: "[2, 461500000, 461400000, 2, 864000, 432000, \(id), false]"
+        ).packets
+        let c = try OracleRunner.encode(
+            txId: 35, messageName: "CGMStatusCResponse",
+            json: "[2, 461500000, 461400000, 2, 864000, 432000, \(id), false, 0, 0]"
+        ).packets
+        let msgB = try #require(try parse(b).message as? CgmStatusV2Response)
+        let msgC = try #require(try parse(c).message as? CGMStatusCResponse)
+        #expect(msgB.sensorType == type && msgC.sensorType == type)
+        #expect(msgB.sensorType.id == id && msgC.sensorType.id == id)
+    }
+
+    /// The secondary feature set (index 6), bit 0x200: dynamic CGM warm-up, which picks status C.
+    @Test func dynamicCGMWarmupIsReadFromTheSecondaryFeatureSetOnly() throws {
+        func features(index: Int, bitmask: Int) throws -> PumpFeaturesV2Response {
+            let packets = try OracleRunner.encode(
+                txId: 36, messageName: "PumpFeaturesV2Response", json: "[0, \(index), \(bitmask)]"
+            ).packets
+            return try #require(try parse(packets).message as? PumpFeaturesV2Response)
+        }
+        #expect(try features(index: 6, bitmask: 0x200 | 0x7).dynamicCGMWarmupSupported == true)
+        #expect(try features(index: 6, bitmask: 0x7).dynamicCGMWarmupSupported == false)
+        #expect(try features(index: 0, bitmask: 0x200).dynamicCGMWarmupSupported == nil)
+        #expect(try features(index: 2, bitmask: 0x200).dynamicCGMWarmupSupported == nil)
+    }
+
     @Test func cgmStatusV2ResponseParses() throws {
         // [sessionState, lastCal, sensorStarted, batteryStatus, duration, timeRemaining, sensorType, gracePeriod]
         let packets = try OracleRunner.encode(

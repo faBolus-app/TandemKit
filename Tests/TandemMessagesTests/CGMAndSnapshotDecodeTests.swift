@@ -188,6 +188,29 @@ import Testing
         #expect(CGMSessionState(id: 7) == .unknown(7))
     }
 
+    /// Status C is status B's 20 bytes, then the sensor's warm-up and the warm-up left (uint16 each), as
+    /// t:connect's `CGMStatusResponseC` reads them.
+    @Test func cgmStatusCAddsTheWarmUpToStatusB() {
+        var cargo = [UInt8](repeating: 0, count: 24)
+        cargo[0] = 1
+        cargo.replaceSubrange(14..<18, with: [0x10, 0x0E, 0, 0])  // 3600 s left
+        cargo[18] = 4
+        cargo.replaceSubrange(20..<24, with: [0x08, 0x07, 0x2C, 0x01])  // 1800 s, 300 s
+        let c = CGMStatusCResponse(cargo: cargo)
+        #expect(c.sessionState == .startPending && !c.sessionActive)
+        #expect(c.sessionTimeRemainingSeconds == 3600)
+        #expect(c.sensorType == .libre3)
+        #expect(c.sensorWarmupDurationSeconds == 1800 && c.remainingWarmupDurationSeconds == 300)
+        #expect(CGMStatusCRequest.props.opCode == 204 && CGMStatusCRequest.props.responseOpCode == 205)
+        #expect(!CGMStatusCRequest.props.signed)
+    }
+
+    @Test func theCGMSensorTypesAreNamed() {
+        let named: [CGMSensorType] = [.notApplicable, .dexcomG6, .libre2, .dexcomG7, .libre3]
+        #expect((0...4).map { CGMSensorType(id: $0) } == named)
+        #expect(CGMSensorType(id: 5) == .unknown(5))
+    }
+
     @Test func theGracePeriodAlertsAreNamed() {
         #expect(CGMAlertStatusResponse.name(for: 31)?.title == "Grace period started")
         #expect(CGMAlertStatusResponse.name(for: 32)?.title == "Grace period ending")
