@@ -146,6 +146,9 @@ public enum BenchCoverage {
             if cmd.requiresCGM && !cfg.cgmPresent {
                 return .deferred("needs a CGM-present session (PUMP_CGM_PRESENT=1)")
             }
+            if BenchCommandCatalog.readsNeedingProfileID.contains(cmd.name) {
+                return .deferred("needs a profile ID from a ProfileStatus reply — the generic sweep can't build it")
+            }
             // A read pumps of this class rejected with op-77 and a dropped link is not swept: one
             // careful probe at a time (`probe`), or the sweep costs a connection per command.
             let key = MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)

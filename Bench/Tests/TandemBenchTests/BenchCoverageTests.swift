@@ -189,6 +189,9 @@ import TandemMessages
         #expect(BenchCommandCatalog.makeReadInstance("InsulinStatusRequest") != nil)
         #expect(BenchCommandCatalog.makeReadInstance("InitiateBolusRequest") == nil)
         #expect(BenchCommandCatalog.makeReadInstance("NotARealRequest") == nil)
+        // Profile reads need an ID from ProfileStatus; an empty cargo is what the pump rejected.
+        #expect(BenchCommandCatalog.makeReadInstance("IDPSettingsRequest") == nil)
+        #expect(BenchCommandCatalog.makeReadInstance("IDPSegmentRequest") == nil)
     }
 }
 

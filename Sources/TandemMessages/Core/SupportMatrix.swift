@@ -287,9 +287,13 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
             [
                 LoadStatusRequest.self, ExtendedBolusStatusV2Request.self, TempRateStatusRequest.self,
                 BasalIQStatusRequest.self, BasalIQSettingsRequest.self, BasalIQAlertInfoRequest.self,
-                BleSoftwareInfoRequest.self, SecretMenuRequest.self, IDPSettingsRequest.self,
-                IDPSegmentRequest.self, CreateHistoryLogRequest.self, StreamDataReadinessRequest.self
+                BleSoftwareInfoRequest.self, SecretMenuRequest.self, CreateHistoryLogRequest.self,
+                StreamDataReadinessRequest.self
             ], .unsupported, .bench, p1, "op-77 and a link drop in the T-1 bench sweep on P1")
+        // IDPSettings and IDPSegment carry no class evidence. The T-1 sweep drew op-77 for both, but it sent
+        // them with an empty cargo (they take 1 and 2 bytes), the way it also "failed" HistoryLog. t:connect
+        // sends both to every t:slim after each ProfileStatus reply, with no API check, and Mobi on every
+        // connect, so they go out as ordinary untested reads.
         add(
             [GetG6TransmitterHardwareInfoRequest.self, GetSavedG7PairingCodeRequest.self], .unsupported, .bench, p1,
             "op-77 and a link drop on P1 with no CGM sensor paired; may differ with one")
