@@ -205,6 +205,16 @@ import Testing
         #expect(!CGMStatusCRequest.props.signed)
     }
 
+    /// Status C is gated at Mobi API 3.8, pumpX2's floor: below it the request is refused before a byte is
+    /// built, and status B is the read to send.
+    @Test func cgmStatusCIsRefusedBelowAPI38() {
+        let props = CGMStatusCRequest.props
+        #expect(!props.isSupported(onModel: .tslim, apiVersion: .v3_4))
+        #expect(!props.isSupported(onModel: .mobi, apiVersion: .mobi_v3_6))
+        #expect(props.isSupported(onModel: .mobi, apiVersion: .mobi_v3_8))
+        #expect(props.isSupported(onModel: .tslim, apiVersion: ApiVersion(major: 4, minor: 1)))
+    }
+
     @Test func theCGMSensorTypesAreNamed() {
         let named: [CGMSensorType] = [.notApplicable, .dexcomG6, .libre2, .dexcomG7, .libre3]
         #expect((0...4).map { CGMSensorType(id: $0) } == named)

@@ -10,8 +10,9 @@ git tags (`vX.Y.Z`).
 
 - CGM status C: `CGMStatusCRequest` (op 204) and `CGMStatusCResponse` (op 205, 24 bytes), status B's fields
   with the sensor's warm-up and the warm-up left. t:connect reads it in place of B on a pump with dynamic CGM
-  warm-up, which `PumpFeaturesV2Response.dynamicCGMWarmupSupported` reads from the secondary feature set
-  (index 6, bit 0x200). The request is gated at Mobi API 3.8, as pumpX2 gates it.
+  warm-up. `PumpFeaturesV2Response.dynamicCGMWarmupSupported` reads t:connect's bit of that name from the
+  secondary feature set (index 6, bit 0x200); that this bit sets the flag t:connect checks is matched by name.
+  The request is gated at Mobi API 3.8, as pumpX2 gates it.
 - `CGMSensorType` (`notApplicable`, `dexcomG6`, `libre2`, `dexcomG7`, `libre3`, `unknown(Int)`) and
   `sensorType` on `CgmStatusV2Response` and `CGMStatusCResponse`, in t:connect's `CGMType` numbering.
 

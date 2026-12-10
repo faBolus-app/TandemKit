@@ -2816,9 +2816,10 @@ public struct PumpFeaturesV2Response: ResponseMessage {
     public var isMainFeatureSet: Bool { supportedFeatureIndexId == 0 }
     /// Index 6, the secondary feature set. t:connect asks a pump at API 3.2 or later for it.
     public var isSecondaryFeatureSet: Bool { supportedFeatureIndexId == 6 }
-    /// The secondary set's bit 9 (0x200), t:connect's `SecondaryFeaturesBitmask.isDynamicCGMWarmupSupported`;
-    /// with it, t:connect reads CGM status C in place of B. pumpX2 names only the set's bits 0 to 2. `nil` for
-    /// a reply about another set.
+    /// The secondary set's bit 9 (0x200), t:connect's `SecondaryFeaturesBitmask.isDynamicCGMWarmupSupported`.
+    /// t:connect reads CGM status C in place of B when `PumpModel.isDynamicCGMWarmupSupported` is set; that the
+    /// flag comes from this bit is matched by name, because its setter isn't in t:connect's Java. pumpX2 names
+    /// only the set's bits 0 to 2. `nil` for a reply about another set.
     public var dynamicCGMWarmupSupported: Bool? {
         isSecondaryFeatureSet ? pumpFeaturesBitmask & 0x200 != 0 : nil
     }
