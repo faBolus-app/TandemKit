@@ -187,6 +187,14 @@ public struct CgmStatusV2Request: EmptyCurrentStatusRequest {
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { self.cargo = [] }
 }
+public struct CGMStatusCRequest: EmptyCurrentStatusRequest {
+    // CGM status C (204 -> 205): status B with the sensor warm-up appended. t:connect asks for it in place of B
+    // when the pump reports dynamic CGM warm-up (`PumpFeaturesV2Response.dynamicCGMWarmupSupported`), which its
+    // CGM info screen logs as pump API 4.1 or later. pumpX2 gates it at Mobi API 3.8.
+    public static let props = statusProps(0xCC, minApi: .mobi_v3_8)
+    public var cargo: [UInt8] = []
+    public init(emptyCargo: Void = ()) { self.cargo = [] }
+}
 public struct CGMHardwareInfoRequest: EmptyCurrentStatusRequest {
     public static let props = statusProps(96)  // response 97
     public var cargo: [UInt8] = []

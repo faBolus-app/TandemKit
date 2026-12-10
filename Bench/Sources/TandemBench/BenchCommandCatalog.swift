@@ -158,7 +158,7 @@ public enum BenchCommandCatalog {
         MalfunctionStatusRequest.self, ProfileStatusRequest.self, CurrentActiveIdpValuesRequest.self,
         GlobalMaxBolusSettingsRequest.self, BasalLimitSettingsRequest.self, ControlIQInfoV1Request.self,
         PumpFeaturesV1Request.self, LoadStatusRequest.self, ExtendedBolusStatusV2Request.self,
-        CGMStatusRequest.self, CgmStatusV2Request.self, CGMHardwareInfoRequest.self,
+        CGMStatusRequest.self, CgmStatusV2Request.self, CGMStatusCRequest.self, CGMHardwareInfoRequest.self,
         CurrentBatteryV1Request.self, CurrentEGVGuiDataRequest.self, ExtendedBolusStatusRequest.self,
         LastBolusStatusRequest.self, LastBolusStatusV3Request.self, TempRateRequest.self,
         TempRateStatusRequest.self, RemindersRequest.self, ControlIQSleepScheduleRequest.self,

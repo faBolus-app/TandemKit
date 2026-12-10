@@ -875,6 +875,86 @@ public struct CgmStatusV2Response: ResponseMessage {
     public var sessionState: CGMSessionState { CGMSessionState(id: sessionStateId) }
     /// True only for SESSION_ACTIVE (2). Start pending (1) is false; read `sessionState` for it.
     public var sessionActive: Bool { sessionState == .active }
+    /// Byte 18 as t:connect names it.
+    public var sensorType: CGMSensorType { CGMSensorType(id: cgmSensorTypeId) }
+}
+
+/// The CGM the pump runs a session with, byte 18 of `CgmStatusV2Response` and `CGMStatusCResponse`. The ids
+/// are t:connect's `CGMType` (0 not applicable, 1 Dexcom G6, 2 FreeStyle Libre 2, 3 Dexcom G7, 4 FreeStyle
+/// Libre 3). pumpX2's `CgmSensorType` agrees on 0 to 3 and calls 4 UNKNOWN. Any other id is `unknown(id)`.
+public enum CGMSensorType: Sendable, Hashable {
+    case notApplicable
+    case dexcomG6
+    case libre2
+    case dexcomG7
+    case libre3
+    /// An id neither app lists. Build values with `init(id:)`: `.unknown(3)` written by hand has id 3 but
+    /// isn't equal to `.dexcomG7`.
+    case unknown(Int)
+
+    public init(id: Int) {
+        switch id {
+        case 0: self = .notApplicable
+        case 1: self = .dexcomG6
+        case 2: self = .libre2
+        case 3: self = .dexcomG7
+        case 4: self = .libre3
+        default: self = .unknown(id)
+        }
+    }
+
+    /// The id on the wire.
+    public var id: Int {
+        switch self {
+        case .notApplicable: 0
+        case .dexcomG6: 1
+        case .libre2: 2
+        case .dexcomG7: 3
+        case .libre3: 4
+        case .unknown(let id): id
+        }
+    }
+}
+
+/// CGM session status, form C: form B's 20 bytes with the sensor warm-up appended.
+/// `response/currentStatus/CGMStatusCResponse` (op 205, 24B), t:connect's `CGMStatusResponseC`. Form B's
+/// fields at form B's offsets, then sensorWarmupDurationSeconds uint16@20 and
+/// remainingWarmupDurationSeconds uint16@22.
+public struct CGMStatusCResponse: ResponseMessage {
+    public static let props = MessageProps(opCode: 205, size: 24, type: .response, characteristic: .currentStatus)
+    public var cargo: [UInt8]
+    public private(set) var sessionStateId = 0
+    public private(set) var lastCalibrationTimestamp = 0
+    public private(set) var sensorStartedTimestamp = 0
+    public private(set) var transmitterBatteryStatusId = 0
+    public private(set) var sessionDurationSeconds = 0
+    public private(set) var sessionTimeRemainingSeconds = 0
+    public private(set) var cgmSensorTypeId = 0
+    public private(set) var gracePeriod = false
+    public private(set) var sensorWarmupDurationSeconds = 0
+    public private(set) var remainingWarmupDurationSeconds = 0
+    public init() { cargo = [] }
+    public init(cargo raw: [UInt8]) {
+        cargo = raw
+        guard raw.count >= 24 else { return }
+        sessionStateId = Int(raw[0])
+        lastCalibrationTimestamp = Int(Bytes.readUint32(raw, 1))
+        sensorStartedTimestamp = Int(Bytes.readUint32(raw, 5))
+        transmitterBatteryStatusId = Int(raw[9])
+        sessionDurationSeconds = Int(Bytes.readUint32(raw, 10))
+        sessionTimeRemainingSeconds = Int(Bytes.readUint32(raw, 14))
+        cgmSensorTypeId = Int(raw[18])
+        gracePeriod = raw[19] != 0
+        sensorWarmupDurationSeconds = Bytes.readShort(raw, 20)
+        remainingWarmupDurationSeconds = Bytes.readShort(raw, 22)
+    }
+    public mutating func parse(_ raw: [UInt8]) { self = CGMStatusCResponse(cargo: raw) }
+    /// Byte 0 as pumpX2 names it.
+    public var sessionState: CGMSessionState { CGMSessionState(id: sessionStateId) }
+    /// True only for SESSION_ACTIVE (2). Start pending (1) is false; read `sessionState` for it.
+    public var sessionActive: Bool { sessionState == .active }
+    /// Byte 18 as t:connect names it.
+    public var sensorType: CGMSensorType { CGMSensorType(id: cgmSensorTypeId) }
 }
 
 /// CGM transmitter/sensor hardware identifier string. `response/currentStatus/CGMHardwareInfoResponse`
@@ -2730,8 +2810,19 @@ public struct PumpFeaturesV2Response: ResponseMessage {
     }
     public mutating func parse(_ raw: [UInt8]) { self = PumpFeaturesV2Response(cargo: raw) }
 
-    /// Index 0 is the main feature set (V1's bits); index 1 is the control set, whose bits mean other things.
+    /// Index 0 is the main feature set (V1's bits); the other indexes (pumpX2's `SupportedFeatureIndex`: 1
+    /// Control-IQ Pro, 2 control, 3 Control-IQ, 4 Dexcom, 5 Abbott, 6 secondary) are sets whose bits mean
+    /// other things.
     public var isMainFeatureSet: Bool { supportedFeatureIndexId == 0 }
+    /// Index 6, the secondary feature set. t:connect asks a pump at API 3.2 or later for it.
+    public var isSecondaryFeatureSet: Bool { supportedFeatureIndexId == 6 }
+    /// The secondary set's bit 9 (0x200), t:connect's `SecondaryFeaturesBitmask.isDynamicCGMWarmupSupported`.
+    /// t:connect reads CGM status C in place of B when `PumpModel.isDynamicCGMWarmupSupported` is set; that the
+    /// flag comes from this bit is matched by name, because its setter isn't in t:connect's Java. pumpX2 names
+    /// only the set's bits 0 to 2. `nil` for a reply about another set.
+    public var dynamicCGMWarmupSupported: Bool? {
+        isSecondaryFeatureSet ? pumpFeaturesBitmask & 0x200 != 0 : nil
+    }
     /// The main set's bit 28, the pump supporting control over Bluetooth (V1's `blePumpControlSupported`);
     /// `nil` for a reply about another set, where bit 28 is something else.
     public var blePumpControlSupported: Bool? { isMainFeatureSet ? pumpFeaturesBitmask & (1 << 28) != 0 : nil }

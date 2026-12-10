@@ -111,6 +111,7 @@ public enum ResponseParser {
         add(ExtendedBolusStatusV2Response.self)
         add(CGMStatusResponse.self)
         add(CgmStatusV2Response.self)
+        add(CGMStatusCResponse.self)
         add(CGMHardwareInfoResponse.self)
         add(HomeScreenMirrorResponse.self)
         add(TempRateStatusResponse.self)
