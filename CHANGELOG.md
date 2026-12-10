@@ -6,6 +6,11 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [0.15.0] — 2026-12-10
+
+The CGM session state: `sessionActive` now means SESSION_ACTIVE, and `sessionState` names every state.
+faBolus pins this release.
+
 ### Added
 
 - `CGMSessionState` (`stopped`, `startPending`, `active`, `stopPending`, `unknown(Int)`), and
@@ -295,7 +300,8 @@ firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatical
   `TandemBLE` (the CoreBluetooth central), with every outgoing message byte-exact against pumpx2's
   `cliparser` oracle. A signed 0.10 U saline bolus was delivered on a pump.
 
-[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/faBolus-app/TandemKit/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/faBolus-app/TandemKit/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/faBolus-app/TandemKit/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/faBolus-app/TandemKit/compare/v0.11.0...v0.12.0
