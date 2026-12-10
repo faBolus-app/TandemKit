@@ -6,10 +6,22 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [0.16.1] — 2026-12-10
+
+The profile reads are no longer held back on API 2.5 pumps. faBolus pins this release.
+
+### Fixed
+
+- `IDPSettingsRequest` and `IDPSegmentRequest` were suspected on every API 2.5 t:slim, from a bench sweep on
+  P1 that sent them with no cargo (they take a profile ID, and a segment index, from a ProfileStatus reply).
+  They now go out as ordinary untested reads, as t:connect sends them to every t:slim after each
+  ProfileStatus reply; a unit that rejects them is still recorded per unit. The bench no longer builds them
+  without a profile ID.
+
 ## [0.16.0] — 2026-12-10
 
 CGM status C: the sensor's time left and warm-up on pumps where t:connect reads it in place of status B, and
-the CGM's type, Libre 3 among them. faBolus pins this release.
+the CGM's type, Libre 3 among them.
 
 ### Added
 
@@ -314,7 +326,8 @@ firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatical
   `TandemBLE` (the CoreBluetooth central), with every outgoing message byte-exact against pumpx2's
   `cliparser` oracle. A signed 0.10 U saline bolus was delivered on a pump.
 
-[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/faBolus-app/TandemKit/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/faBolus-app/TandemKit/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/faBolus-app/TandemKit/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/faBolus-app/TandemKit/compare/v0.13.0...v0.14.0
