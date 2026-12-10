@@ -247,21 +247,52 @@ import Testing
     @Test func cgmStatusResponseParses() throws {
         // [sessionStateId, lastCalibrationTimestamp, sensorStartedTimestamp, transmitterBatteryStatusId]
         let packets = try OracleRunner.encode(
-            txId: 32, messageName: "CGMStatusResponse", json: "[1, 461500000, 461400000, 2]"
+            txId: 32, messageName: "CGMStatusResponse", json: "[2, 461500000, 461400000, 2]"
         ).packets
         let msg = try #require(try parse(packets).message as? CGMStatusResponse)
-        #expect(msg.sessionStateId == 1)
+        #expect(msg.sessionStateId == 2)
+        #expect(msg.sessionState == .active)
         #expect(msg.sessionActive)
         #expect(msg.transmitterBatteryStatusId == 2)
+    }
+
+    /// Byte 0 in pumpX2's `CGMStatusResponse.SessionState` numbering, every state and two it doesn't
+    /// list. Only SESSION_ACTIVE (2) is active; start pending (1) is a state of its own.
+    static let sessionStates: [(id: Int, state: CGMSessionState)] = [
+        (0, .stopped), (1, .startPending), (2, .active), (3, .stopPending), (4, .unknown(4)), (255, .unknown(255))
+    ]
+
+    @Test(arguments: sessionStates) func cgmStatusResponseSessionState(id: Int, state: CGMSessionState) throws {
+        let packets = try OracleRunner.encode(
+            txId: 32, messageName: "CGMStatusResponse", json: "[\(id), 461500000, 461400000, 2]"
+        ).packets
+        let msg = try #require(try parse(packets).message as? CGMStatusResponse)
+        #expect(msg.sessionStateId == id)
+        #expect(msg.sessionState == state)
+        #expect(msg.sessionState.id == id)
+        #expect(msg.sessionActive == (id == 2))
+    }
+
+    @Test(arguments: sessionStates) func cgmStatusV2ResponseSessionState(id: Int, state: CGMSessionState) throws {
+        let packets = try OracleRunner.encode(
+            txId: 33, messageName: "CgmStatusV2Response",
+            json: "[\(id), 461500000, 461400000, 2, 864000, 432000, 1, false]"
+        ).packets
+        let msg = try #require(try parse(packets).message as? CgmStatusV2Response)
+        #expect(msg.sessionStateId == id)
+        #expect(msg.sessionState == state)
+        #expect(msg.sessionState.id == id)
+        #expect(msg.sessionActive == (id == 2))
     }
 
     @Test func cgmStatusV2ResponseParses() throws {
         // [sessionState, lastCal, sensorStarted, batteryStatus, duration, timeRemaining, sensorType, gracePeriod]
         let packets = try OracleRunner.encode(
             txId: 33, messageName: "CgmStatusV2Response",
-            json: "[1, 461500000, 461400000, 2, 864000, 432000, 1, true]"
+            json: "[2, 461500000, 461400000, 2, 864000, 432000, 1, true]"
         ).packets
         let msg = try #require(try parse(packets).message as? CgmStatusV2Response)
+        #expect(msg.sessionState == .active)
         #expect(msg.sessionActive)
         #expect(msg.sessionDurationSeconds == 864000)
         #expect(msg.cgmSensorTypeId == 1)

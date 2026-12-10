@@ -6,6 +6,19 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Added
+
+- `CGMSessionState` (`stopped`, `startPending`, `active`, `stopPending`, `unknown(Int)`), and
+  `sessionState` on `CGMStatusResponse` and `CgmStatusV2Response`: byte 0 in pumpX2's
+  `CGMStatusResponse.SessionState` numbering, which t:connect's `SessionStateEnum` matches.
+
+### Fixed
+
+- `sessionActive` on `CGMStatusResponse` and `CgmStatusV2Response` was true for state 1, which pumpX2 and
+  t:connect call START_PENDING, and false for 2, SESSION_ACTIVE. It is now true only for 2 (a behavior
+  change for anyone reading it). t:connect's Control-IQ display counts start pending as a session too, so
+  an app that needs both reads `sessionState`.
+
 ## [0.14.0] — 2026-11-15
 
 The link review: a reconnect cooldown that holds in the background, an unanswered subscription that can no
