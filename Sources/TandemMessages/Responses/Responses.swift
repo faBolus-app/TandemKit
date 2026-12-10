@@ -777,6 +777,42 @@ public struct ExtendedBolusStatusV2Response: ResponseMessage {
     public var requestedUnits: Double { Double(requestedVolume) / 1000.0 }
 }
 
+/// The CGM session's state, byte 0 of `CGMStatusResponse` and `CgmStatusV2Response`. The ids are pumpX2's
+/// `CGMStatusResponse.SessionState` (SESSION_STOPPED 0, SESSION_START_PENDING 1, SESSION_ACTIVE 2,
+/// SESSION_STOP_PENDING 3), which t:connect's `SessionStateEnum` matches; `CgmStatusV2Response.SessionState`
+/// numbers 0 to 3 the same way. Any other id is `unknown(id)`, never a guess.
+///
+/// Start pending is not active: t:connect's Control-IQ display counts both as a session, so an app that
+/// needs to tell them apart reads this, not `sessionActive`.
+public enum CGMSessionState: Sendable, Hashable {
+    case stopped
+    case startPending
+    case active
+    case stopPending
+    case unknown(Int)
+
+    public init(id: Int) {
+        switch id {
+        case 0: self = .stopped
+        case 1: self = .startPending
+        case 2: self = .active
+        case 3: self = .stopPending
+        default: self = .unknown(id)
+        }
+    }
+
+    /// The id on the wire.
+    public var id: Int {
+        switch self {
+        case .stopped: 0
+        case .startPending: 1
+        case .active: 2
+        case .stopPending: 3
+        case .unknown(let id): id
+        }
+    }
+}
+
 /// CGM session status. `response/currentStatus/CGMStatusResponse` (op 81, 10B). sessionStateId@0,
 /// lastCalibrationTimestamp uint32@1, sensorStartedTimestamp uint32@5, transmitterBatteryStatusId@9.
 public struct CGMStatusResponse: ResponseMessage {
@@ -796,8 +832,10 @@ public struct CGMStatusResponse: ResponseMessage {
         transmitterBatteryStatusId = Int(raw[9])
     }
     public mutating func parse(_ raw: [UInt8]) { self = CGMStatusResponse(cargo: raw) }
-    /// sessionStateId 1 = active (per upstream SessionState).
-    public var sessionActive: Bool { sessionStateId == 1 }
+    /// Byte 0 as pumpX2 names it.
+    public var sessionState: CGMSessionState { CGMSessionState(id: sessionStateId) }
+    /// True only for SESSION_ACTIVE (2). Start pending (1) is false; read `sessionState` for it.
+    public var sessionActive: Bool { sessionState == .active }
 }
 
 /// CGM session status, v2 (adds session duration/remaining, sensor type, grace period).
@@ -830,7 +868,11 @@ public struct CgmStatusV2Response: ResponseMessage {
         gracePeriod = (raw[19] & 0xFF) != 0
     }
     public mutating func parse(_ raw: [UInt8]) { self = CgmStatusV2Response(cargo: raw) }
-    public var sessionActive: Bool { sessionStateId == 1 }
+    /// Byte 0 as pumpX2 names it. pumpX2's own `CgmStatusV2Response.SessionState` calls every other id
+    /// UNKNOWN; here it is `unknown(id)`.
+    public var sessionState: CGMSessionState { CGMSessionState(id: sessionStateId) }
+    /// True only for SESSION_ACTIVE (2). Start pending (1) is false; read `sessionState` for it.
+    public var sessionActive: Bool { sessionState == .active }
 }
 
 /// CGM transmitter/sensor hardware identifier string. `response/currentStatus/CGMHardwareInfoResponse`

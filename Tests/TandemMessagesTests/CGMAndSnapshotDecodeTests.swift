@@ -173,6 +173,21 @@ import Testing
         #expect(b.sessionTimeRemainingSeconds == 3600 && b.gracePeriod)
     }
 
+    /// Byte 0 is pumpX2's SessionState: 1 is start pending, and only 2 is active, in both forms.
+    @Test func startPendingIsNotAnActiveSession() {
+        for (id, state) in [(0, CGMSessionState.stopped), (1, .startPending), (2, .active), (3, .stopPending)] {
+            var a = [UInt8](repeating: 0, count: 10)
+            a[0] = UInt8(id)
+            var b = [UInt8](repeating: 0, count: 20)
+            b[0] = UInt8(id)
+            #expect(CGMStatusResponse(cargo: a).sessionState == state)
+            #expect(CgmStatusV2Response(cargo: b).sessionState == state)
+            #expect(CGMStatusResponse(cargo: a).sessionActive == (id == 2))
+            #expect(CgmStatusV2Response(cargo: b).sessionActive == (id == 2))
+        }
+        #expect(CGMSessionState(id: 7) == .unknown(7))
+    }
+
     @Test func theGracePeriodAlertsAreNamed() {
         #expect(CGMAlertStatusResponse.name(for: 31)?.title == "Grace period started")
         #expect(CGMAlertStatusResponse.name(for: 32)?.title == "Grace period ending")
