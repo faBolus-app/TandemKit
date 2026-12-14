@@ -98,6 +98,9 @@ public struct LinkState: Sendable {
 public struct ReconnectLadder: Sendable, Equatable {
     /// Failures in a row since the link last held.
     public internal(set) var flaps = 0
+    /// Drops of an authenticated link since the link last held, toward `connectionUnstable`. Unlike `flaps`,
+    /// failed connects and empty rescans don't count.
+    public internal(set) var readyDrops = 0
     /// Whether `connectionUnstable` was reported and not yet followed by `connectionRestored`.
     public internal(set) var reportedUnstable = false
     /// Drops during authentication of a first JPAKE pairing, toward `LinkFailure.pairingDropped`.

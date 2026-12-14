@@ -261,8 +261,8 @@ public final class PumpConnection {
             linkLog.log(
                 "link closed reason=\(String(describing: reason), privacy: .public) up=\(span.duration, privacy: .public)s held=\(span.held, privacy: .public) flaps=\(span.flapsAfter, privacy: .public)"
             )
-        case .connectionUnstable(let flaps):
-            linkLog.log("link unstable flaps=\(flaps, privacy: .public)")
+        case .connectionUnstable(let drops):
+            linkLog.log("link unstable drops=\(drops, privacy: .public)")
         default:
             break
         }

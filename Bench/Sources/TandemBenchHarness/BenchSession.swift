@@ -197,8 +197,8 @@ final class BenchSession {
             say(
                 "closed: \(reason) after \(String(format: "%.1f", span.duration)) s, held=\(span.held), flaps=\(span.flapsAfter)"
             )
-        case .connectionUnstable(let flaps):
-            say("connection unstable after \(flaps) flaps")
+        case .connectionUnstable(let drops):
+            say("connection unstable after \(drops) drops of a ready link")
         case .connectionRestored:
             say("connection restored")
         case .supportMatrixChanged(let matrix):

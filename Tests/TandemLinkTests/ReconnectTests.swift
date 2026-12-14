@@ -146,22 +146,90 @@ import TandemMessages
         #expect(h.state.ladder.flaps == 0)
     }
 
+    func unstableReports(_ h: LinkHarness) -> Int {
+        h.allEvents.filter { if case .connectionUnstable = $0 { return true } else { return false } }.count
+    }
+
+    /// Three drops of an authenticated link before it holds: the link keeps coming back and going.
     @Test func connectionRestoredFollowsUnstableOnceTheLinkHolds() {
+        var h = LinkHarness()
+        h.makeReady()
+        for _ in 0..<3 {
+            h.advance(by: 2)
+            h.apply(.disconnected(peripheralID: Self.id, drop))
+            h.advance(by: 30)
+            h.connectAndAuthenticate()
+            h.answerHandshake()
+        }
+        #expect(h.allEvents.contains(.connectionUnstable(drops: 3)))
+        #expect(unstableReports(h) == 1)
+        h.advance(by: 10)
+        #expect(h.allEvents.last == .connectionRestored)
+        #expect(h.state.ladder.readyDrops == 0)
+    }
+
+    /// Out of reach, connects fail: the ladder backs off, but the link never came back, so it isn't unstable.
+    @Test func failedConnectsAreNotUnstable() {
         var h = LinkHarness()
         h.apply(.power(.poweredOn))
         h.apply(
             .connect(
                 PumpTarget(peripheralID: Self.id, model: .tslim, credentials: .legacy(code: LinkHarness.legacyCode)),
                 SupportMatrix()))
-        for _ in 0..<3 {
+        for _ in 0..<10 {
             h.apply(.connectFailed(peripheralID: Self.id, drop))
             h.advance(by: 30)
         }
-        #expect(h.allEvents.contains(.connectionUnstable(flaps: 3)))
-        h.connectAndAuthenticate()
-        h.answerHandshake()
-        h.advance(by: 10)
-        #expect(h.allEvents.last == .connectionRestored)
+        #expect(h.state.ladder.flaps == 10)
+        #expect(unstableReports(h) == 0)
+    }
+
+    /// The pump walked out of range after the link held: the drop and the failed connects after it are one
+    /// link going down, not a link that can't hold.
+    @Test func goingOutOfRangeIsNotUnstable() {
+        var h = LinkHarness()
+        h.makeReady()
+        h.advance(by: 60)
+        h.apply(.disconnected(peripheralID: Self.id, BluetoothError(domain: "CBErrorDomain", code: 6)))
+        for _ in 0..<10 {
+            h.advance(by: 30)
+            h.apply(.connectFailed(peripheralID: Self.id, drop))
+        }
+        #expect(h.state.ladder.readyDrops == 1)
+        #expect(unstableReports(h) == 0)
+    }
+
+    /// A link that held while the app was suspended (the hold applied when it wakes) starts the count again:
+    /// its drop is the first of a new run, not the third of the old one.
+    @Test func aDropAfterASuspendedHoldStartsTheCountAgain() {
+        var h = LinkHarness()
+        h.makeReady()
+        for _ in 0..<2 {
+            h.advance(by: 2)
+            h.apply(.disconnected(peripheralID: Self.id, drop))
+            h.advance(by: 30)
+            h.connectAndAuthenticate()
+            h.answerHandshake()
+        }
+        #expect(h.state.ladder.readyDrops == 2)
+        h.sleep(for: 60)
+        h.apply(.disconnected(peripheralID: Self.id, drop))
+        #expect(h.state.ladder.readyDrops == 1)
+        #expect(unstableReports(h) == 0)
+    }
+
+    /// Drops while connecting or authenticating, before the link was ready, aren't counted either.
+    @Test func dropsBeforeReadyAreNotUnstable() {
+        var h = LinkHarness()
+        h.makeReady()
+        h.advance(by: 60)
+        h.apply(.disconnected(peripheralID: Self.id, drop))
+        for _ in 0..<5 {
+            h.advance(by: 30)
+            h.apply(.connected(peripheralID: Self.id, name: "tslim X2 ***693"))
+            h.apply(.disconnected(peripheralID: Self.id, drop))
+        }
+        #expect(unstableReports(h) == 0)
     }
 
     @Test func rescanNeverResetsTheLadder() {

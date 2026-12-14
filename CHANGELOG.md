@@ -6,6 +6,14 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Changed
+
+- `connectionUnstable` counts only drops of a link that was ready (authenticated, handshake done), in a row
+  with no hold between: `connectionUnstable(drops:)` and `LinkConfiguration.unstableAfterDrops` replace
+  `connectionUnstable(flaps:)` and `unstableAfterFlaps`. A connect that fails or a rescan that finds nothing
+  is a pump out of reach, not a link that can't hold, and no longer counts; it was raising the report about a
+  minute and a half after the phone and pump were apart. The reconnect ladder and its cooldowns are unchanged.
+
 ## [0.16.1] — 2026-12-10
 
 The profile reads are no longer held back on API 2.5 pumps. faBolus pins this release.

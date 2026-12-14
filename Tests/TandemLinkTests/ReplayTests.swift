@@ -48,7 +48,7 @@ import TandemMessages
                 case .emit(.ready): trace.append("ready")
                 case .emit(.disconnected(let reason, let span)):
                     trace.append("closed \(describe(reason)) held=\(span.held) flaps=\(span.flapsAfter)")
-                case .emit(.connectionUnstable(let flaps)): trace.append("unstable \(flaps)")
+                case .emit(.connectionUnstable(let drops)): trace.append("unstable \(drops)")
                 case .emit(.connectionRestored): trace.append("restored")
                 case .transport(.cancelConnection): trace.append("cancel")
                 default: break

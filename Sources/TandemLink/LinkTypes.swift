@@ -32,8 +32,10 @@ public struct LinkConfiguration: Sendable, Equatable {
     /// error, which is how a connect fails there.
     public var cooldownAfterFailedConnect: Double = 10
     public var cooldownCap: Double = 30
-    /// Flaps in a row before `connectionUnstable` is reported. Guess.
-    public var unstableAfterFlaps = 3
+    /// Drops of an authenticated link, in a row with no hold between, before `connectionUnstable` is reported.
+    /// A connect that fails or a rescan that finds nothing isn't one: that's a pump out of reach, which the
+    /// caller already tells from the link being down, not a link that keeps coming back and going. Guess.
+    public var unstableAfterDrops = 3
     /// Drops during authentication of a first JPAKE pairing that end it as `pairingDropped`: one retry for
     /// the radio, then the code is taken as wrong. Guess, from Mobi taking one drop there as a wrong code.
     public var pairingDropsToFail = 2
@@ -473,8 +475,8 @@ public enum LinkEvent: Sendable, Equatable {
     case paired(PairingCredentials)
     case ready(PumpIdentity)
     case disconnected(DisconnectReason, ConnectionSpan)
-    /// Flaps have reached `unstableAfterFlaps`.
-    case connectionUnstable(flaps: Int)
+    /// Drops of an authenticated link have reached `unstableAfterDrops`.
+    case connectionUnstable(drops: Int)
     /// The link held after being reported unstable.
     case connectionRestored
     /// Persist the matrix with the pairing.
