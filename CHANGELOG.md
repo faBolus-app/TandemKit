@@ -6,6 +6,11 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-14
+
+The unstable-connection report no longer fires for a pump that is only out of reach. faBolus pins this
+release.
+
 ### Changed
 
 - `connectionUnstable` counts only drops of a link that was ready (authenticated, handshake done), in a row
@@ -336,7 +341,8 @@ firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatical
   `TandemBLE` (the CoreBluetooth central), with every outgoing message byte-exact against pumpx2's
   `cliparser` oracle. A signed 0.10 U saline bolus was delivered on a pump.
 
-[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/faBolus-app/TandemKit/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/faBolus-app/TandemKit/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/faBolus-app/TandemKit/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/faBolus-app/TandemKit/compare/v0.14.0...v0.15.0
