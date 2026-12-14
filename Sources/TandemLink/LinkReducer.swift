@@ -646,7 +646,13 @@ private final class Step {
         }
         let base = cooldownBase(reason)
         if !exempt && !restoredSetup { state.ladder.flaps += 1 }
+        if !exempt && connection.readyAt != nil { state.ladder.readyDrops += 1 }
         closeConnection(reason)
+        // After the close, so the report follows the drop that made it.
+        if state.ladder.readyDrops >= config.unstableAfterDrops && !state.ladder.reportedUnstable {
+            state.ladder.reportedUnstable = true
+            emit(.connectionUnstable(drops: state.ladder.readyDrops))
+        }
         if restoredSetup {
             startConnecting()
         } else {
@@ -674,11 +680,6 @@ private final class Step {
     /// first, or gives none, the connect goes out then with the rest of the wait as its start delay
     /// (`backgroundTimeEnding`).
     func coolDown(base: Double, failuresBefore: Int) {
-        let flaps = state.ladder.flaps
-        if flaps >= config.unstableAfterFlaps && !state.ladder.reportedUnstable {
-            state.ladder.reportedUnstable = true
-            emit(.connectionUnstable(flaps: flaps))
-        }
         let doubled = base * pow(2, Double(min(max(failuresBefore, 0), 30)))
         waitCooldown(until: now + min(doubled, config.cooldownCap))
     }
@@ -1168,6 +1169,7 @@ private final class Step {
         cancelTimer(.hold)
         state.connection?.heldAt = time
         state.ladder.flaps = 0
+        state.ladder.readyDrops = 0
         if state.ladder.reportedUnstable {
             state.ladder.reportedUnstable = false
             emit(.connectionRestored)
