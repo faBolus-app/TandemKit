@@ -214,7 +214,7 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
 
     /// The only signed writes TandemKit sends, per model. Everything else signed is refused before a byte
     /// is built, whatever the pump's API version, and none is ever probed. Each one here has a byte-exact
-    /// oracle test. None changes insulin delivery except the bolus family's own.
+    /// oracle test. On the t:slim none changes insulin delivery except the bolus family's own.
     ///
     /// The t:slim X2's: the remote-bolus family P1 accepts on API 2.5, InitiateBolus, DismissNotification
     /// (op-184), and BolusPermissionRelease, which closes a granted permission no bolus followed, as
@@ -223,13 +223,17 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// acceptance on any pump, so they go as untested writes. The other signed writes P1 was sent each drew
     /// op-77 and a dropped link.
     ///
-    /// The Mobi's: the same eight, and no more, so turning a Mobi on sends no message bytes the t:slim
-    /// doesn't. A real Mobi is on record taking BolusPermission, InitiateBolus, CancelBolus,
-    /// DismissNotification and RemoteBgEntry (`classEvidence`). RemoteCarbEntry, the release and
-    /// UserInteraction are on no Mobi record; Tandem's Mobi app sends each, and they go as untested writes.
+    /// The Mobi's: the same eight, plus the management writes a Mobi needs because it has no screen of its
+    /// own (`mobiManagement`). A real Mobi is on record taking BolusPermission, InitiateBolus (an extended one
+    /// included), CancelBolus, DismissNotification and RemoteBgEntry (`classEvidence`). RemoteCarbEntry, the
+    /// release and UserInteraction are on no Mobi record; Tandem's Mobi app sends each, and they go as
+    /// untested writes.
+    ///
+    /// The table is keyed by message, not by cargo: an extended InitiateBolus is the same write as a normal
+    /// one, so whether to offer it is the caller's decision.
     public static let allowedSignedWrites: [PumpModel: Set<MessageKey>] = [
         .tslim: remoteBolusFamily,
-        .mobi: remoteBolusFamily
+        .mobi: remoteBolusFamily.union(mobiManagement)
     ]
 
     private static let remoteBolusFamily: Set<MessageKey> = [
@@ -241,6 +245,30 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         MessageKey(DismissNotificationRequest.self),
         MessageKey(BolusPermissionReleaseRequest.self),
         MessageKey(UserInteractionRequest.self)
+    ]
+
+    /// The Mobi's management writes: the pump clock, the Dexcom G6 and G7 session, suspend and resume, the
+    /// cartridge change and fills, and unpairing. Only writes a real Mobi is on record accepting: pumpX2's
+    /// captures of Tandem's Mobi app sending each one with a status-0 reply, and our bytes match each
+    /// captured request's opcode and cargo (`MobiManagementWriteTests`). Suspend, resume, the cartridge
+    /// change and the fills are also in a real Mobi's history logs under a third-party iOS app, signed with
+    /// pump time since reset, as TandemKit signs. Each keeps its own risk: suspend, resume, entering cartridge
+    /// change or tubing fill, and the cannula fill need a `.delivery` grant; the rest `.settings`, and
+    /// DisconnectPump `.destructive`.
+    private static let mobiManagement: Set<MessageKey> = [
+        MessageKey(ChangeTimeDateRequest.self),
+        MessageKey(StartDexcomG6SensorSessionRequest.self),
+        MessageKey(StopDexcomCGMSensorSessionRequest.self),
+        MessageKey(SetDexcomG7PairingCodeRequest.self),
+        MessageKey(SetG6TransmitterIdRequest.self),
+        MessageKey(SuspendPumpingRequest.self),
+        MessageKey(ResumePumpingRequest.self),
+        MessageKey(EnterChangeCartridgeModeRequest.self),
+        MessageKey(ExitChangeCartridgeModeRequest.self),
+        MessageKey(EnterFillTubingModeRequest.self),
+        MessageKey(ExitFillTubingModeRequest.self),
+        MessageKey(FillCannulaRequest.self),
+        MessageKey(DisconnectPumpRequest.self)
     ]
 
     /// Whether `message` may be sent to a pump of `model`. An unsigned message always may. For a pump whose
@@ -263,7 +291,8 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     }
 
     #if BenchWrites
-    /// Bench builds only: the signed write the bench tests on a pump, on top of each model's. This
+    /// Bench builds only: the signed write the bench tests on a pump, on top of each model's (a Mobi's own
+    /// table already has it, so this widens only the t:slim's). This
     /// exists only when a dependent enables the `BenchWrites` trait, which only the bench package
     /// does, so no app binary contains it. It doesn't change insulin delivery, and it still needs
     /// its own per-call grant.

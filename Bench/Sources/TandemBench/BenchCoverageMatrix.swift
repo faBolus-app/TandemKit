@@ -138,7 +138,7 @@ public enum BenchCoverage {
             && SupportMatrix.allowedSignedWrites[cfg.model]?.contains(
                 MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)) != true
         {
-            return .notApplicable("never sent — not one of TandemKit's eight allowed signed writes")
+            return .notApplicable("never sent — not one of TandemKit's allowed signed writes for this model")
         }
 
         // The link never sends a command the model gives another meaning, though its message tags allow it.

@@ -7,32 +7,100 @@ import Testing
     private let p2Unit = PumpUnit(serialNumber: 2000, armSoftwareVersion: 7, mspSoftwareVersion: 7)
     private let p2API = ApiVersion(major: 4, minor: 0)
 
-    @Test func onlyEightSignedWritesAreAllowedOnEachModel() {
+    /// The t:slim's eight, exactly: nothing a Mobi needs widens it.
+    @Test func theTslimAllowsExactlyItsEightSignedWrites() {
+        let allowed = SupportMatrix.allowedSignedWrites[.tslim] ?? []
+        #expect(allowed == Self.remoteBolusFamily)
+        #expect(!SupportMatrix.isAllowedSignedWrite(ChangeTimeDateRequest(tandemEpochTime: 0), on: .tslim))
+        #expect(!SupportMatrix.isAllowedSignedWrite(SuspendPumpingRequest(), on: .tslim))
+    }
+
+    @Test func everyModelAllowsTheRemoteBolusFamily() {
         for model in PumpModel.allCases {
             let allowed = SupportMatrix.allowedSignedWrites[model] ?? []
-            #expect(allowed.count == 8, "\(model)")
+            #expect(allowed.isSuperset(of: Self.remoteBolusFamily), "\(model)")
             #expect(SupportMatrix.isAllowedSignedWrite(InitiateBolusRequest(), on: model))
             #expect(
                 SupportMatrix.isAllowedSignedWrite(
                     DismissNotificationRequest(kind: .alert, notificationId: 1), on: model))
             #expect(SupportMatrix.isAllowedSignedWrite(BolusPermissionReleaseRequest(bolusID: 1), on: model))
-            #expect(!SupportMatrix.isAllowedSignedWrite(ChangeTimeDateRequest(tandemEpochTime: 0), on: model))
             // UserInteraction is allowed, as t:connect sends it; the bench's extra write exists only under the
             // BenchWrites trait, which this build lacks.
             #expect(SupportMatrix.isAllowedSignedWrite(UserInteractionRequest(), on: model))
             // Unsigned: not the allowlist's business.
             #expect(SupportMatrix.isAllowedSignedWrite(PumpVersionRequest(), on: model))
+            #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), on: model))
+            #expect(!SupportMatrix.isAllowedSignedWrite(FactoryResetRequest(), on: model))
             for key in allowed {
                 #expect(key.characteristic == .control)
             }
         }
     }
 
-    /// Turning the Mobi on sends no signed write the t:slim doesn't: its table is the t:slim's, so every
-    /// one of its writes has the t:slim's byte-exact oracle test.
-    @Test func theMobiAllowsNoSignedWriteTheTslimDoesnt() {
-        #expect(SupportMatrix.allowedSignedWrites[.mobi] == SupportMatrix.allowedSignedWrites[.tslim])
+    /// The Mobi's: the t:slim's eight plus its management writes, and nothing else.
+    @Test func theMobiAddsOnlyItsManagementWrites() {
+        let mobi = SupportMatrix.allowedSignedWrites[.mobi] ?? []
+        #expect(mobi == Self.remoteBolusFamily.union(Self.mobiManagement))
+        #expect(mobi.count == 21)
     }
+
+    /// Each write the Mobi has beyond the t:slim's is one a real Mobi is on record accepting: never what an
+    /// app's code sends without a record.
+    @Test func everyMobiOnlyWriteHasARealMobiRecord() {
+        let tslim = SupportMatrix.allowedSignedWrites[.tslim] ?? []
+        let extra = (SupportMatrix.allowedSignedWrites[.mobi] ?? []).subtracting(tslim)
+        #expect(!extra.isEmpty)
+        for key in extra {
+            let entry = SupportMatrix().entry(for: key, unit: nil, model: .mobi, apiVersion: .mobi_v3_8)
+            #expect(entry.status == .supported, "\(key)")
+            #expect(
+                entry.evidence.contains {
+                    $0.source == .record && $0.result == .supported && $0.scope == .model(.mobi)
+                },
+                "\(key)")
+        }
+    }
+
+    /// A delivery-changing management write keeps its delivery risk, so a call has to grant `.delivery` for
+    /// it; the others keep theirs.
+    @Test func theMobiManagementWritesKeepTheirRisk() {
+        let delivery: [any Message] = [
+            SuspendPumpingRequest(), ResumePumpingRequest(), EnterChangeCartridgeModeRequest(),
+            EnterFillTubingModeRequest(), FillCannulaRequest()
+        ]
+        for message in delivery {
+            #expect(message.props.modifiesInsulinDelivery, "\(type(of: message))")
+            #expect(message.operationRisk == .delivery, "\(type(of: message))")
+        }
+        let settings: [any Message] = [
+            ChangeTimeDateRequest(), StartDexcomG6SensorSessionRequest(), StopDexcomCGMSensorSessionRequest(),
+            SetDexcomG7PairingCodeRequest(), SetG6TransmitterIdRequest(), ExitChangeCartridgeModeRequest(),
+            ExitFillTubingModeRequest()
+        ]
+        for message in settings {
+            #expect(!message.props.modifiesInsulinDelivery, "\(type(of: message))")
+            #expect(message.operationRisk == .settings, "\(type(of: message))")
+        }
+        #expect(DisconnectPumpRequest().operationRisk == .destructive)
+        #expect(InitiateBolusRequest().operationRisk == .delivery)
+    }
+
+    static let remoteBolusFamily: Set<MessageKey> = [
+        MessageKey(BolusPermissionRequest.self), MessageKey(InitiateBolusRequest.self),
+        MessageKey(CancelBolusRequest.self), MessageKey(RemoteCarbEntryRequest.self),
+        MessageKey(RemoteBgEntryRequest.self), MessageKey(DismissNotificationRequest.self),
+        MessageKey(BolusPermissionReleaseRequest.self), MessageKey(UserInteractionRequest.self)
+    ]
+
+    static let mobiManagement: Set<MessageKey> = [
+        MessageKey(ChangeTimeDateRequest.self), MessageKey(StartDexcomG6SensorSessionRequest.self),
+        MessageKey(StopDexcomCGMSensorSessionRequest.self), MessageKey(SetDexcomG7PairingCodeRequest.self),
+        MessageKey(SetG6TransmitterIdRequest.self), MessageKey(SuspendPumpingRequest.self),
+        MessageKey(ResumePumpingRequest.self), MessageKey(EnterChangeCartridgeModeRequest.self),
+        MessageKey(ExitChangeCartridgeModeRequest.self), MessageKey(EnterFillTubingModeRequest.self),
+        MessageKey(ExitFillTubingModeRequest.self), MessageKey(FillCannulaRequest.self),
+        MessageKey(DisconnectPumpRequest.self)
+    ]
 
     /// A pump whose model isn't known yet gets only the writes every model allows; a write no model allows
     /// is refused before the model is known.
@@ -41,6 +109,10 @@ import Testing
         #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), on: nil))
         #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), onAnyOf: PumpModel.allCases))
         #expect(SupportMatrix.isAllowedSignedWrite(InitiateBolusRequest(), onAnyOf: [.mobi]))
+        // A Mobi-only write waits for the model: refused while it's unknown, and to a t:slim.
+        #expect(!SupportMatrix.isAllowedSignedWrite(SuspendPumpingRequest(), on: nil))
+        #expect(SupportMatrix.isAllowedSignedWrite(SuspendPumpingRequest(), onAnyOf: PumpModel.allCases))
+        #expect(!SupportMatrix.isAllowedSignedWrite(SuspendPumpingRequest(), onAnyOf: [.tslim]))
     }
 
     /// A class-level rejection makes a read suspected, never unsupported, and still probe-able.

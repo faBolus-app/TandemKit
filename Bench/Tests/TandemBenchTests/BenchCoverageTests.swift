@@ -278,7 +278,7 @@ import TandemMessages
         } else {
             Issue.record("expected N/A on new t:slim")
         }
-        // On a Mobi it is still never sent: not one of the seven allowed signed writes.
+        // On a Mobi it is still never sent: not one of the Mobi's allowed signed writes.
         if case .notApplicable(let r) = plan("SetTempRateRequest", Self.mobiSaline) {
             #expect(r.contains("never sent"))
         } else {
@@ -286,7 +286,7 @@ import TandemMessages
         }
     }
 
-    /// A signed write outside TandemKit's seven allowed ones is never sent, so the bench can't cover it,
+    /// A signed write outside the model's allowed ones is never sent, so the bench can't cover it,
     /// whatever its affordance; the allowed ones follow the affordance catalog.
     @Test func signedWriteDispositionFollowsTheAllowlistThenTheAffordanceCatalog() {
         for name in [
@@ -601,14 +601,17 @@ import TandemMessages
         #expect(!allow.contains("FactoryResetRequest"))
     }
 
-    /// Runner lane planning: of the delivery commands, only InitiateBolus is ever sent, so it alone is
-    /// exercisable on a saline Mobi; on a no-cartridge t:slim it defers for the cartridge.
+    /// Runner lane planning: of the delivery commands, only the ones on the Mobi's signed-write table are
+    /// ever sent (InitiateBolus, and the Mobi's suspend, resume, cartridge and fill writes), so those alone
+    /// are exercisable on a saline Mobi; on a no-cartridge t:slim InitiateBolus defers for the cartridge.
     @Test func l0BdeliveryPlanningAcrossConfigs() {
         let mobiFull = BenchCoveragePlanTests.mobiSalineCgm
+        let mobiTable = SupportMatrix.allowedSignedWrites[.mobi] ?? []
         for a in BenchAffordanceCatalog.deliveryAffordances {
-            let plan = BenchCoverage.plan(for: cmd(a.command), in: mobiFull)
-            if a.command == "InitiateBolusRequest" {
-                #expect(plan == .exercise(.delivery))
+            let command = cmd(a.command)
+            let plan = BenchCoverage.plan(for: command, in: mobiFull)
+            if mobiTable.contains(MessageKey(characteristic: command.characteristic, opCode: command.opCode)) {
+                #expect(plan == .exercise(.delivery), "\(a.command): \(plan)")
             } else if case .notApplicable(let r) = plan {
                 #expect(r.contains("never sent"), "\(a.command): \(r)")
             } else {

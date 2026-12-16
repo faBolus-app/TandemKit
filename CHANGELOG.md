@@ -28,6 +28,23 @@ git tags (`vX.Y.Z`).
   opcode adopts `SharedOpcodeRequest`, and the link turns the parser's reply into the request's own;
   `ModelLinkPolicy.ownMeaning` and `refuses(_:)` let a model's own request through on a key it otherwise
   refuses.
+- The Mobi's management writes are on its signed-write table (`SupportMatrix.allowedSignedWrites[.mobi]`):
+  ChangeTimeDate, StartDexcomG6SensorSession, StopDexcomCGMSensorSession, SetDexcomG7PairingCode,
+  SetG6TransmitterId, SuspendPumping, ResumePumping, Enter/ExitChangeCartridgeMode, Enter/ExitFillTubingMode,
+  FillCannula and DisconnectPump. Each is a write a real Mobi is on record accepting: pumpX2's captures of
+  Tandem's Mobi app sending it, with the Mobi's status-0 reply. Our bytes match each captured request's
+  opcode, cargo and stamp (`MobiManagementWriteTests`), and the oracle builds the same packets, or, for
+  ChangeTimeDate and SetG6TransmitterId, whose constructors its encoder can't choose between, decodes ours
+  and checks their CRC and HMAC. Each keeps its risk and needs its own per-call grant: suspend, resume,
+  entering cartridge change or tubing fill and the cannula fill `.delivery`, DisconnectPump `.destructive`,
+  the rest `.settings`.
+- The extended bolus is proved for a Mobi: both of Tandem's app's captured extended InitiateBolus requests
+  (0.5 U half over 2 h; 2 U all over 8 h) match our bytes and the oracle's, and the Mobi's reply to the
+  cancel of the first (status 0) is a fixed vector. InitiateBolus and CancelBolus were already on both
+  models' tables; the table is keyed by message, not by cargo, so offering an extended bolus stays the
+  caller's decision.
+- Captures in jwoglom/TandemKit's tests (MIT) that it records as from a Mobi, the extended bolus and its
+  cancel reply, are fixed test vectors, attributed in `NOTICE.md`, `THIRD_PARTY.md` and `docs/SBOM.md`.
 
 ### Changed
 
@@ -37,6 +54,12 @@ git tags (`vX.Y.Z`).
 - A pairing candidate keeps its last advertisement with manufacturer data when a packet carries none, so the
   pairing scan's timer can stop on a pump whose newest packet had no data (before, that packet cleared its
   registration state).
+- The t:slim's table is unchanged (its eight writes). A write only the Mobi allows is refused to a t:slim and
+  to a pump whose model isn't known yet. For consumers: such a write submitted before the link is ready now
+  reports `.notReady` rather than `.signedWriteNotAllowed`, since some model allows it; once the model is
+  known the t:slim still gets `.signedWriteNotAllowed`. No public API changed.
+- A reply to one of these writes from a Mobi may come back `unverifiedSignature`, as any Mobi reply may; a
+  caller treats an unverified reply to any of them as an unknown outcome, as it does for a bolus.
 
 ### Fixed
 
