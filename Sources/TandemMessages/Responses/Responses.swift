@@ -1354,6 +1354,10 @@ public struct TempRateStatusResponse: ResponseMessage {
     public var cargo: [UInt8]
     public private(set) var active = false
     public private(set) var tempRateId = 0
+    /// The temp rate's percent of the profile's basal, unsigned, at byte 3: pumpX2's `percentage`, Tandem's
+    /// Mobi app's `TempRateStatusB.percentage` (readable Kotlin, `readUint16(b[3])` of the one byte), and
+    /// what jwoglom's driver matches a running temp by on real Mobis. No capture of this reply is on record.
+    public private(set) var percentage = 0
     public private(set) var startTimeRaw: UInt32 = 0
     public private(set) var secondsSincePumpReset: UInt32 = 0
     public private(set) var durationSeconds: UInt32 = 0
@@ -1363,6 +1367,7 @@ public struct TempRateStatusResponse: ResponseMessage {
         if raw.count >= 16 {
             active = raw[0] != 0
             tempRateId = Bytes.readShort(raw, 1)
+            percentage = Int(raw[3])
             startTimeRaw = Bytes.readUint32(raw, 4)
             secondsSincePumpReset = Bytes.readUint32(raw, 8)
             durationSeconds = Bytes.readUint32(raw, 12)
@@ -2961,17 +2966,65 @@ public struct StreamDataReadinessResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = StreamDataReadinessResponse(cargo: raw) }
 }
 
-/// Read response. Ported from UnknownMobiOpcode110Response.java.
+/// PumpStatus, the reply to op 110: one bitmask of what the pump is doing and allows. Ported from
+/// UnknownMobiOpcode110Response.java, which leaves the cargo undecoded. The bits are Tandem's Mobi app's
+/// (`PumpStatus.from(long)`, readable Kotlin): 0 to 10, then 13, 14 and 15; 11 and 12 are not read. The app
+/// reads the cargo into that value in native code; it is read here as the 4-byte little-endian u32, Tandem's
+/// layout for every multi-byte field, and both of pumpX2's captures of a real Mobi's reply read that way have
+/// the cartridge-installed and ready-for-therapy bits set. What each bit means on the pump is the app's name
+/// for it, not checked on a pump.
 public struct UnknownMobiOpcode110Response: ResponseMessage {
     public static let props = MessageProps(opCode: 111, size: 4, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
+    /// The whole bitmask; 0 when the cargo is short, so every flag reads false.
+    public private(set) var bitmask: UInt32 = 0
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
         guard raw.count >= 4 else { return }
+        bitmask = Bytes.readUint32(raw, 0)
     }
     public mutating func parse(_ raw: [UInt8]) { self = UnknownMobiOpcode110Response(cargo: raw) }
+
+    private func bit(_ n: UInt32) -> Bool { bitmask & (1 << n) != 0 }
+
+    public var isDeliveringTherapy: Bool { bit(0) }
+    public var canResumeTherapy: Bool { bit(1) }
+    public var canAutoResume: Bool { bit(2) }
+    public var isBolusAllowed: Bool { bit(3) }
+    public var isCartridgeChangeCompleted: Bool { bit(4) }
+    public var isDeliveringBasal: Bool { bit(5) }
+    public var isDeliveringBolus: Bool { bit(6) }
+    public var isDeliveringNormalBolus: Bool { bit(7) }
+    public var isFillTubingAllowed: Bool { bit(8) }
+    public var isBasalState: Bool { bit(9) }
+    public var isPrepCartridgeState: Bool { bit(10) }
+    public var isEstimateState: Bool { bit(13) }
+    public var isCartridgeInstalled: Bool { bit(14) }
+    public var isReadyForTherapy: Bool { bit(15) }
 }
+
+/// The snooze settings (op 117 on a Mobi), as Tandem's Mobi app decodes them: byte 0 whether snooze is on,
+/// byte 1 its length in minutes, unsigned (the app's choices are 0, 10, 20 and 30). Not registered in
+/// `ResponseParser`, where op 117 is pumpX2's `GetSavedG7PairingCodeResponse`: the link turns a reply to
+/// `SnoozeSettingsRequest` into this. No real Mobi's reply is on record.
+public struct SnoozeSettingsResponse: ResponseMessage {
+    public static let props = MessageProps(opCode: 117, size: 2, type: .response, characteristic: .currentStatus)
+    public var cargo: [UInt8]
+    public private(set) var enabled = false
+    public private(set) var minutes = 0
+    public init() { cargo = [] }
+    public init(cargo raw: [UInt8]) {
+        cargo = raw
+        guard raw.count >= 2 else { return }
+        enabled = raw[0] != 0
+        minutes = Int(raw[1])
+    }
+    public mutating func parse(_ raw: [UInt8]) { self = SnoozeSettingsResponse(cargo: raw) }
+}
+
+/// Tandem's Mobi app's name for op 111.
+public typealias PumpStatusResponse = UnknownMobiOpcode110Response
 
 /// Read response. Ported from TempRateResponse.java.
 public struct TempRateResponse: ResponseMessage {

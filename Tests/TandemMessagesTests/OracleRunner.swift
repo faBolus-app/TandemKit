@@ -178,6 +178,23 @@ enum OracleRunner {
             typeId: tid, className: shortName,
             description: parts.count >= 4 ? parts[3] : "")
     }
+
+    /// Runs `cliparser parse <packets…>` on a frame built here, with no key, and returns the message the
+    /// oracle decoded, as `Name[field=…,cargo={…}]`: decode parity for a reply pumpX2 can't build from fields.
+    static func parseFrame(packets: [String]) throws -> String {
+        guard isAvailable else {
+            throw OracleError.unavailable(
+                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(minimumJavaMajor))"
+            )
+        }
+        let (out, err) = try OracleServer.shared.call(["parse"] + packets)
+        guard let line = out.split(separator: "\n").last(where: { $0.contains("\t") }) else {
+            throw OracleError.failed("no tab-delimited output: \(out)\n\(err)")
+        }
+        let parts = line.components(separatedBy: "\t")
+        guard parts.count >= 3 else { throw OracleError.failed("unparseable parse line: \(line)") }
+        return parts[2]
+    }
 }
 
 /// One `cliparser serve` process shared by every oracle test. `serve` reads one JSON request per

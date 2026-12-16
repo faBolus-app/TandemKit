@@ -6,6 +6,34 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Added
+
+- A Mobi's pairing step on discovery. `LinkState.pairingCandidates` is public: each `PairingCandidate` has
+  its name, signal and last `PumpAdvertisement`, which keeps the raw manufacturer data and decodes Tandem's
+  type-and-state byte, its `registration`, and `pairingStep` (`MobiPairingStep.onChargingPad` 0x11,
+  `.readyForCode` 0x12, as jwoglom's driver reads it on real Mobis). `.discovered` now also comes when a pump's
+  advertised step changes, and a packet without manufacturer data keeps the step heard last.
+- PumpStatus (op 110/111), decoded as Tandem's Mobi app decodes it: `PumpStatusResponse` (a typealias of
+  `UnknownMobiOpcode110Response`, which keeps pumpX2's name) gains `bitmask` and a flag per bit the app
+  reads (0 to 10, 13 estimate, 14 cartridge installed, 15 ready for therapy). The app reads the cargo into
+  that value in native code; the cargo is read as a little-endian u32, and pumpX2's three captures of a real
+  Mobi's reply decode with bits 14 and 15 set. `PumpStatusRequest` typealias.
+- `TempRateStatusResponse.percentage` (byte 3, unsigned): pumpX2 reads it there, Tandem's Mobi app's readable
+  `TempRateStatusB` decode reads it there, and jwoglom's driver matches a running temp by it on real Mobis.
+  No capture of this reply is on record; the oracle decodes the same fields from the same bytes.
+- `SnoozeSettingsRequest` / `SnoozeSettingsResponse`: the Mobi's own read on op 116/117 (byte 0 enabled,
+  byte 1 minutes), as Tandem's Mobi app's readable code decodes it. No real Mobi is on record answering it,
+  so on a Mobi it starts untested and goes as a careful probe. It goes only to a Mobi; the t:slim keeps
+  `GetSavedG7PairingCodeRequest` on op 116 and the Mobi still never gets that one. A request on such a shared
+  opcode adopts `SharedOpcodeRequest`, and the link turns the parser's reply into the request's own;
+  `ModelLinkPolicy.ownMeaning` and `refuses(_:)` let a model's own request through on a key it otherwise
+  refuses.
+
+### Changed
+
+- Not breaking: `LinkEvent.discovered` keeps its four values. `PairingCandidate` moved from internal to public,
+  with `registration` now computed from its advertisement.
+
 ### Fixed
 
 - A link drop after two overlapping op-77s is the answer to each. When a Mobi cancel was out beside another

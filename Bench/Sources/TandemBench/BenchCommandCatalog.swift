@@ -166,7 +166,7 @@ public enum BenchCommandCatalog {
         CGMGlucoseAlertSettingsRequest.self, CGMRateAlertSettingsRequest.self, CGMOORAlertSettingsRequest.self,
         BleSoftwareInfoRequest.self, GetG6TransmitterHardwareInfoRequest.self, GetSavedG7PairingCodeRequest.self,
         HighestAamRequest.self, LocalizationRequest.self, PumpVersionBRequest.self,
-        SecretMenuRequest.self, UnknownMobiOpcode110Request.self,
+        SecretMenuRequest.self, UnknownMobiOpcode110Request.self, SnoozeSettingsRequest.self,
         HistoryLogStatusRequest.self, HistoryLogRequest.self, ApiVersionRequest.self,
         IDPSettingsRequest.self, IDPSegmentRequest.self,
         BolusPermissionChangeReasonRequest.self, CgmSupportPackageStatusRequest.self,

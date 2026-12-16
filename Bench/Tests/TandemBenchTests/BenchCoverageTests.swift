@@ -345,9 +345,19 @@ import TandemMessages
         for (model, policy) in config.policies {
             let session = model == .mobi ? Self.mobiSalineCgm : tslimCgm
             for cmd in BenchCommandCatalog.all
-            where policy.refused.contains(MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)) {
+            where policy.refused.contains(MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode))
+                && cmd.name != "SnoozeSettingsRequest"
+            {
                 #expect(BenchCoverage.plan(for: cmd, in: session).initialState == .notApplicable, "\(cmd.name)")
             }
+        }
+        // The Mobi's own request on op 116, the snooze settings, is planned in a Mobi session, and is N/A on a
+        // t:slim, where it is model-restricted.
+        #expect(plan("SnoozeSettingsRequest", Self.mobiSalineCgm) == .exercise(.read))
+        if case .notApplicable(let r) = plan("SnoozeSettingsRequest", tslimCgm) {
+            #expect(r.contains("model-restricted"), "\(r)")
+        } else {
+            Issue.record("the snooze read must be N/A on a t:slim")
         }
     }
 

@@ -299,7 +299,8 @@ public struct GetG6TransmitterHardwareInfoRequest: EmptyCurrentStatusRequest {
 public struct GetSavedG7PairingCodeRequest: EmptyCurrentStatusRequest {
     // pumpX2 reads op 116 as the saved G7 pairing code; Tandem's Mobi app has 116 as its snooze-settings read.
     // The reply means one or the other on a Mobi, and nothing settles which, so the Mobi's link policy
-    // (`ModelLinkPolicy.refused`) doesn't send it to one. Any other pump gets it as before.
+    // (`ModelLinkPolicy.refused`) doesn't send it to one; a Mobi gets `SnoozeSettingsRequest` on 116 instead.
+    // Any other pump gets it as before.
     public static let props = statusProps(116)
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { cargo = [] }
@@ -346,8 +347,30 @@ public struct SecretMenuRequest: EmptyCurrentStatusRequest {
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { cargo = [] }  // CONSERVATIVE/UNVERIFIED bench floor (T-1 op-77, >2.5 only)
 }
+/// PumpStatus (op 110), Tandem's Mobi app's `PumpStatusRequest`; pumpX2 names it UnknownMobiOpcode110Request.
+/// A real Mobi's reply is captured (`PumpStatusResponse`).
 public struct UnknownMobiOpcode110Request: EmptyCurrentStatusRequest {
     public static let props = statusProps(110, supportedDevices: [.mobi], minApi: .mobi_v3_5)
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { cargo = [] }
 }
+
+/// The snooze settings, as Tandem's Mobi app reads them (`SnoozeSettingsRequest`, op 116 → 117 in its
+/// readable OpCode table). pumpX2 has op 116 as the saved G7 pairing code (`GetSavedG7PairingCodeRequest`),
+/// which the t:slim keeps and the Mobi never gets; this is the Mobi's meaning, sent only to a Mobi. Read as
+/// the app reads it, with no record of a real Mobi answering it: on a Mobi it starts untested, so the link
+/// sends it as a careful probe.
+public struct SnoozeSettingsRequest: EmptyCurrentStatusRequest, SharedOpcodeRequest {
+    public static let props = statusProps(116, supportedDevices: [.mobi])
+    public var cargo: [UInt8] = []
+    public init(emptyCargo: Void = ()) { cargo = [] }
+
+    /// The parser decodes op 117 as `GetSavedG7PairingCodeResponse`; a reply to this request is the snooze
+    /// settings in the same two bytes.
+    public static func ownReply(from parsed: any Message) -> any Message {
+        parsed is GetSavedG7PairingCodeResponse ? SnoozeSettingsResponse(cargo: parsed.cargo) : parsed
+    }
+}
+
+/// Tandem's Mobi app's name for op 110.
+public typealias PumpStatusRequest = UnknownMobiOpcode110Request

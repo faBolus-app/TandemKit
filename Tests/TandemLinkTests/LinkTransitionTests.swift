@@ -118,6 +118,40 @@ import TandemMessages
         #expect(PumpRegistrationState(manufacturerData: Self.advertised(3)) == nil, "no such state")
     }
 
+    /// A Mobi's pairing step, as jwoglom's driver reads it: 0x11 on the charging pad, 0x12 ready for the code.
+    @Test func theMobiPairingStepIsTheTypeAndStateByte() {
+        #expect(PumpAdvertisement(manufacturerData: Self.advertised(1)).pairingStep == .onChargingPad)
+        #expect(PumpAdvertisement(manufacturerData: Self.advertised(2)).pairingStep == .readyForCode)
+        #expect(PumpAdvertisement(manufacturerData: Self.advertised(7)).pairingStep == nil)
+        #expect(PumpAdvertisement(manufacturerData: Self.advertised(7)).typeAndStateByte == 0x17)
+        #expect(PumpAdvertisement(manufacturerData: nil).pairingStep == nil)
+        #expect(PumpAdvertisement(manufacturerData: [0x4C, 0x00, 0x00, 0x01, 0x12]).pairingStep == nil)
+    }
+
+    /// The owner hears of a pump again when its step changes, though its signal didn't move, and reads the
+    /// step from the pairing candidate; a packet with no manufacturer data keeps the step heard last.
+    @Test func aPairingStepChangeIsReportedAndKept() {
+        var h = LinkHarness()
+        h.apply(.power(.poweredOn))
+        h.apply(.scanForPairing)
+        let id = LinkHarness.pumpID
+        h.apply(.discovered(peripheralID: id, name: "Tandem Mobi 693", rssi: -50, manufacturerData: Self.advertised(1)))
+        #expect(h.state.pairingCandidates[id]?.advertisement.pairingStep == .onChargingPad)
+        #expect(h.state.pairingCandidates[id]?.name == "Tandem Mobi 693")
+        let reported = { (h: LinkHarness) in h.events.contains { if case .discovered = $0 { true } else { false } } }
+        #expect(reported(h))
+
+        h.apply(.discovered(peripheralID: id, name: nil, rssi: -51, manufacturerData: nil))
+        #expect(!reported(h), "neither the signal nor the step moved")
+        #expect(h.state.pairingCandidates[id]?.advertisement.pairingStep == .onChargingPad)
+        #expect(h.state.pairingCandidates[id]?.name == "Tandem Mobi 693")
+
+        h.apply(.discovered(peripheralID: id, name: "Tandem Mobi 693", rssi: -51, manufacturerData: Self.advertised(2)))
+        #expect(reported(h))
+        #expect(h.state.pairingCandidates[id]?.advertisement.pairingStep == .readyForCode)
+        #expect(h.state.pairingCandidates[id]?.advertisement.manufacturerData == Self.advertised(2))
+    }
+
     @Test func pairingScanWaitsForBluetoothAndResumes() {
         var h = LinkHarness()
         h.apply(.scanForPairing)

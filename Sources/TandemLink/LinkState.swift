@@ -76,8 +76,10 @@ public struct LinkState: Sendable {
     var startDelayUnsupported = false
     /// A pairing scan was asked for while Bluetooth was off.
     var wantsPairingScan = false
-    /// The pumps a pairing scan listed, by their last sighting stronger than the floor.
-    var pairingCandidates: [UUID: PairingCandidate] = [:]
+    /// The pumps a pairing scan listed, by their last sighting stronger than the floor, with what each one
+    /// advertised. A `discovered` event comes when a pump is new, its signal moved, or its advertised step
+    /// changed; read the candidate here for the step.
+    public internal(set) var pairingCandidates: [UUID: PairingCandidate] = [:]
     /// The pairing scan's timer was stopped by a pump taking a pairing.
     var pairingTimerStopped = false
     /// The identity from the last connection that reached ready, kept after it closes.
@@ -118,13 +120,6 @@ struct CancelledConnect: Sendable, Equatable {
     /// How long after a cancel a connect failure is taken as its answer. Guess: CoreBluetooth answers a
     /// cancel at once if at all, and a bound keeps a cancel it never answers from hiding a later failure.
     static let answerWindow: Double = 5
-}
-
-struct PairingCandidate: Sendable, Equatable {
-    var rssi: Int
-    /// The signal last reported in `discovered`.
-    var listedRSSI: Int
-    var registration: PumpRegistrationState?
 }
 
 /// One connection's record, opened at `connected` and closed at its disconnect.
