@@ -6,6 +6,8 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [0.18.0] — 2026-12-16
+
 The Mobi is a model the link can identify and gate: identification once per connection, a link policy per
 model, model-scoped evidence and a signed-write table per model. The link still connects to the t:slim X2
 only by default (`LinkConfiguration.supportedModels == [.tslim]`); faBolus turns the Mobi on later. The
@@ -462,7 +464,8 @@ firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatical
   `TandemBLE` (the CoreBluetooth central), with every outgoing message byte-exact against pumpx2's
   `cliparser` oracle. A signed 0.10 U saline bolus was delivered on a pump.
 
-[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/faBolus-app/TandemKit/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/faBolus-app/TandemKit/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/faBolus-app/TandemKit/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/faBolus-app/TandemKit/compare/v0.15.0...v0.16.0
