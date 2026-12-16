@@ -6,6 +6,15 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [0.19.0] — 2026-12-16
+
+The Mobi's management writes and read surface. Its signed-write table gains the clock, the Dexcom G6 and G7
+session, suspend and resume, the cartridge change and fills, and unpairing, each one a write a real Mobi is
+on record accepting, plus Find My Pump as an untested write. The extended bolus is proved against Tandem's
+captures, and the link follows the pump's clock after a clock change. On the read side: the pairing step a
+Mobi advertises, PumpStatus, the temp-rate percent and the Mobi's snooze settings. The t:slim's table and
+behaviour are unchanged. Not breaking for consumers.
+
 ### Added
 
 - A Mobi's pairing step on discovery. `LinkState.pairingCandidates` is public: each `PairingCandidate` has
@@ -549,7 +558,8 @@ firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatical
   `TandemBLE` (the CoreBluetooth central), with every outgoing message byte-exact against pumpx2's
   `cliparser` oracle. A signed 0.10 U saline bolus was delivered on a pump.
 
-[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/faBolus-app/TandemKit/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/faBolus-app/TandemKit/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/faBolus-app/TandemKit/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/faBolus-app/TandemKit/compare/v0.16.0...v0.16.1
