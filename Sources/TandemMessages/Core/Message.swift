@@ -50,7 +50,8 @@ public extension Message {
 
 /// A request on an opcode the models give different meanings, whose reply opcode `ResponseParser` already
 /// decodes as another message's reply. The parser can't tell them apart from the frame, so the link turns the
-/// parsed reply into this request's own.
+/// parsed reply into this request's own. A reply that arrives with no request waiting for it (unsolicited)
+/// stays as the parser decoded it: nothing says which meaning it has.
 public protocol SharedOpcodeRequest: Message {
     static func ownReply(from parsed: any Message) -> any Message
 }

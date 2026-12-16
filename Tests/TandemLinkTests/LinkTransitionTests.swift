@@ -146,8 +146,10 @@ import TandemMessages
         #expect(h.state.pairingCandidates[id]?.advertisement.pairingStep == .onChargingPad)
         #expect(h.state.pairingCandidates[id]?.name == "Tandem Mobi 693")
 
-        h.apply(.discovered(peripheralID: id, name: "Tandem Mobi 693", rssi: -51, manufacturerData: Self.advertised(2)))
-        #expect(reported(h))
+        h.apply(.discovered(peripheralID: id, name: nil, rssi: -51, manufacturerData: Self.advertised(2)))
+        #expect(
+            h.events == [.discovered(peripheralID: id, name: "Tandem Mobi 693", model: .mobi, rssi: -51)],
+            "a step change from a packet with no name reports the name heard last")
         #expect(h.state.pairingCandidates[id]?.advertisement.pairingStep == .readyForCode)
         #expect(h.state.pairingCandidates[id]?.advertisement.manufacturerData == Self.advertised(2))
     }

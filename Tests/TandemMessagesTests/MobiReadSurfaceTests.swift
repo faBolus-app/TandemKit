@@ -23,7 +23,8 @@ import Testing
             #expect(!status.isPrepCartridgeState && !status.isEstimateState)
             #expect(status.isCartridgeInstalled && status.isReadyForTherapy)
         }
-        let parsed = try ResponseParser.parse(frame: try frame("00fa6ffa0439c200008cc1"), characteristic: .currentStatus)
+        let parsed = try ResponseParser.parse(
+            frame: try frame("00fa6ffa0439c200008cc1"), characteristic: .currentStatus)
         let status = try #require(parsed.message as? PumpStatusResponse)
         #expect(status.bitmask == 0xC239)
         #expect(status.isDeliveringTherapy && status.isBolusAllowed && status.isCartridgeChangeCompleted)

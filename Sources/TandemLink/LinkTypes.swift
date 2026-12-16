@@ -257,8 +257,9 @@ public enum PumpRegistrationState: UInt8, Sendable, Equatable {
     }
 }
 
-/// The pairing step a Mobi advertises in the byte that holds the pump type and registration state (the last
-/// byte of its manufacturer data). jwoglom/TandemKit's onboarding, which pairs real Mobis, waits for 0x12
+/// The pairing step a Mobi advertises in the byte that holds the pump type and registration state: byte 4 of
+/// Tandem's manufacturer data (`PumpAdvertisement.typeAndStateByte`), the last byte of the five that
+/// jwoglom/TandemKit reads it from (it takes the last byte, whatever the length). jwoglom/TandemKit's onboarding, which pairs real Mobis, waits for 0x12
 /// before it asks for the code, and its field logs record both values. Tandem's app names the low nibble
 /// 1 ACCEPTING_CONNECTIONS and 2 REGISTERED (`PumpRegistrationState`); the names here follow what the pump
 /// is doing when it advertises them, as jwoglom's driver records it.

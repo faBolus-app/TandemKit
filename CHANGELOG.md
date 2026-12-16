@@ -32,7 +32,11 @@ git tags (`vX.Y.Z`).
 ### Changed
 
 - Not breaking: `LinkEvent.discovered` keeps its four values. `PairingCandidate` moved from internal to public,
-  with `registration` now computed from its advertisement.
+  with `registration` now computed from its advertisement. `discovered` reports the name heard last when the
+  packet that changed the step carried none.
+- A pairing candidate keeps its last advertisement with manufacturer data when a packet carries none, so the
+  pairing scan's timer can stop on a pump whose newest packet had no data (before, that packet cleared its
+  registration state).
 
 ### Fixed
 

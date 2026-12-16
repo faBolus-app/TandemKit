@@ -565,11 +565,12 @@ private final class Step {
             let stepChanged =
                 previous.map { $0.advertisement.typeAndStateByte != advertisement.typeAndStateByte } ?? false
             let report = moved || stepChanged
+            // A packet without the name (a scan response) can carry the step change: report the name heard last.
+            let known = name ?? previous?.name
             state.pairingCandidates[id] = PairingCandidate(
-                rssi: rssi, listedRSSI: report ? rssi : listed ?? rssi, name: name ?? previous?.name,
-                advertisement: advertisement)
+                rssi: rssi, listedRSSI: report ? rssi : listed ?? rssi, name: known, advertisement: advertisement)
             if report {
-                emit(.discovered(peripheralID: id, name: name, model: pumpModel(advertisedName: name), rssi: rssi))
+                emit(.discovered(peripheralID: id, name: known, model: pumpModel(advertisedName: known), rssi: rssi))
             }
             // Mobi's pump timer stops only once the strongest pump in range takes a pairing; a pump found
             // that doesn't leaves it running.
