@@ -5,7 +5,21 @@ import Foundation
 /// (upstream flags them non-insulin). All signed CONTROL; gate behind advanced-control + Mobi and
 /// bench-validate the insulin-affecting ones. Ports of the `request/control/*IDP*` classes.
 
-/// Creates a new IDP with a first time-segment (opcode 0xE6 → 0xE7). 35-byte cargo. modInsulin.
+/// The most UTF-8 bytes a profile name takes. Its field is 17 bytes in CreateIDP and 16 plus a zero in
+/// RenameIDP; Tandem's Mobi app writes 16 bytes and a zero in both, so the pump always finds the end of the
+/// name.
+public let idpNameMaxBytes = 16
+
+/// Whether `name` fits a profile name field whole: at most `idpNameMaxBytes` UTF-8 bytes, and no zero byte,
+/// which would end the name early on the pump. Tandem's Mobi app cuts a longer name at 16 bytes, which can
+/// split a character; a request here refuses it instead, so the pump never gets a name the user didn't give.
+public func isValidIDPName(_ name: String) -> Bool {
+    let bytes = Array(name.utf8)
+    return bytes.count <= idpNameMaxBytes && !bytes.contains(0)
+}
+
+/// Creates a new IDP with a first time-segment (opcode 0xE6 → 0xE7). 35-byte cargo. modInsulin. Returns nil
+/// for a name that doesn't fit (`isValidIDPName`).
 public struct CreateIDPRequest: Message {
     public static let props = MessageProps(
         opCode: 0xE6, size: 35, signed: true, type: .request, characteristic: .control, modifiesInsulinDelivery: true,
@@ -13,12 +27,13 @@ public struct CreateIDPRequest: Message {
     public var cargo: [UInt8]
     public private(set) var name = ""
     public init() { cargo = [] }
-    public init(
+    public init?(
         name: String, firstSegmentProfileCarbRatio: UInt32, firstSegmentProfileStartTime: Int = 0,
         firstSegmentProfileBasalRate: Int, firstSegmentProfileTargetBG: Int, firstSegmentProfileISF: Int,
         profileInsulinDuration: Int, timeSegmentBitmask: Int, bolusSettingsBitmask: Int,
         carbEntry: Int, idpSourceId: Int
     ) {
+        guard isValidIDPName(name) else { return nil }
         self.name = name
         self.cargo = Bytes.combine(
             Bytes.writeString(name, 17),
@@ -58,8 +73,8 @@ public struct DeleteIDPRequest: Message {
     }
 }
 
-/// Renames an IDP (opcode 0xA8 → 0xA9). 19-byte cargo: idpId + profileIndex + 16-char name + 0.
-/// modInsulin.
+/// Renames an IDP (opcode 0xA8 → 0xA9). 19-byte cargo: idpId + profileIndex + 16-byte name + 0.
+/// modInsulin. Returns nil for a name that doesn't fit (`isValidIDPName`).
 public struct RenameIDPRequest: Message {
     public static let props = MessageProps(
         opCode: 0xA8, size: 19, signed: true, type: .request, characteristic: .control, modifiesInsulinDelivery: true,
@@ -68,7 +83,8 @@ public struct RenameIDPRequest: Message {
     public private(set) var idpId = 0, profileIndex = 0
     public private(set) var profileName = ""
     public init() { cargo = [] }
-    public init(idpId: Int, profileIndex: Int, profileName: String) {
+    public init?(idpId: Int, profileIndex: Int, profileName: String) {
+        guard isValidIDPName(profileName) else { return nil }
         self.idpId = idpId
         self.profileIndex = profileIndex
         self.profileName = profileName

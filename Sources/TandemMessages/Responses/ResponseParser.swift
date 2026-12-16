@@ -30,12 +30,19 @@ public enum ResponseParser {
         /// HMAC verified. The pump writes its own current time there, not the request's, so the
         /// connection layer can tell an old authentic reply from a fresh one. Upstream doesn't read it.
         public let signedPumpTime: UInt32?
+        /// A signed reply whose trailer didn't verify, taken anyway because the caller didn't require it
+        /// (`requireSignature: false`). Nothing in it is authenticated, its trailer's time included.
+        public let unverifiedSignature: Bool
 
-        init(opCode: UInt8, txId: UInt8, message: any Message, signedPumpTime: UInt32? = nil) {
+        init(
+            opCode: UInt8, txId: UInt8, message: any Message, signedPumpTime: UInt32? = nil,
+            unverifiedSignature: Bool = false
+        ) {
             self.opCode = opCode
             self.txId = txId
             self.message = message
             self.signedPumpTime = signedPumpTime
+            self.unverifiedSignature = unverifiedSignature
         }
     }
 
@@ -244,9 +251,13 @@ public enum ResponseParser {
     ///     fails CLOSED (`.signatureKeyUnavailable`), never fail-open. Production MUST pass the real key.
     ///   - verifySignature: set false ONLY in decode/dispatch tests that use zero/placeholder HMACs; leave
     ///     true (the default) everywhere else so forged/absent signatures are rejected.
+    ///
+    /// With `requireSignature` false, a signed reply whose trailer doesn't verify is returned marked
+    /// `unverifiedSignature` instead of throwing, for a pump whose replies nobody has verified yet. A
+    /// CONTROL op-77 that doesn't verify is still `UnverifiedErrorResponse`, never a refusal.
     public static func parse(
         frame: [UInt8], characteristic: Characteristic,
-        authenticationKey: [UInt8] = [], verifySignature: Bool = true
+        authenticationKey: [UInt8] = [], verifySignature: Bool = true, requireSignature: Bool = true
     ) throws -> Parsed {
         guard frame.count >= 5 else { throw ParseError.frameTooShort }
         let body = Array(frame[0..<(frame.count - 2)])
@@ -276,6 +287,7 @@ public enum ResponseParser {
         let cargo = Array(body[3..<(3 + cargoLen)])
         let messageData = Array(body[0..<(3 + length)])
         var signedPumpTime: UInt32?
+        var unverifiedSignature = false
         if reg.signed && verifySignature,
             let failure = signatureFailure(messageData: messageData, key: authenticationKey)
         {
@@ -283,6 +295,7 @@ public enum ResponseParser {
                 return Parsed(opCode: opCode, txId: txId, message: unverified(cargo, failure))
             }
             switch failure {
+            case _ where !requireSignature: unverifiedSignature = true
             case .trailerMissing: throw ParseError.signatureMissing(opcode: opCode)
             case .keyUnavailable: throw ParseError.signatureKeyUnavailable(opcode: opCode)
             case .hmacMismatch: throw ParseError.signatureInvalid(opcode: opCode)
@@ -296,7 +309,9 @@ public enum ResponseParser {
         if let expected = reg.expectedSize, cargo.count < expected {
             throw ParseError.cargoLengthMismatch(opcode: opCode, expected: expected, got: cargo.count)
         }
-        return Parsed(opCode: opCode, txId: txId, message: reg.make(cargo), signedPumpTime: signedPumpTime)
+        return Parsed(
+            opCode: opCode, txId: txId, message: reg.make(cargo), signedPumpTime: signedPumpTime,
+            unverifiedSignature: unverifiedSignature)
     }
 
     /// Why a signed reply's trailer doesn't verify, or nil when it does. `messageData` is

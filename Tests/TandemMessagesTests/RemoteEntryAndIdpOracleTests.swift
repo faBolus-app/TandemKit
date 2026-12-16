@@ -44,12 +44,13 @@ import Testing
 
     /// Full 35-byte create payload (name "testprofile", CR 3000, basal 1000, target 100, ISF 2,
     /// duration 300, timeSeg 31, bolusSettings 5, idpSource 255, carbEntry 1).
-    @Test func createIdpFullByteLock() {
-        let req = CreateIDPRequest(
-            name: "testprofile", firstSegmentProfileCarbRatio: 3000,
-            firstSegmentProfileBasalRate: 1000, firstSegmentProfileTargetBG: 100,
-            firstSegmentProfileISF: 2, profileInsulinDuration: 300,
-            timeSegmentBitmask: 31, bolusSettingsBitmask: 5, carbEntry: 1, idpSourceId: 255)
+    @Test func createIdpFullByteLock() throws {
+        let req = try #require(
+            CreateIDPRequest(
+                name: "testprofile", firstSegmentProfileCarbRatio: 3000,
+                firstSegmentProfileBasalRate: 1000, firstSegmentProfileTargetBG: 100,
+                firstSegmentProfileISF: 2, profileInsulinDuration: 300,
+                timeSegmentBitmask: 31, bolusSettingsBitmask: 5, carbEntry: 1, idpSourceId: 255))
         let expected: [UInt8] = [
             116, 101, 115, 116, 112, 114, 111, 102, 105, 108, 101, 0, 0, 0, 0, 0, 0,
             184, 11, 0, 0, 0, 0, 232, 3, 100, 0, 2, 0, 44, 1, 31, 5, 255, 1

@@ -6,6 +6,105 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+The Mobi is a model the link can identify and gate: identification once per connection, a link policy per
+model, model-scoped evidence and a signed-write table per model. The link still connects to the t:slim X2
+only by default (`LinkConfiguration.supportedModels == [.tslim]`); faBolus turns the Mobi on later. The
+t:slim's behaviour is unchanged: its policy is what the link did before.
+
+### Added
+
+- `identify(_:stored:config:)`, the one identification step, run when the handshake has read the API
+  version and PumpVersion. The model comes from the advertised name prefix, else the stored pairing, and is
+  checked against PumpVersion's model number (byte 44; t:slim X2 1000354, Mobi 1004000, from pumpX2's
+  captures of both, which PumpVersionB carries too) and against `supportedModels`. Any disagreement refuses
+  the connection (`.failed`, the span closing `identityRejected`); it never makes the pump another model.
+  New failures: `modelNumberMismatch(model:reported:)`, `unsupportedAPI(model:_:)`,
+  `pairingSchemeNotAllowed(_:)`. `PumpIdentity.reportedModelNumber`, `PumpModel.modelNumber` and
+  `PumpModel(modelNumber:)`. A t:slim reporting a number not on record still connects, as before; only
+  another model's number refuses it. A Mobi must report its own. A pump with no name and no stored model
+  takes the model its number names.
+- `ModelLinkPolicy` (`LinkConfiguration.policies`, `policy(for:)`), what differs by model. A pump whose
+  model isn't known gets the t:slim's. The Mobi's:
+  - pairing: J-PAKE only; a 16-character code for a Mobi is refused before a byte is sent;
+  - API window: 3.8 up to below 4.0, as Tandem's Mobi app (owner, for connecting and delivering); a Mobi
+    outside it is refused;
+  - reconnect: the first drop of a ready link since it last held reconnects at once, as jwoglom's driver
+    does (owner); a second drop before it holds, a failed connect and an empty rescan still climb the
+    ladder;
+  - bit 19 (`pumpCommunicationsSuspended`): pauses every request not yet written, a cancel included, with
+    no time limit, until the next notice without the bit; a disconnect or authenticating ends it; requests
+    already written run on, exactly as Tandem's Mobi app (owner). `Connection.requestsPaused`;
+  - cancel: a `CancelBolusRequest` goes to the head of the queue and is written while another request
+    still waits for its reply, in its own slot, as Tandem's Mobi app (owner). Each reply answers its own
+    request by txId; a drop, a write failure with no txId, or a deadline leaves each unknown;
+  - reply matching: an op-77 answers the request on the wire only if its first byte names that request's
+    opcode, since other apps' replies reach every subscribed app on iOS;
+  - signed replies: a reply whose trailer doesn't verify is taken, marked `LinkReply.unverifiedSignature`
+    (`ResponseParser.parse(…, requireSignature: false)`), and an op-77 that doesn't verify is still never a
+    refusal. One that verifies is checked for freshness as before.
+- `ApiVersion.mobi_v3_11` (pumpX2's `MOBI_API_V3_11`, Mobi 7.9.2.0) and `ApiVersion.v4`.
+- `SupportEvidence.Scope.modelAPI(_:_:)` and `.model(_:)`, and `SupportEvidence.Source.record`. Mobi class
+  evidence, only from records of real Mobis answering (pumpX2's captures and history logs, a third-party iOS
+  app's field use, jwoglom's captures): the handshake reads, PumpVersionB, software info, LastBolusStatus C,
+  op 110, CurrentBolusStatus, BolusPermission, InitiateBolus, CancelBolus, DismissNotification,
+  RemoteBgEntry, and the settings and management writes captured with status 0. Nothing a Mobi isn't on
+  record answering; no Mobi op-77 is on record, so nothing is suspected.
+- `PumpSoftwareInfoResponse` (a Mobi's 51-byte reply to op 143) and `SoftwareInfoReply`, which decodes an
+  op-143 reply by model.
+- `ActiveAamBitsRequest(aamType:)`: the request carries the one byte naming the alert kind, as Tandem's Mobi
+  app sends it (its enum order, inferred from its code).
+- `SetDexcomG7PairingCodeResponse.pairingStatus`, byte 1 as Tandem's Mobi app reads it (0 success, 3
+  invalid pairing code).
+- `ChangeControlIQSettingsRequest.ChangeMask` and `changeMask:` (default `.enabled`, pumpX2's default and
+  today's bytes).
+- `mobiCGMStatusRequest(secondaryFeatures:)`: status C when the secondary features report dynamic warm-up,
+  else B, never A, as Tandem's Mobi app.
+- `isValidIDPName(_:)`.
+- Two replies captured from a real Mobi, from jwoglom/TandemKit's tests (MIT, `LICENSES/jwoglom-tandemkit.txt`),
+  as fixed test vectors: LastBolusStatus C and PumpVersionB; and pumpX2's PumpVersion captures from both
+  models.
+
+### Changed
+
+- `SupportMatrix.allowedSignedWrites` is one table keyed by model. The Mobi's is the t:slim's eight, so
+  turning a Mobi on sends no message bytes the t:slim doesn't. `isAllowedSignedWrite(_:on:)` and
+  `isAllowedSignedWrite(_:onAnyOf:)` replace `isAllowedSignedWrite(_:)`; a pump whose model isn't known gets
+  only the writes every model allows.
+- Class evidence applies to any known model, matched by its scope (it applied only to a t:slim).
+- `LinkConfiguration.holdWindow` moved into `ModelLinkPolicy` (t:slim 10 s, as before).
+- `SetModesRequest.ModeCommand` follows Tandem's Mobi app: `stopAll` 0, `eatingSoonOn` 5, `eatingSoonOff` 6
+  (pumpX2 has stop-all at 5 and eating soon at 6 and 7, all marked unsupported by firmware). 1 to 4 are
+  unchanged.
+- `CreateIDPRequest` and `RenameIDPRequest` return nil for a name over 16 UTF-8 bytes or with a zero byte,
+  instead of trapping, so a name always ends with a zero on the pump and is never cut.
+- `GetSavedG7PairingCodeRequest` (op 116) isn't sent to a Mobi: Tandem's Mobi app has op 116 as its
+  snooze-settings read, and pumpX2's one vector reads either way.
+- `LinkFailure` conforms to `Error`.
+
+### Fixed
+
+- `CommonSoftwareInfoResponse` needed 60 bytes to decode, one more than t:connect reads and pumpX2 builds
+  (59); a 59-byte reply decoded to nothing.
+- `SetDexcomG7PairingCodeResponse.accepted` read only byte 0, so a reply naming an invalid pairing code read
+  as accepted.
+
+### Removed
+
+- `ApiVersionResponse.family` and `isMobi`, an unused table that read the model from the API version.
+
+### Guesses (recorded in code, unverified on a Mobi)
+
+- The Mobi's hold window, 20 s: past the ~15 s at which pumpX2 records a Mobi renegotiating its link on
+  Android. Tune after an iOS soak.
+- Bounding the at-once reconnect to the first drop in a row, so a pump that drops every link can't loop.
+- What sets bit 19 on a Mobi, and for how long; and what a Mobi does with two control requests outstanding.
+- An op-77 naming its request in byte 0 (as jwoglom's driver matches it; no Mobi op-77 is recorded).
+- A Mobi running without the signed-reply check, until a bench shows its replies verify.
+- The meanings Tandem's Mobi app gives to SetModes 0, 5 and 6, ActiveAAM's type byte, the G7 pairing
+  status byte and op 116; the pumps' answers to them are unrecorded.
+- Whether a pump honours a Control-IQ change mask other than "enabled" alone.
+- RemoteCarbEntry, BolusPermissionRelease and UserInteraction on a Mobi: in its table, untested writes.
+
 ## [0.17.0] — 2026-12-14
 
 The unstable-connection report no longer fires for a pump that is only out of reach. faBolus pins this

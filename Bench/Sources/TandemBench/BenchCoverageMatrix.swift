@@ -125,8 +125,8 @@ public enum BenchCoverage {
         // TandemKit never sends any other signed write (`SupportMatrix.allowedSignedWrites`); the client
         // refuses one before a byte is built, so the bench can't cover it.
         if cmd.signed
-            && !SupportMatrix.allowedSignedWrites.contains(
-                MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode))
+            && SupportMatrix.allowedSignedWrites[cfg.model]?.contains(
+                MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)) != true
         {
             return .notApplicable("never sent — not one of TandemKit's eight allowed signed writes")
         }

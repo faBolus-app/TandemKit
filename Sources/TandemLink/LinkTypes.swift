@@ -15,11 +15,6 @@ public typealias LinkTime = Double
 
 /// Timings and limits. Every default is either copied from the old client or marked a guess.
 public struct LinkConfiguration: Sendable, Equatable {
-    /// How long an authenticated, handshaken link must stay up before it counts as held: the ladder
-    /// resets, so a later drop waits only its base cooldown, and probes may run. Guess: well past P1's drop 2.0 s
-    /// after pairing, so that drop stays a flap. Mobi's renegotiation drop at about 15 s
-    /// would need a longer window when Mobi is built.
-    public var holdWindow: Double = 10
     /// The wait before reconnecting after a drop or a failed connect, as t:connect waits: a base set by
     /// the error, doubled for each failure in a row before it (`ReconnectLadder.flaps`), up to
     /// `cooldownCap`. Reconnecting never stops. t:connect's bases are for Android's error codes; these are
@@ -62,12 +57,117 @@ public struct LinkConfiguration: Sendable, Equatable {
     /// last TimeSinceReset read plus the phone's elapsed time. Guess: the pump stamps whole seconds and
     /// the two clocks drift by far less than this over a connection.
     public var signedReplyClockSlack: Double = 10
-    /// Models the release connects to (the t:slim X2 only; Mobi is designed for, not built).
+    /// Models the release connects to. The t:slim X2 only by default: the app turns the Mobi on.
     public var supportedModels: Set<PumpModel> = [.tslim]
+    /// What differs by model: pairing, reconnecting, holding, the request queue, reply checks and the API
+    /// window. A pump whose model isn't known yet (no name seen, none stored) gets the t:slim's, which is
+    /// how every pump was treated before a Mobi was.
+    public var policies: [PumpModel: ModelLinkPolicy] = [.tslim: .tslim, .mobi: .mobi]
     /// Closed connections kept in telemetry.
     public var spansKept = 50
 
     public init() {}
+
+    /// The policy for `model`, the t:slim's for a pump whose model isn't known.
+    public func policy(for model: PumpModel?) -> ModelLinkPolicy {
+        model.flatMap { policies[$0] } ?? policies[.tslim] ?? .tslim
+    }
+}
+
+/// How the link treats one model. The t:slim's is what the link did before it knew a Mobi; the Mobi's
+/// follows Tandem's Mobi app and the records of real Mobis, and says "guess" where neither settles it.
+public struct ModelLinkPolicy: Sendable, Equatable {
+    /// The pairing schemes the model takes. A Mobi has only J-PAKE: its app has no legacy client.
+    public var pairingSchemes: Set<PairingScheme>
+    /// What the pump reports in PumpVersion. Any other model's number refuses the connection.
+    public var modelNumber: UInt32
+    /// Whether a model number not on record refuses the connection too. The t:slim's doesn't, so a t:slim
+    /// whose firmware reports a number nobody has captured still connects as before; only a Mobi's number
+    /// on it refuses.
+    public var requiresModelNumber: Bool
+    /// The API versions the link connects to, nil for any. Tandem's Mobi app refuses a Mobi outside
+    /// 3.8 up to below 4.0 (owner, for connecting and delivering); nothing limits a t:slim.
+    public var apiWindow: Range<ApiVersion>?
+    /// How long an authenticated, handshaken link must stay up before it counts as held: the ladder
+    /// resets, so a later drop waits only its base cooldown, and probes may run.
+    public var holdWindow: Double
+    /// Whether the first drop of a ready link since it last held reconnects at once, with no cooldown.
+    /// Later drops in a row, failed connects and empty rescans still climb the ladder, so a pump that
+    /// drops every connection can't loop connect, authenticate and drop with no wait.
+    public var reconnectsAtOnceAfterDrop: Bool
+    /// Whether a notice with bit 19 (`QualifyingEvent.pumpCommunicationsSuspended`) pauses
+    /// every request not yet written, a cancel included, with no time limit, until the next notice
+    /// without it. The pause ends on a disconnect and on authenticating. Requests already written run on.
+    public var pausesOnBit19: Bool
+    /// Whether a bolus cancel goes to the head of the queue and is written while another request still
+    /// waits for its reply, instead of waiting its turn.
+    public var cancelJumpsQueue: Bool
+    /// Whether an op-77 answers the request on the wire only when its first byte names that request's
+    /// opcode. A t:slim at API 2.5 answered op-77 with a zero there, so the t:slim's doesn't.
+    public var errorNamesRequest: Bool
+    /// Whether a signed reply must carry a trailer that verifies under the session key. With it off, a
+    /// reply that doesn't verify is still taken, marked unverified, and an op-77 that doesn't verify is
+    /// still never a refusal; one that verifies is checked for freshness as before.
+    public var requiresSignedReplies: Bool
+
+    public init(
+        pairingSchemes: Set<PairingScheme>, modelNumber: UInt32, requiresModelNumber: Bool,
+        apiWindow: Range<ApiVersion>?, holdWindow: Double, reconnectsAtOnceAfterDrop: Bool, pausesOnBit19: Bool,
+        cancelJumpsQueue: Bool, errorNamesRequest: Bool, requiresSignedReplies: Bool
+    ) {
+        self.pairingSchemes = pairingSchemes
+        self.modelNumber = modelNumber
+        self.requiresModelNumber = requiresModelNumber
+        self.apiWindow = apiWindow
+        self.holdWindow = holdWindow
+        self.reconnectsAtOnceAfterDrop = reconnectsAtOnceAfterDrop
+        self.pausesOnBit19 = pausesOnBit19
+        self.cancelJumpsQueue = cancelJumpsQueue
+        self.errorNamesRequest = errorNamesRequest
+        self.requiresSignedReplies = requiresSignedReplies
+    }
+
+    /// The t:slim X2: the link as it was before it knew a Mobi.
+    public static let tslim = ModelLinkPolicy(
+        pairingSchemes: [.legacy, .jpake], modelNumber: PumpModel.tslim.modelNumber, requiresModelNumber: false,
+        apiWindow: nil,
+        // Guess: well past P1's drop 2.0 s after pairing, so that drop stays a flap.
+        holdWindow: 10,
+        // t:connect's ladder after every drop (owner).
+        reconnectsAtOnceAfterDrop: false,
+        // t:connect only logs bit 19 (owner: ignored on a t:slim).
+        pausesOnBit19: false,
+        // A cancel waits behind an unanswered request, as t:connect's does (owner).
+        cancelJumpsQueue: false,
+        errorNamesRequest: false, requiresSignedReplies: true)
+
+    /// The Tandem Mobi.
+    public static let mobi = ModelLinkPolicy(
+        pairingSchemes: [.jpake], modelNumber: PumpModel.mobi.modelNumber, requiresModelNumber: true,
+        apiWindow: ApiVersion.mobi_v3_8..<ApiVersion.v4,
+        // Guess, until an iOS soak: past the ~15 s at which pumpX2 records a Mobi renegotiating its link
+        // on Android, so a drop there isn't taken for a link that held.
+        holdWindow: 20,
+        // As jwoglom's driver does on iOS (owner). Bounding it to the first drop in a row is ours.
+        reconnectsAtOnceAfterDrop: true,
+        // Exactly as Tandem's Mobi app (owner). What sets bit 19 on a Mobi, and for how long, is unrecorded.
+        pausesOnBit19: true,
+        // As Tandem's Mobi app writes its TerminateBolus at the head of its queue (owner). What a Mobi does
+        // with two control requests outstanding is unrecorded.
+        cancelJumpsQueue: true,
+        // Guess, as jwoglom's driver matches it: no Mobi op-77 is on record.
+        errorNamesRequest: true,
+        // Guess: nobody has verified a Mobi reply's signature (Tandem's Mobi app and jwoglom's driver
+        // don't check them), so a Mobi runs without the check until a bench shows they verify.
+        requiresSignedReplies: false)
+}
+
+/// How a pairing authenticates.
+public enum PairingScheme: Sendable, Hashable {
+    /// The 16-character code.
+    case legacy
+    /// The 6-digit code, and a resume from its derived secret.
+    case jpake
 }
 
 // MARK: Pairing and identity
@@ -82,6 +182,13 @@ public enum PairingCredentials: Sendable, Equatable {
     case jpake(code: String)
     /// A JPAKE reconnect from the stored derived secret (rounds 3 and 4 only).
     case jpakeResume(derivedSecret: [UInt8])
+
+    public var scheme: PairingScheme {
+        switch self {
+        case .legacy: .legacy
+        case .jpake, .jpakeResume: .jpake
+        }
+    }
 }
 
 /// The pump the link is kept up with. Stored with the pairing, because a restored or retrieved
@@ -128,23 +235,63 @@ public enum PumpRegistrationState: UInt8, Sendable, Equatable {
 
 /// What the link learned about the pump on this connection.
 public struct PumpIdentity: Sendable, Equatable {
+    /// From the advertised name, else the model stored with the pairing; checked against
+    /// `reportedModelNumber` before the link is ready (`identify`).
     public var model: PumpModel?
     public var advertisedName: String?
     /// The Device Information Service model number, when the pump exposes it. Recorded, not decided on.
     public var modelNumber: String?
     public var apiVersion: ApiVersion?
     public var unit: PumpUnit?
+    /// The model number in the handshake's PumpVersion reply.
+    public var reportedModelNumber: UInt32?
 
     public init(
         model: PumpModel? = nil, advertisedName: String? = nil, modelNumber: String? = nil,
-        apiVersion: ApiVersion? = nil, unit: PumpUnit? = nil
+        apiVersion: ApiVersion? = nil, unit: PumpUnit? = nil, reportedModelNumber: UInt32? = nil
     ) {
         self.model = model
         self.advertisedName = advertisedName
         self.modelNumber = modelNumber
         self.apiVersion = apiVersion
         self.unit = unit
+        self.reportedModelNumber = reportedModelNumber
     }
+}
+
+/// The one step that decides which pump this is, once the handshake has read its API version and model
+/// number: the model from the advertised name prefix, else the one stored with the pairing, checked
+/// against the reported model number, then against what the release connects to. A disagreement refuses
+/// the connection; it never makes the pump another model. A pump with no name and no stored model takes
+/// the model its number names, if the number is on record.
+public func identify(
+    _ identity: PumpIdentity, stored: PumpModel?, config: LinkConfiguration
+) -> Result<PumpIdentity, LinkFailure> {
+    var identity = identity
+    let seen = pumpModel(advertisedName: identity.advertisedName)
+    if let seen, let stored, seen != stored { return .failure(.identityMismatch(stored: stored, seen: seen)) }
+    let named = identity.reportedModelNumber.flatMap { PumpModel(modelNumber: $0) }
+    guard let model = seen ?? stored ?? named else {
+        identity.model = nil
+        return .success(identity)
+    }
+    identity.model = model
+    let policy = config.policy(for: model)
+    if let number = identity.reportedModelNumber, number != policy.modelNumber,
+        named != nil || policy.requiresModelNumber
+    {
+        return .failure(.modelNumberMismatch(model: model, reported: number))
+    }
+    if identity.reportedModelNumber == nil, policy.requiresModelNumber {
+        return .failure(.modelNumberMismatch(model: model, reported: nil))
+    }
+    if !config.supportedModels.contains(model) { return .failure(.unsupportedModel(model)) }
+    if let window = policy.apiWindow {
+        guard let api = identity.apiVersion, window.contains(api) else {
+            return .failure(.unsupportedAPI(model: model, identity.apiVersion))
+        }
+    }
+    return .success(identity)
 }
 
 /// The pump's clock as of the last TimeSinceReset reply.
@@ -210,7 +357,7 @@ public enum LinkPhase: Sendable, Equatable {
 }
 
 /// Why the link stopped for good, until the caller connects again.
-public enum LinkFailure: Sendable, Equatable {
+public enum LinkFailure: Error, Sendable, Equatable {
     /// The pump rejected the pairing code or the key confirmation.
     case authenticationRejected
     /// The pump's Bluetooth name names a model the release doesn't connect to.
@@ -222,6 +369,13 @@ public enum LinkFailure: Sendable, Equatable {
     /// A first JPAKE pairing's link dropped during authentication twice in a row. Mobi takes a drop there as
     /// the pump's answer to a wrong code.
     case pairingDropped
+    /// The pump's reported model number isn't its model's: another model's, or, for a model that needs
+    /// one on record (a Mobi), none or an unknown one.
+    case modelNumberMismatch(model: PumpModel, reported: UInt32?)
+    /// The pump's API version is outside the versions the link connects to for its model.
+    case unsupportedAPI(model: PumpModel, ApiVersion?)
+    /// The pairing's scheme isn't one the model takes: a 16-character code for a Mobi.
+    case pairingSchemeNotAllowed(PumpModel)
 }
 
 /// Why a connection closed. Each connection's span ends with exactly one of these.
@@ -249,7 +403,9 @@ public enum DisconnectReason: Sendable, Equatable {
     case servicesInvalidated
     /// A dropped subscription wasn't restored in time; the link cancelled the connection.
     case subscriptionLost(Characteristic)
-    /// The Bluetooth name contradicted the stored model, or names an unsupported model.
+    /// The pump's identity was refused: its name contradicted the stored model, it names an unsupported
+    /// model, its model number or API version disagrees with its model, or its pairing's scheme isn't one
+    /// its model takes.
     case identityRejected
 }
 
@@ -284,12 +440,20 @@ public struct LinkReply: Sendable {
     public let message: any Message
     /// The verified trailer's pump time, for a signed reply.
     public let signedPumpTime: UInt32?
+    /// A signed reply whose trailer didn't verify, taken because the pump's policy doesn't require it (a
+    /// Mobi, until a bench shows its replies verify). Another app on the pump could have sent it, so what
+    /// it says can't be trusted as the pump's word: a refusal in it doesn't prove nothing was delivered.
+    public let unverifiedSignature: Bool
 
-    public init(characteristic: Characteristic, txId: UInt8, message: any Message, signedPumpTime: UInt32?) {
+    public init(
+        characteristic: Characteristic, txId: UInt8, message: any Message, signedPumpTime: UInt32?,
+        unverifiedSignature: Bool = false
+    ) {
         self.characteristic = characteristic
         self.txId = txId
         self.message = message
         self.signedPumpTime = signedPumpTime
+        self.unverifiedSignature = unverifiedSignature
     }
 
     public var opCode: UInt8 { message.opCode }
@@ -299,6 +463,7 @@ extension LinkReply: Equatable {
     public static func == (a: LinkReply, b: LinkReply) -> Bool {
         a.characteristic == b.characteristic && a.txId == b.txId && a.opCode == b.opCode
             && a.message.cargo == b.message.cargo && a.signedPumpTime == b.signedPumpTime
+            && a.unverifiedSignature == b.unverifiedSignature
     }
 }
 
@@ -308,7 +473,7 @@ public enum NotSentReason: Sendable, Equatable {
     case notReady
     /// The message's risk is above what the call allowed.
     case writeBlocked(OperationRisk)
-    /// A signed write outside `SupportMatrix.allowedSignedWrites`.
+    /// A signed write outside `SupportMatrix.allowedSignedWrites` for the pump's model.
     case signedWriteNotAllowed
     /// The model isn't known, and the message is restricted to some models.
     case identityUnknown

@@ -42,13 +42,27 @@ public struct SupportEvidence: Sendable, Equatable, Codable {
         case device
         /// A careful probe the app ran, or any reply it recorded.
         case probe
+        /// A record of a real pump answering that someone else made: a capture of its reply, or the pump's
+        /// own history log of what it took.
+        case record
     }
 
     public enum Scope: Hashable, Sendable, Codable {
         /// This unit on this firmware.
         case unit(PumpUnit)
-        /// t:slim X2 pumps reporting this API version (the class P1 or P2 belongs to).
-        case tslimAPI(ApiVersion)
+        /// Pumps of this model reporting this API version (the class P1 or P2 belongs to).
+        case modelAPI(PumpModel, ApiVersion)
+        /// Pumps of this model at any API version: a record that doesn't say which firmware answered.
+        case model(PumpModel)
+
+        /// Whether class evidence in this scope applies to a pump of `model` reporting `apiVersion`.
+        func covers(model: PumpModel, apiVersion: ApiVersion?) -> Bool {
+            switch self {
+            case .unit: false
+            case .modelAPI(let m, let api): m == model && api == apiVersion
+            case .model(let m): m == model
+            }
+        }
     }
 
     /// What a pump did with the command.
@@ -115,14 +129,16 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
 
     /// What is known about `key` on `unit`, a pump of `model` reporting `apiVersion`. Unit evidence
     /// wins over class evidence; the latest unit observation wins over earlier ones. Class evidence
-    /// applies only to a known t:slim X2, since API versions don't name the model.
+    /// applies only to a pump whose model is known, since API versions don't name the model.
     public func entry(
         for key: MessageKey, unit: PumpUnit?, model: PumpModel?, apiVersion: ApiVersion?
     ) -> SupportEntry {
         let unitEvidence = unit.flatMap { recorded[$0]?[key] } ?? []
         var classEvidence: [SupportEvidence] = []
-        if model == .tslim, let apiVersion {
-            classEvidence = (Self.classEvidence[key] ?? []).filter { $0.scope == .tslimAPI(apiVersion) }
+        if let model {
+            classEvidence = (Self.classEvidence[key] ?? []).filter {
+                $0.scope.covers(model: model, apiVersion: apiVersion)
+            }
         }
         let evidence = unitEvidence.reversed() + classEvidence
         // Strikes count back from the newest observation to the newest definite one.
@@ -196,15 +212,27 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
 
     // MARK: Signed writes
 
-    /// The only signed writes TandemKit sends, on any pump: the remote-bolus family P1 accepts on API
-    /// 2.5, InitiateBolus, DismissNotification (op-184), and BolusPermissionRelease, which closes a
-    /// granted permission no bolus followed, as Tandem's app does, and UserInteraction, which t:connect
-    /// sends when the bolus screen opens at API 3.0 or later (P1, at 2.5, refused it). The release and
-    /// UserInteraction have no bench evidence of acceptance on any pump, so they go as untested writes.
-    /// The other signed writes P1 was sent each drew op-77 and a dropped link. Everything else signed is
-    /// refused before a byte is built, whatever the pump's API version. None changes insulin delivery
-    /// except the bolus family's own.
-    public static let allowedSignedWrites: Set<MessageKey> = [
+    /// The only signed writes TandemKit sends, per model. Everything else signed is refused before a byte
+    /// is built, whatever the pump's API version, and none is ever probed. Each one here has a byte-exact
+    /// oracle test. None changes insulin delivery except the bolus family's own.
+    ///
+    /// The t:slim X2's: the remote-bolus family P1 accepts on API 2.5, InitiateBolus, DismissNotification
+    /// (op-184), and BolusPermissionRelease, which closes a granted permission no bolus followed, as
+    /// Tandem's app does, and UserInteraction, which t:connect sends when the bolus screen opens at API
+    /// 3.0 or later (P1, at 2.5, refused it). The release and UserInteraction have no bench evidence of
+    /// acceptance on any pump, so they go as untested writes. The other signed writes P1 was sent each drew
+    /// op-77 and a dropped link.
+    ///
+    /// The Mobi's: the same eight, and no more, so turning a Mobi on sends no message bytes the t:slim
+    /// doesn't. A real Mobi is on record taking BolusPermission, InitiateBolus, CancelBolus,
+    /// DismissNotification and RemoteBgEntry (`classEvidence`). RemoteCarbEntry, the release and
+    /// UserInteraction are on no Mobi record; Tandem's Mobi app sends each, and they go as untested writes.
+    public static let allowedSignedWrites: [PumpModel: Set<MessageKey>] = [
+        .tslim: remoteBolusFamily,
+        .mobi: remoteBolusFamily
+    ]
+
+    private static let remoteBolusFamily: Set<MessageKey> = [
         MessageKey(BolusPermissionRequest.self),
         MessageKey(InitiateBolusRequest.self),
         MessageKey(CancelBolusRequest.self),
@@ -215,9 +243,12 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         MessageKey(UserInteractionRequest.self)
     ]
 
-    public static func isAllowedSignedWrite(_ message: some Message) -> Bool {
+    /// Whether `message` may be sent to a pump of `model`. An unsigned message always may. For a pump whose
+    /// model isn't known, only a signed write every model allows.
+    public static func isAllowedSignedWrite(_ message: some Message, on model: PumpModel?) -> Bool {
         guard message.signed else { return true }
-        if allowedSignedWrites.contains(MessageKey(message)) { return true }
+        guard let model else { return PumpModel.allCases.allSatisfy { isAllowedSignedWrite(message, on: $0) } }
+        if allowedSignedWrites[model]?.contains(MessageKey(message)) == true { return true }
         #if BenchWrites
         return benchSignedWrites.contains(MessageKey(message)) && !message.props.modifiesInsulinDelivery
         #else
@@ -225,10 +256,16 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         #endif
     }
 
+    /// Whether `message` may be sent to a pump of at least one of `models`: a write none allows is refused
+    /// before the pump is even known.
+    public static func isAllowedSignedWrite(_ message: some Message, onAnyOf models: [PumpModel]) -> Bool {
+        models.contains { isAllowedSignedWrite(message, on: $0) }
+    }
+
     #if BenchWrites
-    /// Bench builds only: the signed write the bench tests on a pump, on top of the eight. This
+    /// Bench builds only: the signed write the bench tests on a pump, on top of each model's. This
     /// exists only when a dependent enables the `BenchWrites` trait, which only the bench package
-    /// does, so no app binary contains it. Neither changes insulin delivery, and each still needs
+    /// does, so no app binary contains it. It doesn't change insulin delivery, and it still needs
     /// its own per-call grant.
     public static let benchSignedWrites: Set<MessageKey> = [
         MessageKey(ChangeTimeDateRequest.self)
@@ -238,8 +275,10 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     // MARK: Compiled-in evidence
 
     /// P1: t:slim X2, API 2.5, legacy pairing, no cartridge, no CGM. P2: t:slim X2, API 4.0, JPAKE.
-    static let p1 = SupportEvidence.Scope.tslimAPI(.v2_5)
-    static let p2 = SupportEvidence.Scope.tslimAPI(ApiVersion(major: 4, minor: 0))
+    static let p1 = SupportEvidence.Scope.modelAPI(.tslim, .v2_5)
+    static let p2 = SupportEvidence.Scope.modelAPI(.tslim, .v4)
+    /// Real Mobis, at whatever firmware answered: the records span API 3.5 to 3.8.
+    static let mobi = SupportEvidence.Scope.model(.mobi)
 
     /// Class-level evidence by command. Sources: the T-1 bench matrix on P1 (2026-08-23/24, kept on
     /// the `archive/experimental/2026-10-31` tag), the 2026-08-07 P1 probe, and the old app's use of P2
@@ -340,6 +379,54 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         add(
             [LoadStatusRequest.self], .unsupported, .device, p2,
             "listed as rejected by the old app on P2, which rejected a read on any error; unconfirmed")
+
+        // Mobi: only what a real Mobi is on record answering, never what an app's code sends. A record
+        // proves the pump took the bytes that were sent, and those match ours only where an oracle test
+        // says so. No Mobi op-77 is on record, so nothing here is unsupported.
+        add(
+            [ApiVersionRequest.self, PumpVersionRequest.self, TimeSinceResetRequest.self], .supported, .record, mobi,
+            "answered every connect of a third-party iOS app that drives a real Mobi, and in pumpX2's captures")
+        add(
+            [
+                PumpVersionBRequest.self, CommonSoftwareInfoRequest.self, LastBolusStatusV3Request.self,
+                UnknownMobiOpcode110Request.self
+            ], .supported, .record, mobi, "a real Mobi's reply is captured in pumpX2's or jwoglom's tests")
+        add(
+            [CurrentBolusStatusRequest.self], .supported, .record, mobi,
+            "read through every bolus of three days of a real Mobi's logs under a third-party iOS app")
+        add(
+            [BolusPermissionRequest.self, InitiateBolusRequest.self], .supported, .record, mobi,
+            "a real Mobi's history log records it taking this from a third-party iOS app, 156 boluses in a row")
+        add(
+            [CancelBolusRequest.self], .supported, .record, mobi,
+            "taken by a real Mobi while its bolus was requesting (a third-party iOS app), and after an extended "
+                + "bolus from Tandem's app (status 0 captured)")
+        add(
+            [DismissNotificationRequest.self], .supported, .record, mobi,
+            "status 0 captured from a real Mobi for reminders and alerts (Tandem's app); in a real Mobi's history "
+                + "log from a third-party iOS app")
+        add(
+            [RemoteBgEntryRequest.self], .supported, .record, mobi,
+            "a real Mobi's history log records it taking one from Tandem's app, as a G7 calibration")
+        add(
+            [
+                SetTempRateRequest.self, StopTempRateRequest.self, SuspendPumpingRequest.self,
+                ResumePumpingRequest.self
+            ], .supported, .record, mobi,
+            "a real Mobi's history log records it taking this from a third-party iOS app; status 0 captured from "
+                + "Tandem's app")
+        add(
+            [
+                SetModesRequest.self, EnterChangeCartridgeModeRequest.self, ExitChangeCartridgeModeRequest.self,
+                EnterFillTubingModeRequest.self, ExitFillTubingModeRequest.self, FillCannulaRequest.self,
+                StartDexcomG6SensorSessionRequest.self, StopDexcomCGMSensorSessionRequest.self,
+                SetDexcomG7PairingCodeRequest.self, SetG6TransmitterIdRequest.self, ChangeTimeDateRequest.self,
+                DisconnectPumpRequest.self, SetMaxBolusLimitRequest.self, SetMaxBasalLimitRequest.self,
+                CreateIDPRequest.self, DeleteIDPRequest.self, RenameIDPRequest.self, SetActiveIDPRequest.self,
+                SetIDPSegmentRequest.self, ChangeControlIQSettingsRequest.self, SetSleepScheduleRequest.self,
+                SetQuickBolusSettingsRequest.self, SetPumpAlertSnoozeRequest.self, SetPumpSoundsRequest.self
+            ], .supported, .record, mobi,
+            "status 0 captured from a real Mobi answering Tandem's app; not a signed write TandemKit sends")
         return e
     }()
 }

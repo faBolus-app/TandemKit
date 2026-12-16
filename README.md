@@ -44,8 +44,9 @@ SwiftPM fetches the submodules with it. The library builds from mbedTLS; the pum
 the tests.
 
 The entry point is `PumpConnection`: pair, keep the link up, and send requests and get typed results.
-`send(_:allowing:)` grants write risk for that one call, and a signed write outside
-`SupportMatrix.allowedSignedWrites` is refused before a byte is built. For a worked example, see
+`send(_:allowing:)` grants write risk for that one call, and a signed write outside the pump model's
+`SupportMatrix.allowedSignedWrites` is refused before a byte is built. The link connects to a t:slim X2 by
+default; a Mobi only once the caller adds it to `LinkConfiguration.supportedModels`. For a worked example, see
 `Bench/Sources/TandemBenchHarness`; for a full app, faBolus's `Packages/PumpSession`.
 
 ## The cliparser oracle

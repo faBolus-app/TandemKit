@@ -14,16 +14,19 @@ public struct SetModesRequest: Message {
         characteristic: .control, modifiesInsulinDelivery: true, responseOpCode: 0xCD,
         supportedDevices: [.mobi], minApi: .mobi_v3_5)  // upstream MOBI_ONLY + MOBI_API_V3_5
 
-    /// The mode toggle carried in the 1-byte bitmap. Values match the pump firmware / Tandem Source
-    /// event schema — **do not renumber**. 5–7 are defined but unsupported in current firmware.
+    /// The mode toggle carried in the 1-byte bitmap — **do not renumber**. 1 to 4 are pumpX2's and Tandem's
+    /// Mobi app's alike, and a real Mobi is on record taking sleep and exercise from Tandem's app. The rest
+    /// follow Tandem's Mobi app (its UserMode: stop all 0, eating soon on 5 and off 6), where pumpX2 has stop
+    /// all at 5 and eating soon at 6 and 7, all marked unsupported by current firmware. Those three are the
+    /// app's code, unverified on a pump.
     public enum ModeCommand: Int, CaseIterable {
+        case stopAll = 0
         case sleepModeOn = 1
         case sleepModeOff = 2
         case exerciseModeOn = 3
         case exerciseModeOff = 4
-        case unsupportedStopAll = 5
-        case unsupportedStartEatingSoon = 6
-        case unsupportedStopEatingSoon = 7
+        case eatingSoonOn = 5
+        case eatingSoonOff = 6
 
         public var bitmap: Int { rawValue }
         public static func fromBitmap(_ bitmap: Int) -> ModeCommand? { ModeCommand(rawValue: bitmap) }

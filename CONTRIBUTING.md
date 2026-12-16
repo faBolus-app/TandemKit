@@ -20,7 +20,8 @@ or change a message:
   `modifiesInsulinDelivery` for an insulin-affecting message. A signed response needs `signed: true` too.
 - Register a new response in `ResponseParser`, which dispatches on characteristic and opcode (opcodes
   aren't unique across characteristics).
-- A new signed write is refused by the link until it's added to `SupportMatrix.allowedSignedWrites`.
+- A new signed write is refused by the link until it's added to `SupportMatrix.allowedSignedWrites` for a
+  model.
 - Keep `TandemMessages` free of platform imports.
 - If a field isn't confirmed on a pump, say so in its doc comment, and record it in faBolus's
   `docs/UNVERIFIED-GUESSES.md` if the app reads it.

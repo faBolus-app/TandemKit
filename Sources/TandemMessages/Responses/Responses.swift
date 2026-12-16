@@ -8,10 +8,9 @@ public protocol ResponseMessage: Message {
 }
 
 /// Pump API version (major/minor). `response/currentStatus/ApiVersionResponse` (opcode 33, 4 bytes).
-/// The API version identifies the pump family — t:slim X2 is 2.x–3.4, Mobi is 3.5–3.8 — via the
-/// explicit table on `family`, so this is a first-class pump-model signal. No upstream twin exists
-/// for this classification; it is a local addition (upstream's `ApiVersionResponse.java` carries no
-/// such field).
+/// The version never names the model: API 4.0 is a t:slim X2 and 3.5 to 3.11 are Mobis on record, but the
+/// t:slim's 3.x versions overlap the Mobi's. The model comes from the advertised name, checked against the
+/// model number in PumpVersion (`TandemLink`'s identification step).
 public struct ApiVersionResponse: ResponseMessage {
     public static let props = MessageProps(opCode: 33, size: 4, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
@@ -26,42 +25,6 @@ public struct ApiVersionResponse: ResponseMessage {
         }
     }
     public mutating func parse(_ raw: [UInt8]) { self = ApiVersionResponse(cargo: raw) }
-
-    /// Pump family classified from the negotiated version.
-    public enum Family: Sendable, Equatable {
-        case tslim
-        case mobi
-        /// Outside the known table below — including a version newer than every known entry.
-        /// Never inferred as the widest/newest family; a pump this codebase cannot classify must
-        /// stay unclassified rather than being treated as the newest thing it knows about.
-        case unknown
-    }
-
-    /// The exact (major, minor) → family table, mirroring upstream `KnownApiVersion`'s
-    /// enumeration. A version absent from this table — in either direction — resolves to
-    /// `.unknown` via `family`'s default, never to `.mobi` or `.tslim` by comparison.
-    private static let knownFamilies: [ApiVersion: Family] = [
-        .v2_1: .tslim,
-        .v2_5: .tslim,
-        .v3: .tslim,
-        .v3_2: .tslim,
-        .v3_4: .tslim,
-        .mobi_v3_5: .mobi,
-        .mobi_v3_6: .mobi,
-        .mobi_v3_8: .mobi
-    ]
-
-    /// Family classification for this response's negotiated version. `.unknown` for any version
-    /// not in `knownFamilies` — an out-of-table major (e.g. a t:slim X2 negotiating API 4.0) can
-    /// therefore never be persisted as `.mobi`.
-    public var family: Family {
-        Self.knownFamilies[ApiVersion(major: majorVersion, minor: minorVersion)] ?? .unknown
-    }
-
-    /// True only when `family == .mobi`. An out-of-table version (e.g. API 4.0, above every known
-    /// entry) is `.unknown`, so this is false for it — it is never true "because it's newer than
-    /// everything in the table".
-    public var isMobi: Bool { family == .mobi }
 }
 
 /// IOB read for non-Control-IQ pumps. `response/currentStatus/NonControlIQIOBResponse` (op 39, 12B).
@@ -609,12 +572,33 @@ public struct SetSensorTypeResponse: ResponseMessage {
     public var accepted: Bool { status == 0 }
 }
 
-/// Ack for set-G7-pairing-code (signed CONTROL). `SetDexcomG7PairingCodeResponse` (op 0xFD, 2B).
+/// Ack for set-G7-pairing-code (signed CONTROL). `SetDexcomG7PairingCodeResponse` (op 0xFD, 2B). Byte 0 is
+/// the status, as pumpX2 reads it. Byte 1, which pumpX2 builds as 0 and doesn't read, is the G7 pairing status
+/// in Tandem's Mobi app (its JoinG7 reply): 0 success, 3 invalid pairing code. A status of 0 alone isn't taken
+/// as an accepted code, so a reply naming an invalid code is never read as accepted. That byte's meaning is the
+/// app's code, unverified on a pump; the captures of a Mobi taking a code show both bytes 0.
 public struct SetDexcomG7PairingCodeResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xFD, size: 2, signed: true, type: .response, characteristic: .control)
+
+    /// Byte 1, by Tandem's Mobi app's numbering. Only the values it names in its code are named here.
+    public enum PairingStatus: Sendable, Equatable {
+        case success
+        case invalidPairingCode
+        case other(Int)
+
+        init(_ raw: Int) {
+            switch raw {
+            case 0: self = .success
+            case 3: self = .invalidPairingCode
+            default: self = .other(raw)
+            }
+        }
+    }
+
     public var cargo: [UInt8]
     public private(set) var status = 0
+    public private(set) var pairingStatus = PairingStatus.other(-1)
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -623,9 +607,11 @@ public struct SetDexcomG7PairingCodeResponse: ResponseMessage {
             return
         }
         status = Int(raw[0])
+        pairingStatus = PairingStatus(Int(raw[1]))
     }
     public mutating func parse(_ raw: [UInt8]) { self = SetDexcomG7PairingCodeResponse(cargo: raw) }
-    public var accepted: Bool { status == 0 }
+    /// The pump took the request and the code: status 0 and pairing status success.
+    public var accepted: Bool { status == 0 && pairingStatus == .success }
 }
 
 /// Ack for a cancel-bolus command (a.k.a. BolusTermination) — signed.
@@ -2494,10 +2480,16 @@ public struct CgmSupportPackageStatusResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = CgmSupportPackageStatusResponse(cargo: raw) }
 }
 
-/// Read response. Ported from CommonSoftwareInfoResponse.java (opcode raw -113).
+/// Software info for one MCU, as a t:slim X2 sends it (op 143). Ported from CommonSoftwareInfoResponse.java's
+/// t:slim layout: the app version (bytes 0-17), its part, dash and revision numbers (uint32 at 18, 22, 26),
+/// then the bootloader version (30-46) and its part, dash and revision numbers (47, 51, 55). t:connect reads
+/// through byte 58, and pumpX2 builds 59 bytes, so 59 is enough; no t:slim reply is captured. A Mobi answers
+/// the same opcode with another layout (`PumpSoftwareInfoResponse`): decode by model with `SoftwareInfoReply`.
 public struct CommonSoftwareInfoResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 143, size: 60, variableSize: true, type: .response, characteristic: .currentStatus)
+    /// The bytes t:connect reads.
+    public static let tslimSize = 59
     public var cargo: [UInt8]
     public private(set) var appSoftwareVersion: String = ""
     public private(set) var appSoftwarePartNumber: Int = 0
@@ -2510,7 +2502,7 @@ public struct CommonSoftwareInfoResponse: ResponseMessage {
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
-        guard raw.count >= 60 else { return }
+        guard raw.count >= Self.tslimSize else { return }
         appSoftwareVersion = Bytes.readString(raw, 0, 18)
         appSoftwarePartNumber = Int(Bytes.readUint32(raw, 18))
         appSoftwarePartDashNumber = Int(Bytes.readUint32(raw, 22))
@@ -2521,6 +2513,62 @@ public struct CommonSoftwareInfoResponse: ResponseMessage {
         bootloaderPartRevisionNumber = Int(Bytes.readUint32(raw, 55))
     }
     public mutating func parse(_ raw: [UInt8]) { self = CommonSoftwareInfoResponse(cargo: raw) }
+}
+
+/// Software info for one MCU, as a Mobi sends it on op 143, the opcode a t:slim uses for
+/// `CommonSoftwareInfoResponse`. 51 bytes, the layout Tandem's Mobi app reads and pumpX2 decodes from 50
+/// captured Mobi replies (firmware 7.6 to 7.9): the MCU type the request named (byte 0), the app version
+/// (bytes 1-17), its part and revision numbers (uint32 at 18 and 22), then the bootloader version (26-42)
+/// and its part and revision numbers (43 and 47). No dash numbers.
+public struct PumpSoftwareInfoResponse: Sendable, Equatable {
+    public static let size = 51
+    public let cargo: [UInt8]
+    public private(set) var mcuType: Int = 0
+    public private(set) var appSoftwareVersion: String = ""
+    public private(set) var appSoftwarePartNumber: Int = 0
+    public private(set) var appSoftwarePartRevisionNumber: Int = 0
+    public private(set) var bootloaderVersion: String = ""
+    public private(set) var bootloaderPartNumber: Int = 0
+    public private(set) var bootloaderPartRevisionNumber: Int = 0
+
+    public init(cargo raw: [UInt8]) {
+        cargo = raw
+        guard raw.count >= Self.size else { return }
+        mcuType = Int(raw[0])
+        appSoftwareVersion = Bytes.readString(raw, 1, 17)
+        appSoftwarePartNumber = Int(Bytes.readUint32(raw, 18))
+        appSoftwarePartRevisionNumber = Int(Bytes.readUint32(raw, 22))
+        bootloaderVersion = Bytes.readString(raw, 26, 17)
+        bootloaderPartNumber = Int(Bytes.readUint32(raw, 43))
+        bootloaderPartRevisionNumber = Int(Bytes.readUint32(raw, 47))
+    }
+}
+
+/// An op-143 reply decoded by the pump's model, since the two models answer the same opcode with different
+/// layouts. pumpX2 tells them apart by length alone; the model is known by the time a read is sent, so a
+/// reply that is too short for its model's layout decodes to nil rather than to the other model's.
+public enum SoftwareInfoReply: Sendable {
+    case tslim(CommonSoftwareInfoResponse)
+    case mobi(PumpSoftwareInfoResponse)
+
+    public init?(_ response: CommonSoftwareInfoResponse, model: PumpModel) {
+        switch model {
+        case .tslim:
+            guard response.cargo.count >= CommonSoftwareInfoResponse.tslimSize else { return nil }
+            self = .tslim(response)
+        case .mobi:
+            guard response.cargo.count >= PumpSoftwareInfoResponse.size else { return nil }
+            self = .mobi(PumpSoftwareInfoResponse(cargo: response.cargo))
+        }
+    }
+
+    /// The app version string, in either layout.
+    public var appSoftwareVersion: String {
+        switch self {
+        case .tslim(let r): r.appSoftwareVersion
+        case .mobi(let r): r.appSoftwareVersion
+        }
+    }
 }
 
 /// Read response. Ported from ControlIQSleepScheduleResponse.java.
@@ -2649,7 +2697,10 @@ public struct GetG6TransmitterHardwareInfoResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = GetG6TransmitterHardwareInfoResponse(cargo: raw) }
 }
 
-/// Read response. Ported from GetSavedG7PairingCodeResponse.java.
+/// Read response. Ported from GetSavedG7PairingCodeResponse.java: a u16 G7 pairing code. Tandem's Mobi app has
+/// op 116/117 as its snooze-settings read (byte 0 enabled, byte 1 minutes) instead, and pumpX2's one vector
+/// (`01 1e`) reads either way (code 7681, or enabled for 30 minutes); `GetSavedG7PairingCodeRequest` isn't
+/// sent to a Mobi until a bench settles which.
 public struct GetSavedG7PairingCodeResponse: ResponseMessage {
     public static let props = MessageProps(opCode: 117, size: 2, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]

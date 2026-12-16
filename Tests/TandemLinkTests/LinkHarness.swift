@@ -121,17 +121,32 @@ struct LinkHarness {
     mutating func makeReady(
         model: PumpModel? = .tslim, name: String? = "tslim X2 ***693", api: (Int, Int) = (2, 5),
         unit: PumpUnit = LinkHarness.p1Unit, pumpTime: UInt32 = 586_961_779,
-        present: Set<Characteristic> = Set(Characteristic.allCases), support: SupportMatrix = SupportMatrix()
+        present: Set<Characteristic> = Set(Characteristic.allCases), support: SupportMatrix = SupportMatrix(),
+        credentials: PairingCredentials = .legacy(code: LinkHarness.legacyCode), modelNumber: UInt32? = nil
     ) {
         if state.power != .poweredOn { apply(.power(.poweredOn)) }
         if state.target == nil {
-            apply(
-                .connect(
-                    PumpTarget(peripheralID: Self.pumpID, model: model, credentials: .legacy(code: Self.legacyCode)),
-                    support))
+            apply(.connect(PumpTarget(peripheralID: Self.pumpID, model: model, credentials: credentials), support))
         }
         connectAndAuthenticate(name: name, present: present)
-        answerHandshake(api: api, unit: unit, pumpTime: pumpTime)
+        answerHandshake(api: api, unit: unit, pumpTime: pumpTime, modelNumber: modelNumber)
+    }
+
+    static let mobiName = "Tandem Mobi 123"
+    static let mobiResume = PairingCredentials.jpakeResume(derivedSecret: [UInt8](repeating: 7, count: 32))
+
+    /// A harness whose release connects to the Mobi as well as the t:slim.
+    static func withMobi() -> LinkHarness {
+        var config = LinkConfiguration()
+        config.supportedModels = [.tslim, .mobi]
+        return LinkHarness(config: config)
+    }
+
+    /// Ready with a Mobi at API 3.8 that reports its own model number, paired by J-PAKE.
+    mutating func makeMobiReady(api: (Int, Int) = (3, 8), pumpTime: UInt32 = 586_961_779) {
+        makeReady(
+            model: .mobi, name: Self.mobiName, api: api, unit: Self.p2Unit, pumpTime: pumpTime,
+            credentials: Self.mobiResume, modelNumber: PumpModel.mobi.modelNumber)
     }
 
     mutating func connectAndAuthenticate(
@@ -149,10 +164,11 @@ struct LinkHarness {
     }
 
     mutating func answerHandshake(
-        api: (Int, Int) = (2, 5), unit: PumpUnit = LinkHarness.p1Unit, pumpTime: UInt32 = 586_961_779
+        api: (Int, Int) = (2, 5), unit: PumpUnit = LinkHarness.p1Unit, pumpTime: UInt32 = 586_961_779,
+        modelNumber: UInt32? = nil
     ) {
         reply(ApiVersionResponse(cargo: le16(api.0) + le16(api.1)))
-        reply(PumpVersionResponse(cargo: pumpVersionCargo(unit)))
+        reply(PumpVersionResponse(cargo: pumpVersionCargo(unit, modelNumber: modelNumber)))
         reply(TimeSinceResetResponse(cargo: le32(pumpTime) + le32(1_000)))
     }
 
@@ -213,10 +229,11 @@ struct UnsignedControlError: Message {
 func le16(_ v: Int) -> [UInt8] { [UInt8(v & 0xFF), UInt8((v >> 8) & 0xFF)] }
 func le32(_ v: UInt32) -> [UInt8] { (0..<4).map { UInt8((v >> (8 * $0)) & 0xFF) } }
 
-func pumpVersionCargo(_ unit: PumpUnit) -> [UInt8] {
+func pumpVersionCargo(_ unit: PumpUnit, modelNumber: UInt32? = nil) -> [UInt8] {
     var cargo = [UInt8](repeating: 0, count: 48)
     cargo.replaceSubrange(0..<4, with: le32(unit.armSoftwareVersion))
     cargo.replaceSubrange(4..<8, with: le32(unit.mspSoftwareVersion))
     cargo.replaceSubrange(16..<20, with: le32(unit.serialNumber))
+    if let modelNumber { cargo.replaceSubrange(44..<48, with: le32(modelNumber)) }
     return cargo
 }

@@ -4,11 +4,27 @@ import Foundation
 /// `com.jwoglom.pumpx2.pump.messages.models.KnownDeviceModel` — the enum the upstream `@MessageProps`
 /// `supportedDevices=` tags resolve to. Kept minimal to the models the port actually classifies;
 /// add cases here as upstream adds device models.
-public enum PumpModel: Sendable, Equatable, CaseIterable {
+public enum PumpModel: String, Sendable, Equatable, CaseIterable, Codable {
     /// t:slim X2.
     case tslim
     /// Tandem Mobi.
     case mobi
+
+    /// The model number the pump reports in PumpVersion (op 85, byte 44) and PumpVersionB (op 133, byte
+    /// 32). pumpX2's captures show 1000354 from t:slim X2 pumps (an early firmware and API 4.0) and 1004000
+    /// from a Mobi in both replies.
+    public var modelNumber: UInt32 {
+        switch self {
+        case .tslim: 1_000_354
+        case .mobi: 1_004_000
+        }
+    }
+
+    /// The model a reported model number names, or nil for a number not on record.
+    public init?(modelNumber: UInt32) {
+        guard let model = Self.allCases.first(where: { $0.modelNumber == modelNumber }) else { return nil }
+        self = model
+    }
 }
 
 /// A negotiated pump API version (major.minor), the Swift mirror of upstream
@@ -48,6 +64,10 @@ public extension ApiVersion {
     static let mobi_v3_6 = ApiVersion(major: 3, minor: 6)
     /// Mobi software v7.9.0.1 (Control-IQ Plus). Upstream `MOBI_API_V3_8`.
     static let mobi_v3_8 = ApiVersion(major: 3, minor: 8)
+    /// Mobi software v7.9.2.0. Upstream `MOBI_API_V3_11`.
+    static let mobi_v3_11 = ApiVersion(major: 3, minor: 11)
+    /// v4.0: the first API version Tandem's Mobi app refuses (it connects to a Mobi only below it).
+    static let v4 = ApiVersion(major: 4, minor: 0)
     /// Sentinel for messages known to the app but unparseable by any known firmware. Upstream
     /// `API_FUTURE` (99,99) — a `minApi: .future` floor is above every known pump, so such a
     /// message is gated for any KNOWN target (and, per fail-open, still sent to an unknown target).

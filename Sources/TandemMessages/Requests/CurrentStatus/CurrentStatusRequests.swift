@@ -187,6 +187,13 @@ public struct CgmStatusV2Request: EmptyCurrentStatusRequest {
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { self.cargo = [] }
 }
+/// The CGM status read Tandem's Mobi app sends: status C when the secondary feature set reports dynamic CGM
+/// warm-up, else status B, never the original form. A pump whose secondary features weren't read (nil, or a
+/// reply about another set) gets B. The t:slim's choice follows t:connect's version table, which the app keeps.
+public func mobiCGMStatusRequest(secondaryFeatures: PumpFeaturesV2Response?) -> any Message {
+    secondaryFeatures?.dynamicCGMWarmupSupported == true ? CGMStatusCRequest() : CgmStatusV2Request()
+}
+
 public struct CGMStatusCRequest: EmptyCurrentStatusRequest {
     // CGM status C (204 -> 205): status B with the sensor warm-up appended. t:connect asks for it in place of B
     // when the pump reports dynamic CGM warm-up (`PumpFeaturesV2Response.dynamicCGMWarmupSupported`), which its
@@ -290,7 +297,9 @@ public struct GetG6TransmitterHardwareInfoRequest: EmptyCurrentStatusRequest {
     public init(emptyCargo: Void = ()) { cargo = [] }
 }
 public struct GetSavedG7PairingCodeRequest: EmptyCurrentStatusRequest {
-    public static let props = statusProps(116)
+    // pumpX2 reads op 116 as the saved G7 pairing code; Tandem's Mobi app has 116 as its snooze-settings read.
+    // The reply means one or the other on a Mobi, and nothing settles which, so it isn't sent to one.
+    public static let props = statusProps(116, supportedDevices: [.tslim])
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { cargo = [] }
 }
