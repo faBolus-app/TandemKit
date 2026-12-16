@@ -1,4 +1,5 @@
 import Foundation
+import TandemLink
 import TandemMessages
 
 // BenchCoverageMatrix — the PURE, testable, resumable coverage model for the saline-bench harness.
@@ -111,6 +112,15 @@ public enum BenchCoverage {
     /// Decide how `cmd` is disposed in session `cfg`. This is the heart of deliverable #2's "compute
     /// whether prerequisites are met in this config" — pure, deterministic, unit-tested.
     public static func plan(for cmd: BenchCommand, in cfg: BenchSessionConfig) -> BenchPlan {
+        // The link's own policy for the model decides first: a session outside its API window never
+        // connects, so nothing in it can be covered, pairing included.
+        let policy = LinkConfiguration().policy(for: cfg.model)
+        if let window = policy.apiWindow, !window.contains(cfg.apiVersion) {
+            return .notApplicable(
+                "the link refuses a \(cfg.modelName) on API \(apiLabel(cfg.apiVersion)) — it connects to "
+                    + "\(apiLabel(window.lowerBound)) up to below \(apiLabel(window.upperBound))")
+        }
+
         // Pairing is exercised implicitly when the session pairs; attribute by scheme (+ API floor).
         if cmd.lane == .pairing {
             if let floor = cmd.minApi, cfg.apiVersion < floor {
@@ -129,6 +139,12 @@ public enum BenchCoverage {
                 MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)) != true
         {
             return .notApplicable("never sent — not one of TandemKit's eight allowed signed writes")
+        }
+
+        // The link never sends a command the model gives another meaning, though its message tags allow it.
+        if policy.refused.contains(MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)) {
+            return .notApplicable(
+                "never sent to a \(cfg.modelName) — the link refuses it (the opcode means something else there)")
         }
 
         // Model gate: a command not legal for this model is N/A here (covered in that model's sessions).
@@ -201,6 +217,8 @@ public enum BenchCoverage {
             return .exercise(.pairing)  // unreachable (handled above); keeps the switch exhaustive
         }
     }
+
+    static func apiLabel(_ version: ApiVersion) -> String { "\(version.major).\(version.minor)" }
 
     /// Produce the full set of planned cells for a session — every catalog command classified for `cfg`,
     /// in its INITIAL state (untested/gap/notApplicable/deferred). The runner then upgrades the

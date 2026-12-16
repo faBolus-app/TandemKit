@@ -1,3004 +1,3100 @@
 {
   "cells" : {
-    "mobi|API 3.6|cart:1|cgm:0|ActivateShelfModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ActivateShelfModeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ActivateShelfModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — activates shelf\/storage mode — takes the pump offline; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ActiveAamBitsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ActiveAamBitsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ActiveAamBitsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|AdditionalBolusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|AdditionalBolusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "AdditionalBolusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|AlarmStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|AlarmStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "AlarmStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|AlertStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|AlertStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "AlertStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ApiVersionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ApiVersionRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ApiVersionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BasalIQAlertInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BasalIQAlertInfoRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BasalIQAlertInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BasalIQSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BasalIQSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BasalIQSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BasalIQStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BasalIQStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BasalIQStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BasalLimitSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BasalLimitSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BasalLimitSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BleSoftwareInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BleSoftwareInfoRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BleSoftwareInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BolusCalcDataSnapshotRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BolusCalcDataSnapshotRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BolusCalcDataSnapshotRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BolusPermissionChangeReasonRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BolusPermissionChangeReasonRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BolusPermissionChangeReasonRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BolusPermissionReleaseRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BolusPermissionReleaseRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BolusPermissionReleaseRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "restore-half of the BolusPermissionRequest reversible pair — recorded when that pair runs behind the saline gate",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|BolusPermissionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|BolusPermissionRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "BolusPermissionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CGMGlucoseAlertSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CGMAlertStatusRequest" : {
+      "cartridge" : true,
+      "cgm" : false,
+      "command" : "CGMAlertStatusRequest",
+      "firmware" : "API 3.8",
+      "lane" : "read",
+      "model" : "mobi",
+      "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "deferred",
+      "timestamp" : "2026-12-16T00:00:00Z"
+    },
+    "mobi|API 3.8|cart:1|cgm:0|CGMGlucoseAlertSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CGMGlucoseAlertSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CGMHardwareInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CGMHardwareInfoRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CGMHardwareInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CGMOORAlertSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CGMOORAlertSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CGMOORAlertSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CGMRateAlertSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CGMRateAlertSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CGMRateAlertSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CGMStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CGMStatusCRequest" : {
+      "cartridge" : true,
+      "cgm" : false,
+      "command" : "CGMStatusCRequest",
+      "firmware" : "API 3.8",
+      "lane" : "read",
+      "model" : "mobi",
+      "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "deferred",
+      "timestamp" : "2026-12-16T00:00:00Z"
+    },
+    "mobi|API 3.8|cart:1|cgm:0|CGMStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CGMStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CancelBolusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CancelBolusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CancelBolusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CentralChallengeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CentralChallengeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CentralChallengeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "needs a legacyV1-pairing session",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CgmHighLowAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CgmHighLowAlertRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CgmHighLowAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CgmOutOfRangeAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CgmOutOfRangeAlertRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CgmOutOfRangeAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CgmRiseFallAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CgmRiseFallAlertRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CgmRiseFallAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CgmStatusV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|CgmStatusV2Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CgmStatusV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CgmSupportPackageStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CgmSupportPackageStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CgmSupportPackageStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ChangeControlIQSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ChangeControlIQSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ChangeControlIQSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ChangeTimeDateRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ChangeTimeDateRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ChangeTimeDateRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CommonSoftwareInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CommonSoftwareInfoRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CommonSoftwareInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ControlIQIOBRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ControlIQIOBRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ControlIQIOBRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ControlIQInfoV1Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|ControlIQInfoV1Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ControlIQInfoV1Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ControlIQInfoV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|ControlIQInfoV2Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ControlIQInfoV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ControlIQSleepScheduleRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ControlIQSleepScheduleRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ControlIQSleepScheduleRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CreateHistoryLogRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CreateHistoryLogRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CreateHistoryLogRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CreateIDPRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CreateIDPRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CreateIDPRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CurrentActiveIdpValuesRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CurrentActiveIdpValuesRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CurrentActiveIdpValuesRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CurrentBasalStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CurrentBasalStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CurrentBasalStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CurrentBatteryV1Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|CurrentBatteryV1Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CurrentBatteryV1Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CurrentBatteryV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|CurrentBatteryV2Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CurrentBatteryV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CurrentBolusStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CurrentBolusStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CurrentBolusStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CurrentEGVGuiDataRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|CurrentEGVGuiDataRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CurrentEGVGuiDataRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|CurrentEgvGuiDataV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|CurrentEgvGuiDataV2Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "CurrentEgvGuiDataV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|DeleteIDPRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|DeleteIDPRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "DeleteIDPRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|DisconnectPumpRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|DisconnectPumpRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "DisconnectPumpRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — force-disconnects the BLE session — drops the link the sweep needs; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|EnterChangeCartridgeModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|DismissNotificationRequest" : {
+      "cartridge" : true,
+      "cgm" : false,
+      "command" : "DismissNotificationRequest",
+      "firmware" : "API 3.8",
+      "lane" : "signedWrite",
+      "model" : "mobi",
+      "note" : "reversible affordance pending — needs a live notificationId\/kind captured from an active alert\/CGM-alert\/reminder status read first — no safe way to synthesize one without an existing notification",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "gap",
+      "timestamp" : "2026-12-16T00:00:00Z"
+    },
+    "mobi|API 3.8|cart:1|cgm:0|EnterChangeCartridgeModeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "EnterChangeCartridgeModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|EnterFillTubingModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|EnterFillTubingModeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "EnterFillTubingModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ExitChangeCartridgeModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ExitChangeCartridgeModeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ExitChangeCartridgeModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "restore-half of the EnterChangeCartridgeModeRequest reversible pair — recorded when that pair runs behind the saline gate",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ExitFillTubingModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ExitFillTubingModeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ExitFillTubingModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "restore-half of the EnterFillTubingModeRequest reversible pair — recorded when that pair runs behind the saline gate",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ExtendedBolusStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ExtendedBolusStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ExtendedBolusStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ExtendedBolusStatusV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|ExtendedBolusStatusV2Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ExtendedBolusStatusV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|FactoryResetBRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|FactoryResetBRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "FactoryResetBRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — ERASES the pump to factory state (B variant) — irreversible; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|FactoryResetRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|FactoryResetRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "FactoryResetRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — ERASES the pump to factory state — irreversible; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|FillCannulaRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|FillCannulaRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "FillCannulaRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|GetG6TransmitterHardwareInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|GetG6TransmitterHardwareInfoRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "GetG6TransmitterHardwareInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|GetSavedG7PairingCodeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|GetSavedG7PairingCodeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "GetSavedG7PairingCodeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "needs a CGM-present session (PUMP_CGM_PRESENT=1)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent to a mobi — the link refuses it (the opcode means something else there)",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|GlobalMaxBolusSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|GlobalMaxBolusSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "GlobalMaxBolusSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|HighestAamRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|HighestAamRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "HighestAamRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|HistoryLogRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|HistoryLogRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "HistoryLogRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|HistoryLogStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|HistoryLogStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "HistoryLogStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|HomeScreenMirrorRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|HomeScreenMirrorRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "HomeScreenMirrorRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|IDPSegmentRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|IDPSegmentRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "IDPSegmentRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "needs a profile ID from a ProfileStatus reply — the generic sweep can't build it",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "deferred",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|IDPSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|IDPSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "IDPSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "needs a profile ID from a ProfileStatus reply — the generic sweep can't build it",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "deferred",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|InitiateBolusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|InitiateBolusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "InitiateBolusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
       "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|InsulinStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|InsulinStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "InsulinStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|Jpake1aRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|Jpake1aRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "Jpake1aRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|Jpake1bRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|Jpake1bRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "Jpake1bRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|Jpake2Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|Jpake2Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "Jpake2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|Jpake3SessionKeyRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|Jpake3SessionKeyRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "Jpake3SessionKeyRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|Jpake4KeyConfirmationRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|Jpake4KeyConfirmationRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "Jpake4KeyConfirmationRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|LastBGRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|LastBGRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "LastBGRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|LastBolusStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|LastBolusStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "LastBolusStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|LastBolusStatusV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|LastBolusStatusV2Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "LastBolusStatusV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|LastBolusStatusV3Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|LastBolusStatusV3Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "LastBolusStatusV3Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|LoadStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|LoadStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "LoadStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|LocalizationRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|LocalizationRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "LocalizationRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|MalfunctionStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|MalfunctionStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "MalfunctionStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|NonControlIQIOBRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|NonControlIQIOBRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "NonControlIQIOBRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PlaySoundRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|PlaySoundRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PlaySoundRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PrimeTubingSuspendRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|PrimeTubingSuspendRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PrimeTubingSuspendRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "context step inside the EnterFillTubingModeRequest workflow — recorded when that (saline-gated) workflow runs",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ProfileStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ProfileStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ProfileStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PumpChallengeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|PumpChallengeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PumpChallengeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "needs a legacyV1-pairing session",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PumpFeaturesV1Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|PumpFeaturesV1Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PumpFeaturesV1Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PumpFeaturesV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|PumpFeaturesV2Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PumpFeaturesV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PumpGlobalsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|PumpGlobalsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PumpGlobalsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PumpSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|PumpSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PumpSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PumpVersionBRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|PumpVersionBRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PumpVersionBRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|PumpVersionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|PumpVersionRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "PumpVersionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|RemindersRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ReminderStatusRequest" : {
+      "cartridge" : true,
+      "cgm" : false,
+      "command" : "ReminderStatusRequest",
+      "firmware" : "API 3.8",
+      "lane" : "read",
+      "model" : "mobi",
+      "note" : "exercisable (lane: read)",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "untested",
+      "timestamp" : "2026-12-16T00:00:00Z"
+    },
+    "mobi|API 3.8|cart:1|cgm:0|RemindersRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "RemindersRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|RemoteBgEntryRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|RemoteBgEntryRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "RemoteBgEntryRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|RemoteCarbEntryRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|RemoteCarbEntryRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "RemoteCarbEntryRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|RenameIDPRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|RenameIDPRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "RenameIDPRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|ResumePumpingRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|ResumePumpingRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "ResumePumpingRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SecretMenuRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SecretMenuRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SecretMenuRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SendTipsControlGenericTestRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SendTipsControlGenericTestRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SendTipsControlGenericTestRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — undocumented internal test op — effect unknown; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetActiveIDPRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetActiveIDPRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetActiveIDPRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetAutoOffAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetAutoOffAlertRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetAutoOffAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetBgReminderRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetBgReminderRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetBgReminderRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — Reminders exposes only the high\/low BG thresholds, NOT the per-reminder enabled\/minutes\/type the write sets, so a no-op cannot be verified for the functional fields",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetDexcomG7PairingCodeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetDexcomG7PairingCodeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetDexcomG7PairingCodeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — changes the G7 pairing code — disrupts the sensor pairing; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetG6TransmitterIdRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetG6TransmitterIdRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetG6TransmitterIdRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — changes the paired CGM transmitter id — disrupts the sensor pairing; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetIDPSegmentRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetIDPSegmentRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetIDPSegmentRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — edits a LIVE basal\/delivery profile segment (basal rate, carb ratio, ISF, target); IDPSegment does not expose profileIndex and the operation selector must be MODIFY — a mis-map silently rewrites the dose-path profile, so it is not auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetIDPSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetIDPSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetIDPSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — edits live insulin-duration (IOB\/dose-path) + carb-entry; IDPSettings does not expose profileIndex and the changeType selector is required — a mis-map silently rewrites a dose-path setting, so it is not auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetLowInsulinAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetLowInsulinAlertRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetLowInsulinAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetMaxBasalLimitRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetMaxBasalLimitRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetMaxBasalLimitRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetMaxBolusLimitRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetMaxBolusLimitRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetMaxBolusLimitRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetMissedMealBolusReminderRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetMissedMealBolusReminderRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetMissedMealBolusReminderRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — Reminders exposes none of this write's fields (index\/enabled\/window\/days), so a no-op cannot be verified",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetModesRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetModesRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetModesRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetPumpAlertSnoozeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetPumpAlertSnoozeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetPumpAlertSnoozeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — no read-back exposes the snooze enabled\/duration setting, so it is genuinely unrecoverable — cannot be made a verifiable no-op",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetPumpSoundsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetPumpSoundsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetPumpSoundsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetQuickBolusSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetQuickBolusSettingsRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetQuickBolusSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — the write's 5-byte increment `magic` must EXACTLY match a known QuickBolusIncrement enum and the modeRaw↔magic mapping is not exposed by PumpGlobals; no change-bitmask to guarantee a no-op — echoing could alter the increment",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetSensorTypeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetSensorTypeRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetSensorTypeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — switches the CGM sensor type — disrupts the active sensor; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetSiteChangeReminderRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetSiteChangeReminderRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetSiteChangeReminderRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — Reminders exposes only siteChangeDays, NOT the write's enable\/timeOfDay, so a no-op cannot be verified",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetSleepScheduleRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetSleepScheduleRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetSleepScheduleRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — ControlIQSleepSchedule exposes the 6 schedule bytes per slot but NOT the write's trailing `flag` byte, which has no documented semantics and no read-back — re-applying it cannot be proven a no-op (Mobi-only, Control-IQ-sleep-affecting)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SetTempRateRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SetTempRateRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SetTempRateRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|StartDexcomG6SensorSessionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|StartDexcomG6SensorSessionRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "StartDexcomG6SensorSessionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — starts a CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|StopDexcomCGMSensorSessionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|StopDexcomCGMSensorSessionRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "StopDexcomCGMSensorSessionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — stops the CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|StopTempRateRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|StopTempRateRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "StopTempRateRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|StreamDataPreflightRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|StreamDataPreflightRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "StreamDataPreflightRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|StreamDataReadinessRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|StreamDataReadinessRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "StreamDataReadinessRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|SuspendPumpingRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|SuspendPumpingRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "SuspendPumpingRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|TempRateRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|TempRateRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "TempRateRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|TempRateStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|TempRateStatusRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "TempRateStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|TimeSinceResetRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|TimeSinceResetRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "TimeSinceResetRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|UnknownMobiOpcode110Request" : {
+    "mobi|API 3.8|cart:1|cgm:0|UnknownMobiOpcode110Request" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "UnknownMobiOpcode110Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:0|UserInteractionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:0|UserInteractionRequest" : {
       "cartridge" : true,
       "cgm" : false,
       "command" : "UserInteractionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=no · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ActivateShelfModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ActivateShelfModeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ActivateShelfModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — activates shelf\/storage mode — takes the pump offline; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ActiveAamBitsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ActiveAamBitsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ActiveAamBitsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|AdditionalBolusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|AdditionalBolusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "AdditionalBolusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|AlarmStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|AlarmStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "AlarmStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|AlertStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|AlertStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "AlertStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ApiVersionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ApiVersionRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ApiVersionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BasalIQAlertInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BasalIQAlertInfoRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BasalIQAlertInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BasalIQSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BasalIQSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BasalIQSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BasalIQStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BasalIQStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BasalIQStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BasalLimitSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BasalLimitSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BasalLimitSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BleSoftwareInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BleSoftwareInfoRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BleSoftwareInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BolusCalcDataSnapshotRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BolusCalcDataSnapshotRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BolusCalcDataSnapshotRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BolusPermissionChangeReasonRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BolusPermissionChangeReasonRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BolusPermissionChangeReasonRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BolusPermissionReleaseRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BolusPermissionReleaseRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BolusPermissionReleaseRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "restore-half of the BolusPermissionRequest reversible pair — recorded when that pair runs behind the saline gate",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|BolusPermissionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|BolusPermissionRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "BolusPermissionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CGMGlucoseAlertSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CGMAlertStatusRequest" : {
+      "cartridge" : true,
+      "cgm" : true,
+      "command" : "CGMAlertStatusRequest",
+      "firmware" : "API 3.8",
+      "lane" : "read",
+      "model" : "mobi",
+      "note" : "exercisable (lane: read)",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "untested",
+      "timestamp" : "2026-12-16T00:00:00Z"
+    },
+    "mobi|API 3.8|cart:1|cgm:1|CGMGlucoseAlertSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CGMGlucoseAlertSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CGMHardwareInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CGMHardwareInfoRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CGMHardwareInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CGMOORAlertSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CGMOORAlertSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CGMOORAlertSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CGMRateAlertSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CGMRateAlertSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CGMRateAlertSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CGMStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CGMStatusCRequest" : {
+      "cartridge" : true,
+      "cgm" : true,
+      "command" : "CGMStatusCRequest",
+      "firmware" : "API 3.8",
+      "lane" : "read",
+      "model" : "mobi",
+      "note" : "exercisable (lane: read)",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "untested",
+      "timestamp" : "2026-12-16T00:00:00Z"
+    },
+    "mobi|API 3.8|cart:1|cgm:1|CGMStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CGMStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CancelBolusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CancelBolusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CancelBolusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CentralChallengeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CentralChallengeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CentralChallengeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "needs a legacyV1-pairing session",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CgmHighLowAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CgmHighLowAlertRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CgmHighLowAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CgmOutOfRangeAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CgmOutOfRangeAlertRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CgmOutOfRangeAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CgmRiseFallAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CgmRiseFallAlertRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CgmRiseFallAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CgmStatusV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|CgmStatusV2Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CgmStatusV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CgmSupportPackageStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CgmSupportPackageStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CgmSupportPackageStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ChangeControlIQSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ChangeControlIQSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ChangeControlIQSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ChangeTimeDateRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ChangeTimeDateRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ChangeTimeDateRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CommonSoftwareInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CommonSoftwareInfoRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CommonSoftwareInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ControlIQIOBRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ControlIQIOBRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ControlIQIOBRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ControlIQInfoV1Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|ControlIQInfoV1Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ControlIQInfoV1Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ControlIQInfoV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|ControlIQInfoV2Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ControlIQInfoV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ControlIQSleepScheduleRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ControlIQSleepScheduleRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ControlIQSleepScheduleRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CreateHistoryLogRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CreateHistoryLogRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CreateHistoryLogRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CreateIDPRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CreateIDPRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CreateIDPRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CurrentActiveIdpValuesRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CurrentActiveIdpValuesRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CurrentActiveIdpValuesRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CurrentBasalStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CurrentBasalStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CurrentBasalStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CurrentBatteryV1Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|CurrentBatteryV1Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CurrentBatteryV1Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CurrentBatteryV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|CurrentBatteryV2Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CurrentBatteryV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CurrentBolusStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CurrentBolusStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CurrentBolusStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CurrentEGVGuiDataRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|CurrentEGVGuiDataRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CurrentEGVGuiDataRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|CurrentEgvGuiDataV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|CurrentEgvGuiDataV2Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "CurrentEgvGuiDataV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|DeleteIDPRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|DeleteIDPRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "DeleteIDPRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|DisconnectPumpRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|DisconnectPumpRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "DisconnectPumpRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — force-disconnects the BLE session — drops the link the sweep needs; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|EnterChangeCartridgeModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|DismissNotificationRequest" : {
+      "cartridge" : true,
+      "cgm" : true,
+      "command" : "DismissNotificationRequest",
+      "firmware" : "API 3.8",
+      "lane" : "signedWrite",
+      "model" : "mobi",
+      "note" : "reversible affordance pending — needs a live notificationId\/kind captured from an active alert\/CGM-alert\/reminder status read first — no safe way to synthesize one without an existing notification",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "gap",
+      "timestamp" : "2026-12-16T00:00:00Z"
+    },
+    "mobi|API 3.8|cart:1|cgm:1|EnterChangeCartridgeModeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "EnterChangeCartridgeModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|EnterFillTubingModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|EnterFillTubingModeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "EnterFillTubingModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ExitChangeCartridgeModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ExitChangeCartridgeModeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ExitChangeCartridgeModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "restore-half of the EnterChangeCartridgeModeRequest reversible pair — recorded when that pair runs behind the saline gate",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ExitFillTubingModeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ExitFillTubingModeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ExitFillTubingModeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "restore-half of the EnterFillTubingModeRequest reversible pair — recorded when that pair runs behind the saline gate",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ExtendedBolusStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ExtendedBolusStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ExtendedBolusStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ExtendedBolusStatusV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|ExtendedBolusStatusV2Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ExtendedBolusStatusV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|FactoryResetBRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|FactoryResetBRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "FactoryResetBRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — ERASES the pump to factory state (B variant) — irreversible; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|FactoryResetRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|FactoryResetRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "FactoryResetRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — ERASES the pump to factory state — irreversible; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|FillCannulaRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|FillCannulaRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "FillCannulaRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|GetG6TransmitterHardwareInfoRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|GetG6TransmitterHardwareInfoRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "GetG6TransmitterHardwareInfoRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|GetSavedG7PairingCodeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|GetSavedG7PairingCodeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "GetSavedG7PairingCodeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent to a mobi — the link refuses it (the opcode means something else there)",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|GlobalMaxBolusSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|GlobalMaxBolusSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "GlobalMaxBolusSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|HighestAamRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|HighestAamRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "HighestAamRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|HistoryLogRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|HistoryLogRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "HistoryLogRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|HistoryLogStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|HistoryLogStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "HistoryLogStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|HomeScreenMirrorRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|HomeScreenMirrorRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "HomeScreenMirrorRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|IDPSegmentRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|IDPSegmentRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "IDPSegmentRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "needs a profile ID from a ProfileStatus reply — the generic sweep can't build it",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "deferred",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|IDPSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|IDPSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "IDPSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "needs a profile ID from a ProfileStatus reply — the generic sweep can't build it",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "deferred",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|InitiateBolusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|InitiateBolusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "InitiateBolusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
       "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|InsulinStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|InsulinStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "InsulinStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|Jpake1aRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|Jpake1aRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "Jpake1aRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|Jpake1bRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|Jpake1bRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "Jpake1bRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|Jpake2Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|Jpake2Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "Jpake2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|Jpake3SessionKeyRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|Jpake3SessionKeyRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "Jpake3SessionKeyRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|Jpake4KeyConfirmationRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|Jpake4KeyConfirmationRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "Jpake4KeyConfirmationRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "exercisable (lane: pairing)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|LastBGRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|LastBGRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "LastBGRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|LastBolusStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|LastBolusStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "LastBolusStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|LastBolusStatusV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|LastBolusStatusV2Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "LastBolusStatusV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|LastBolusStatusV3Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|LastBolusStatusV3Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "LastBolusStatusV3Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|LoadStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|LoadStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "LoadStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|LocalizationRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|LocalizationRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "LocalizationRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|MalfunctionStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|MalfunctionStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "MalfunctionStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|NonControlIQIOBRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|NonControlIQIOBRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "NonControlIQIOBRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PlaySoundRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|PlaySoundRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PlaySoundRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PrimeTubingSuspendRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|PrimeTubingSuspendRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PrimeTubingSuspendRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "context step inside the EnterFillTubingModeRequest workflow — recorded when that (saline-gated) workflow runs",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ProfileStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ProfileStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ProfileStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PumpChallengeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|PumpChallengeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PumpChallengeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "pairing",
       "model" : "mobi",
       "note" : "needs a legacyV1-pairing session",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PumpFeaturesV1Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|PumpFeaturesV1Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PumpFeaturesV1Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PumpFeaturesV2Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|PumpFeaturesV2Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PumpFeaturesV2Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PumpGlobalsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|PumpGlobalsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PumpGlobalsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PumpSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|PumpSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PumpSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PumpVersionBRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|PumpVersionBRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PumpVersionBRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|PumpVersionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|PumpVersionRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "PumpVersionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|RemindersRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ReminderStatusRequest" : {
+      "cartridge" : true,
+      "cgm" : true,
+      "command" : "ReminderStatusRequest",
+      "firmware" : "API 3.8",
+      "lane" : "read",
+      "model" : "mobi",
+      "note" : "exercisable (lane: read)",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "untested",
+      "timestamp" : "2026-12-16T00:00:00Z"
+    },
+    "mobi|API 3.8|cart:1|cgm:1|RemindersRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "RemindersRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|RemoteBgEntryRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|RemoteBgEntryRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "RemoteBgEntryRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|RemoteCarbEntryRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|RemoteCarbEntryRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "RemoteCarbEntryRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|RenameIDPRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|RenameIDPRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "RenameIDPRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|ResumePumpingRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|ResumePumpingRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "ResumePumpingRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SecretMenuRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SecretMenuRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SecretMenuRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SendTipsControlGenericTestRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SendTipsControlGenericTestRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SendTipsControlGenericTestRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — undocumented internal test op — effect unknown; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetActiveIDPRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetActiveIDPRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetActiveIDPRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetAutoOffAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetAutoOffAlertRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetAutoOffAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetBgReminderRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetBgReminderRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetBgReminderRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — Reminders exposes only the high\/low BG thresholds, NOT the per-reminder enabled\/minutes\/type the write sets, so a no-op cannot be verified for the functional fields",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetDexcomG7PairingCodeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetDexcomG7PairingCodeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetDexcomG7PairingCodeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — changes the G7 pairing code — disrupts the sensor pairing; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetG6TransmitterIdRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetG6TransmitterIdRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetG6TransmitterIdRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — changes the paired CGM transmitter id — disrupts the sensor pairing; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetIDPSegmentRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetIDPSegmentRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetIDPSegmentRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — edits a LIVE basal\/delivery profile segment (basal rate, carb ratio, ISF, target); IDPSegment does not expose profileIndex and the operation selector must be MODIFY — a mis-map silently rewrites the dose-path profile, so it is not auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetIDPSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetIDPSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetIDPSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — edits live insulin-duration (IOB\/dose-path) + carb-entry; IDPSettings does not expose profileIndex and the changeType selector is required — a mis-map silently rewrites a dose-path setting, so it is not auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetLowInsulinAlertRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetLowInsulinAlertRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetLowInsulinAlertRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetMaxBasalLimitRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetMaxBasalLimitRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetMaxBasalLimitRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetMaxBolusLimitRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetMaxBolusLimitRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetMaxBolusLimitRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetMissedMealBolusReminderRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetMissedMealBolusReminderRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetMissedMealBolusReminderRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — Reminders exposes none of this write's fields (index\/enabled\/window\/days), so a no-op cannot be verified",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetModesRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetModesRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetModesRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetPumpAlertSnoozeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetPumpAlertSnoozeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetPumpAlertSnoozeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — no read-back exposes the snooze enabled\/duration setting, so it is genuinely unrecoverable — cannot be made a verifiable no-op",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetPumpSoundsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetPumpSoundsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetPumpSoundsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetQuickBolusSettingsRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetQuickBolusSettingsRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetQuickBolusSettingsRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — the write's 5-byte increment `magic` must EXACTLY match a known QuickBolusIncrement enum and the modeRaw↔magic mapping is not exposed by PumpGlobals; no change-bitmask to guarantee a no-op — echoing could alter the increment",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetSensorTypeRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetSensorTypeRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetSensorTypeRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — switches the CGM sensor type — disrupts the active sensor; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetSiteChangeReminderRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetSiteChangeReminderRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetSiteChangeReminderRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — Reminders exposes only siteChangeDays, NOT the write's enable\/timeOfDay, so a no-op cannot be verified",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetSleepScheduleRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetSleepScheduleRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetSleepScheduleRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "reversible affordance pending — ControlIQSleepSchedule exposes the 6 schedule bytes per slot but NOT the write's trailing `flag` byte, which has no documented semantics and no read-back — re-applying it cannot be proven a no-op (Mobi-only, Control-IQ-sleep-affecting)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SetTempRateRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SetTempRateRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SetTempRateRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|StartDexcomG6SensorSessionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|StartDexcomG6SensorSessionRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "StartDexcomG6SensorSessionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — starts a CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|StopDexcomCGMSensorSessionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|StopDexcomCGMSensorSessionRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "StopDexcomCGMSensorSessionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "MANUAL — stops the CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "gap",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|StopTempRateRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|StopTempRateRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "StopTempRateRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|StreamDataPreflightRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|StreamDataPreflightRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "StreamDataPreflightRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "needs mobi firmware on API ≥ 99.99",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "deferred",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|StreamDataReadinessRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|StreamDataReadinessRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "StreamDataReadinessRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|SuspendPumpingRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|SuspendPumpingRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "SuspendPumpingRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "exercisable (lane: delivery)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "note" : "never sent — not one of TandemKit's eight allowed signed writes",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|TempRateRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|TempRateRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "TempRateRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|TempRateStatusRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|TempRateStatusRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "TempRateStatusRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|TimeSinceResetRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|TimeSinceResetRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "TimeSinceResetRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|UnknownMobiOpcode110Request" : {
+    "mobi|API 3.8|cart:1|cgm:1|UnknownMobiOpcode110Request" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "UnknownMobiOpcode110Request",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
       "note" : "exercisable (lane: read)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
-    "mobi|API 3.6|cart:1|cgm:1|UserInteractionRequest" : {
+    "mobi|API 3.8|cart:1|cgm:1|UserInteractionRequest" : {
       "cartridge" : true,
       "cgm" : true,
       "command" : "UserInteractionRequest",
-      "firmware" : "API 3.6",
+      "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
       "note" : "exercisable (lane: signedWrite)",
-      "session" : "mobi · API 3.6 · jpake · cart=yes · cgm=yes · saline-deliver",
+      "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "timestamp" : "2026-12-16T00:00:00Z"
     },
     "tslim|API 2.5|cart:0|cgm:0|ActivateShelfModeRequest" : {
       "cartridge" : false,

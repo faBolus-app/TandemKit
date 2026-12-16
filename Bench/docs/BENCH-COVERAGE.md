@@ -32,7 +32,7 @@ once. The matrix is keyed on five axes:
 | axis | values |
 |---|---|
 | pump model | `tslim`, `mobi` |
-| firmware / SW | e.g. `API 2.5` (old t:slim X2), `API 3.4` (new t:slim X2), `API 3.6` (Mobi) — a behavior on one firmware may not hold on another |
+| firmware / SW | e.g. `API 2.5` (old t:slim X2), `API 3.4` (new t:slim X2), `API 3.8` (Mobi; the link refuses a Mobi outside 3.8 up to below 4.0) — a behavior on one firmware may not hold on another |
 | cartridge | present (saline) / absent |
 | CGM | present / absent |
 | command | every request type under `Sources/TandemMessages/Requests` (125 today) |
@@ -265,7 +265,7 @@ delivery commands.
 | **N-1** | **new t:slim X2 (JPAKE) · no cartridge · no CGM** | `coverage`, JPAKE code | reads + all reversible signed-writes; JPAKE pairing | Same signed-write coverage as T-1 but on API 3.4 firmware + JPAKE pairing (a behavior on one firmware may not hold on another — the matrix keys on firmware). |
 | **N-2** | **new t:slim X2 · saline cartridge · no CGM** | + saline delivery flags | + universal delivery on API 3.4 | Re-proves the universal delivery affordances on the newer firmware. |
 | **N-3** | **new t:slim X2 · saline cartridge · CGM** | + `PUMP_CGM_PRESENT=1` | + CGM reads on API 3.4 | |
-| **M-1** | **Mobi (JPAKE) · no cartridge · no CGM** | `coverage`, Mobi JPAKE code | reads + all reversible signed-writes on Mobi API 3.6 | |
+| **M-1** | **Mobi (JPAKE) · no cartridge · no CGM** | `coverage`, Mobi JPAKE code | reads + all reversible signed-writes on Mobi API 3.8 or later (below 4.0, as the link allows) | |
 | **M-2** | **Mobi · saline cartridge · no CGM** | + saline delivery flags | + universal delivery **+ all 11 Mobi-only delivery** | The ONLY config that covers the 11 Mobi-only deliveries: `SetModes`, `SetActiveIDP`, `FillCannula`, `EnterFillTubingMode`↔exit, `SetTempRate`↔`StopTempRate`, `SuspendPumping`↔`ResumePumping`, `CreateIDP`→`DeleteIDP`, `RenameIDP`. Preconditions the runner notes: `SetTempRate` needs Control-IQ **OFF**; `SetModes` needs it **ON**; `SetActiveIDP` needs **≥2 IDPs**. Each is reversible + read-back-verified. |
 | **M-3** | **Mobi · saline cartridge · CGM** | + `PUMP_CGM_PRESENT=1` | + CGM reads on Mobi | Highest-coverage single session. |
 

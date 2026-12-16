@@ -13,10 +13,14 @@ let package = Package(
         .package(name: "TandemKit", path: "..", traits: ["BenchWrites"])
     ],
     targets: [
-        // Bench session planning, the coverage matrix, and the bench-bolus simulator.
+        // Bench session planning, the coverage matrix, and the bench-bolus simulator. It reads the link's
+        // per-model policy, so it never plans a command or a session the link refuses.
         .target(
             name: "TandemBench",
-            dependencies: [.product(name: "TandemMessages", package: "TandemKit")]
+            dependencies: [
+                .product(name: "TandemMessages", package: "TandemKit"),
+                .product(name: "TandemLink", package: "TandemKit")
+            ]
         ),
 
         // The bench CLI against a real pump: scan, the read-only diagnostics, monitor and dismiss.
@@ -47,7 +51,11 @@ let package = Package(
 
         .testTarget(
             name: "TandemBenchTests",
-            dependencies: ["TandemBench", .product(name: "TandemMessages", package: "TandemKit")]
+            dependencies: [
+                "TandemBench",
+                .product(name: "TandemMessages", package: "TandemKit"),
+                .product(name: "TandemLink", package: "TandemKit")
+            ]
         )
     ]
 )

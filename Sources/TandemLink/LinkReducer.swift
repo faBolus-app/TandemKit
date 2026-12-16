@@ -326,8 +326,9 @@ private final class Step {
             effects.append(.complete(id, .unknown(.cancelled)))
             return
         }
-        if let reply = connection.lastError, reply.pending?.request.id == id {
-            state.connection?.lastError?.pending = nil
+        if let index = connection.settlingErrors.firstIndex(where: { $0.pending?.request.id == id }) {
+            let reply = connection.settlingErrors[index]
+            state.connection?.settlingErrors[index].pending = nil
             complete(id, .pumpError(reply.error))
         }
     }
@@ -668,22 +669,39 @@ private final class Step {
         guard let connection = state.connection, connection.peripheralID == id else { return }
         var reason = DisconnectReason.linkLost(error)
         var exempt = false
-        if let errorReply = connection.lastError {
-            // A drop inside the settle window is the pump's answer to that op-77.
+        let settling = connection.settlingErrors
+        state.connection?.settlingErrors = []
+        for errorReply in settling where errorReply.settleUntil <= now {
+            // An earlier op-77 whose own window passed before a later one's did: the link stayed up
+            // through it.
+            if let retry = resolve(errorReply) { finish(retry, notSent: .connectionLost) }
+        }
+        // A drop inside the settle window is the pump's answer to each op-77 still in its own window. Two
+        // can be when a cancel was out beside another request; tying the drop to only one would let a
+        // read that makes the pump drop the link cost another connection before it's held back.
+        var answered: (errorReply: ErrorReply, unsupported: Bool)?
+        for errorReply in settling where errorReply.settleUntil > now {
             let code = errorReply.error.errorCodeId
             let unsupported = code == 6 || (code == 0 && errorReply.untested)
             if unsupported {
                 recordEvidence(
                     code == 6 ? .unsupported : .droppedAfterError, for: errorReply.key,
                     note: "op-77 code \(code), then a link drop")
-                reason = .afterUnsupportedRequest(errorReply.key, errorCode: code)
-                exempt = true
-            } else {
-                reason = .afterErrorReply(errorReply.key, errorCode: code)
-                if code == 0 { countUndefinedError(errorReply.key, droppedLink: true) }
+            } else if code == 0 {
+                countUndefinedError(errorReply.key, droppedLink: true)
             }
             if let pending = errorReply.pending { complete(pending.request.id, .pumpError(errorReply.error)) }
-            state.connection?.lastError = nil
+            // The span names one: an unsupported command if any (the drop is its answer, so it isn't
+            // counted as instability), else the latest.
+            if unsupported || answered?.unsupported != true { answered = (errorReply, unsupported) }
+        }
+        if let answered {
+            let key = answered.errorReply.key
+            let code = answered.errorReply.error.errorCodeId
+            reason =
+                answered.unsupported
+                ? .afterUnsupportedRequest(key, errorCode: code) : .afterErrorReply(key, errorCode: code)
+            exempt = answered.unsupported
         }
         dropped(reason, exempt: exempt, cancel: false)
     }
@@ -777,8 +795,8 @@ private final class Step {
                 complete(pending.request.id, .unknown(.connectionLost))
             }
         }
-        if let pending = connection.lastError?.pending {
-            complete(pending.request.id, .pumpError(connection.lastError!.error))
+        for errorReply in connection.settlingErrors {
+            if let pending = errorReply.pending { complete(pending.request.id, .pumpError(errorReply.error)) }
         }
         for timer in [LinkTimer.establishment, .hold, .settle, .resubscribe] { cancelTimer(timer) }
         if state.phase == .authenticating { effects.append(.endAuthentication) }
@@ -1103,15 +1121,11 @@ private final class Step {
     func settle(after error: ErrorResponse, pending: Pending?, untested: Bool, _ inFlight: InFlight) {
         if untested && !inFlight.message.signed { stopProbing() }
         // With a cancel out beside another request, both can draw an op-77 inside one window. The earlier
-        // one is classified now, as its window passing would have, so it isn't lost when this one takes
-        // its place.
-        if let earlier = state.connection?.lastError {
-            state.connection?.lastError = nil
-            resolve(earlier)
-        }
-        state.connection?.lastError = ErrorReply(
-            key: MessageKey(inFlight.message), error: error, pending: pending, untested: untested,
-            signed: inFlight.message.signed)
+        // one keeps waiting beside this one, so a drop inside its window still answers it.
+        state.connection?.settlingErrors.append(
+            ErrorReply(
+                key: MessageKey(inFlight.message), error: error, pending: pending, untested: untested,
+                signed: inFlight.message.signed, settleUntil: now + config.errorSettleWindow))
         startSettleWindow()
     }
 
@@ -1135,19 +1149,18 @@ private final class Step {
     func settleWindowPassed(dispatching: Bool = true) {
         state.connection?.settleUntil = nil
         cancelTimer(.settle)
-        guard let errorReply = state.connection?.lastError else {
-            if dispatching { dispatch() }
-            return
-        }
-        state.connection?.lastError = nil
-        resolve(errorReply)
+        let settling = state.connection?.settlingErrors ?? []
+        state.connection?.settlingErrors = []
+        // Oldest first, and a retry goes ahead of what was already queued, in the order the errors came.
+        let retries = settling.compactMap { resolve($0) }
+        state.connection?.queue.insert(contentsOf: retries, at: 0)
         if dispatching { dispatch() }
     }
 
-    /// Classifies an op-77 whose verdict waited: BAD_OPCODE records the command unsupported, the undefined
-    /// code counts toward sitting out, and a read with attempts left is queued again at the head; otherwise
-    /// its request gets the error.
-    func resolve(_ errorReply: ErrorReply) {
+    /// Classifies an op-77 whose verdict waited with the link up: BAD_OPCODE records the command
+    /// unsupported, and the undefined code counts toward sitting out. Returns the request again when it's a
+    /// read with attempts left, for the caller to queue; otherwise its request gets the error.
+    func resolve(_ errorReply: ErrorReply) -> Pending? {
         let code = errorReply.error.errorCodeId
         var retry: Pending?
         switch code {
@@ -1162,11 +1175,10 @@ private final class Step {
             // Transient (CRC, txId, buffer, auth): a bounded retry for a read.
             retry = retryable(errorReply)
         }
-        if let retry {
-            state.connection?.queue.insert(retry, at: 0)
-        } else if let pending = errorReply.pending {
+        if retry == nil, let pending = errorReply.pending {
             complete(pending.request.id, .pumpError(errorReply.error))
         }
+        return retry
     }
 
     /// The request again, if it may be retried: a supported read with attempts left. A probe isn't: the

@@ -1,6 +1,6 @@
 # TandemKit bench command-coverage matrix
 
-_Generated 2026-08-24T03:12:21Z · schema v1 · 634 recorded cells across 3 session config(s)._
+_Generated 2026-12-16T00:00:00Z · schema v1 · 642 recorded cells across 3 session config(s)._
 
 This matrix accumulates ACROSS bench sessions. Each session fills only the cells its hardware config (pump model × firmware × cartridge × CGM) allows; the rest stay `deferred` (coverable later) or `n/a` (another model's matrix). A delivery cell PASSES only when the pump's OWN history-log read-back equals the requested units.
 
@@ -9,140 +9,144 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | state | count |
 |---|---|
 | `pass` | 47 |
-| `gap` | 56 |
-| `notApplicable` | 32 |
-| `deferred` | 72 |
-| `untested` | 177 |
+| `gap` | 36 |
+| `notApplicable` | 79 |
+| `deferred` | 73 |
+| `untested` | 153 |
 
 ## Coverage by session config
 
 | model | firmware | command | lane | best | detail |
 |---|---|---|---|---|---|
-| mobi | API 3.6 | `ActivateShelfModeRequest` | signedWrite | 🚫 `gap` | MANUAL — activates shelf/storage mode — takes the pump offline; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `ActiveAamBitsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `AdditionalBolusRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `AlarmStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `AlertStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `ApiVersionRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `BasalIQAlertInfoRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `BasalIQSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `BasalIQStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `BasalLimitSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `BleSoftwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `BolusCalcDataSnapshotRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `BolusPermissionChangeReasonRequest` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
-| mobi | API 3.6 | `BolusPermissionReleaseRequest` | signedWrite | 🚫 `gap` | restore-half of the BolusPermissionRequest reversible pair — recorded when that pair runs behind the saline gate |
-| mobi | API 3.6 | `BolusPermissionRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `CGMGlucoseAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CGMHardwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CGMOORAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CGMRateAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CGMStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CancelBolusRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `CentralChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
-| mobi | API 3.6 | `CgmHighLowAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `CgmOutOfRangeAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `CgmRiseFallAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `CgmStatusV2Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CgmSupportPackageStatusRequest` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
-| mobi | API 3.6 | `ChangeControlIQSettingsRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `ChangeTimeDateRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `CommonSoftwareInfoRequest` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
-| mobi | API 3.6 | `ControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `ControlIQInfoV1Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `ControlIQInfoV2Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `ControlIQSleepScheduleRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CreateHistoryLogRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CreateIDPRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `CurrentActiveIdpValuesRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CurrentBasalStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CurrentBatteryV1Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CurrentBatteryV2Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CurrentBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CurrentEGVGuiDataRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `CurrentEgvGuiDataV2Request` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
-| mobi | API 3.6 | `DeleteIDPRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `DisconnectPumpRequest` | signedWrite | 🚫 `gap` | MANUAL — force-disconnects the BLE session — drops the link the sweep needs; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `EnterChangeCartridgeModeRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `EnterFillTubingModeRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `ExitChangeCartridgeModeRequest` | signedWrite | 🚫 `gap` | restore-half of the EnterChangeCartridgeModeRequest reversible pair — recorded when that pair runs behind the saline gate |
-| mobi | API 3.6 | `ExitFillTubingModeRequest` | signedWrite | 🚫 `gap` | restore-half of the EnterFillTubingModeRequest reversible pair — recorded when that pair runs behind the saline gate |
-| mobi | API 3.6 | `ExtendedBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `ExtendedBolusStatusV2Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `FactoryResetBRequest` | signedWrite | 🚫 `gap` | MANUAL — ERASES the pump to factory state (B variant) — irreversible; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `FactoryResetRequest` | signedWrite | 🚫 `gap` | MANUAL — ERASES the pump to factory state — irreversible; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `FillCannulaRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `GetG6TransmitterHardwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `GetSavedG7PairingCodeRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `GlobalMaxBolusSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `HighestAamRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `HistoryLogRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `HistoryLogStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `HomeScreenMirrorRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `IDPSegmentRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `IDPSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `InitiateBolusRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `InsulinStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `Jpake1aRequest` | pairing | • `untested` | exercisable (lane: pairing) |
-| mobi | API 3.6 | `Jpake1bRequest` | pairing | • `untested` | exercisable (lane: pairing) |
-| mobi | API 3.6 | `Jpake2Request` | pairing | • `untested` | exercisable (lane: pairing) |
-| mobi | API 3.6 | `Jpake3SessionKeyRequest` | pairing | • `untested` | exercisable (lane: pairing) |
-| mobi | API 3.6 | `Jpake4KeyConfirmationRequest` | pairing | • `untested` | exercisable (lane: pairing) |
-| mobi | API 3.6 | `LastBGRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `LastBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `LastBolusStatusV2Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `LastBolusStatusV3Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `LoadStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `LocalizationRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `MalfunctionStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `NonControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `PlaySoundRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `PrimeTubingSuspendRequest` | signedWrite | 🚫 `gap` | context step inside the EnterFillTubingModeRequest workflow — recorded when that (saline-gated) workflow runs |
-| mobi | API 3.6 | `ProfileStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `PumpChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
-| mobi | API 3.6 | `PumpFeaturesV1Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `PumpFeaturesV2Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `PumpGlobalsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `PumpSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `PumpVersionBRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `PumpVersionRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `RemindersRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `RemoteBgEntryRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `RemoteCarbEntryRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `RenameIDPRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `ResumePumpingRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `SecretMenuRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `SendTipsControlGenericTestRequest` | signedWrite | 🚫 `gap` | MANUAL — undocumented internal test op — effect unknown; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `SetActiveIDPRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `SetAutoOffAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `SetBgReminderRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — Reminders exposes only the high/low BG thresholds, NOT the per-reminder enabled/minutes/type the write sets, so a no-op cannot be verified for the functional fields |
-| mobi | API 3.6 | `SetDexcomG7PairingCodeRequest` | signedWrite | 🚫 `gap` | MANUAL — changes the G7 pairing code — disrupts the sensor pairing; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `SetG6TransmitterIdRequest` | signedWrite | 🚫 `gap` | MANUAL — changes the paired CGM transmitter id — disrupts the sensor pairing; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `SetIDPSegmentRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — edits a LIVE basal/delivery profile segment (basal rate, carb ratio, ISF, target); IDPSegment does not expose profileIndex and the operation selector must be MODIFY — a mis-map silently rewrites the dose-path profile, so it is not auto-fired |
-| mobi | API 3.6 | `SetIDPSettingsRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — edits live insulin-duration (IOB/dose-path) + carb-entry; IDPSettings does not expose profileIndex and the changeType selector is required — a mis-map silently rewrites a dose-path setting, so it is not auto-fired |
-| mobi | API 3.6 | `SetLowInsulinAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `SetMaxBasalLimitRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `SetMaxBolusLimitRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `SetMissedMealBolusReminderRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — Reminders exposes none of this write's fields (index/enabled/window/days), so a no-op cannot be verified |
-| mobi | API 3.6 | `SetModesRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `SetPumpAlertSnoozeRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — no read-back exposes the snooze enabled/duration setting, so it is genuinely unrecoverable — cannot be made a verifiable no-op |
-| mobi | API 3.6 | `SetPumpSoundsRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.6 | `SetQuickBolusSettingsRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — the write's 5-byte increment `magic` must EXACTLY match a known QuickBolusIncrement enum and the modeRaw↔magic mapping is not exposed by PumpGlobals; no change-bitmask to guarantee a no-op — echoing could alter the increment |
-| mobi | API 3.6 | `SetSensorTypeRequest` | signedWrite | 🚫 `gap` | MANUAL — switches the CGM sensor type — disrupts the active sensor; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `SetSiteChangeReminderRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — Reminders exposes only siteChangeDays, NOT the write's enable/timeOfDay, so a no-op cannot be verified |
-| mobi | API 3.6 | `SetSleepScheduleRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — ControlIQSleepSchedule exposes the 6 schedule bytes per slot but NOT the write's trailing `flag` byte, which has no documented semantics and no read-back — re-applying it cannot be proven a no-op (Mobi-only, Control-IQ-sleep-affecting) |
-| mobi | API 3.6 | `SetTempRateRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `StartDexcomG6SensorSessionRequest` | signedWrite | 🚫 `gap` | MANUAL — starts a CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `StopDexcomCGMSensorSessionRequest` | signedWrite | 🚫 `gap` | MANUAL — stops the CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired |
-| mobi | API 3.6 | `StopTempRateRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `StreamDataPreflightRequest` | signedWrite | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
-| mobi | API 3.6 | `StreamDataReadinessRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `SuspendPumpingRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| mobi | API 3.6 | `TempRateRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `TempRateStatusRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `TimeSinceResetRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `UnknownMobiOpcode110Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.6 | `UserInteractionRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
+| mobi | API 3.8 | `ActivateShelfModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ActiveAamBitsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `AdditionalBolusRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `AlarmStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `AlertStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `ApiVersionRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `BasalIQAlertInfoRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `BasalIQSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `BasalIQStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `BasalLimitSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `BleSoftwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `BolusCalcDataSnapshotRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `BolusPermissionChangeReasonRequest` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
+| mobi | API 3.8 | `BolusPermissionReleaseRequest` | signedWrite | 🚫 `gap` | restore-half of the BolusPermissionRequest reversible pair — recorded when that pair runs behind the saline gate |
+| mobi | API 3.8 | `BolusPermissionRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
+| mobi | API 3.8 | `CGMAlertStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CGMGlucoseAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CGMHardwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CGMOORAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CGMRateAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CGMStatusCRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CGMStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CancelBolusRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
+| mobi | API 3.8 | `CentralChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
+| mobi | API 3.8 | `CgmHighLowAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `CgmOutOfRangeAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `CgmRiseFallAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `CgmStatusV2Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CgmSupportPackageStatusRequest` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
+| mobi | API 3.8 | `ChangeControlIQSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ChangeTimeDateRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `CommonSoftwareInfoRequest` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
+| mobi | API 3.8 | `ControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `ControlIQInfoV1Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `ControlIQInfoV2Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `ControlIQSleepScheduleRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CreateHistoryLogRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CreateIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `CurrentActiveIdpValuesRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CurrentBasalStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CurrentBatteryV1Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CurrentBatteryV2Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CurrentBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CurrentEGVGuiDataRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `CurrentEgvGuiDataV2Request` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
+| mobi | API 3.8 | `DeleteIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `DisconnectPumpRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `DismissNotificationRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — needs a live notificationId/kind captured from an active alert/CGM-alert/reminder status read first — no safe way to synthesize one without an existing notification |
+| mobi | API 3.8 | `EnterChangeCartridgeModeRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `EnterFillTubingModeRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ExitChangeCartridgeModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ExitFillTubingModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ExtendedBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `ExtendedBolusStatusV2Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `FactoryResetBRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `FactoryResetRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `FillCannulaRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `GetG6TransmitterHardwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `GetSavedG7PairingCodeRequest` | read | ➖ `notApplicable` | never sent to a mobi — the link refuses it (the opcode means something else there) |
+| mobi | API 3.8 | `GlobalMaxBolusSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `HighestAamRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `HistoryLogRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `HistoryLogStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `HomeScreenMirrorRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `IDPSegmentRequest` | read | ⏳ `deferred` | needs a profile ID from a ProfileStatus reply — the generic sweep can't build it |
+| mobi | API 3.8 | `IDPSettingsRequest` | read | ⏳ `deferred` | needs a profile ID from a ProfileStatus reply — the generic sweep can't build it |
+| mobi | API 3.8 | `InitiateBolusRequest` | delivery | • `untested` | exercisable (lane: delivery) |
+| mobi | API 3.8 | `InsulinStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `Jpake1aRequest` | pairing | • `untested` | exercisable (lane: pairing) |
+| mobi | API 3.8 | `Jpake1bRequest` | pairing | • `untested` | exercisable (lane: pairing) |
+| mobi | API 3.8 | `Jpake2Request` | pairing | • `untested` | exercisable (lane: pairing) |
+| mobi | API 3.8 | `Jpake3SessionKeyRequest` | pairing | • `untested` | exercisable (lane: pairing) |
+| mobi | API 3.8 | `Jpake4KeyConfirmationRequest` | pairing | • `untested` | exercisable (lane: pairing) |
+| mobi | API 3.8 | `LastBGRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `LastBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `LastBolusStatusV2Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `LastBolusStatusV3Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `LoadStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `LocalizationRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `MalfunctionStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `NonControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `PlaySoundRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `PrimeTubingSuspendRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ProfileStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `PumpChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
+| mobi | API 3.8 | `PumpFeaturesV1Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `PumpFeaturesV2Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `PumpGlobalsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `PumpSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `PumpVersionBRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `PumpVersionRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `ReminderStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `RemindersRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `RemoteBgEntryRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
+| mobi | API 3.8 | `RemoteCarbEntryRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
+| mobi | API 3.8 | `RenameIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ResumePumpingRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SecretMenuRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `SendTipsControlGenericTestRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetActiveIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetAutoOffAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetBgReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetDexcomG7PairingCodeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetG6TransmitterIdRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetIDPSegmentRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetIDPSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetLowInsulinAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetMaxBasalLimitRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetMaxBolusLimitRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetMissedMealBolusReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetModesRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetPumpAlertSnoozeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetPumpSoundsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetQuickBolusSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetSensorTypeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetSiteChangeReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetSleepScheduleRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SetTempRateRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `StartDexcomG6SensorSessionRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `StopDexcomCGMSensorSessionRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `StopTempRateRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `StreamDataPreflightRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `StreamDataReadinessRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `SuspendPumpingRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `TempRateRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `TempRateStatusRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `TimeSinceResetRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `UnknownMobiOpcode110Request` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `UserInteractionRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
 | tslim | API 2.5 | `ActivateShelfModeRequest` | signedWrite | 🚫 `gap` | MANUAL — activates shelf/storage mode — takes the pump offline; owner decides at the bench, never auto-fired |
 | tslim | API 2.5 | `ActiveAamBitsRequest` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 3.5 |
 | tslim | API 2.5 | `AdditionalBolusRequest` | delivery | ⏳ `deferred` | needs a cartridge (saline) session on tslim |
@@ -429,185 +433,161 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `TempRateStatusRequest` (tslim/API 2.5, deferred)
   - `UserInteractionRequest` (tslim/API 2.5, deferred)
 - **exercisable (lane: delivery)**
-  - `AdditionalBolusRequest` (mobi/API 3.6, untested)
   - `AdditionalBolusRequest` (tslim/API 3.4, untested)
-  - `CreateIDPRequest` (mobi/API 3.6, untested)
-  - `DeleteIDPRequest` (mobi/API 3.6, untested)
-  - `EnterChangeCartridgeModeRequest` (mobi/API 3.6, untested)
   - `EnterChangeCartridgeModeRequest` (tslim/API 3.4, untested)
-  - `EnterFillTubingModeRequest` (mobi/API 3.6, untested)
-  - `FillCannulaRequest` (mobi/API 3.6, untested)
-  - `InitiateBolusRequest` (mobi/API 3.6, untested)
+  - `InitiateBolusRequest` (mobi/API 3.8, untested)
   - `InitiateBolusRequest` (tslim/API 3.4, untested)
-  - `RenameIDPRequest` (mobi/API 3.6, untested)
-  - `ResumePumpingRequest` (mobi/API 3.6, untested)
-  - `SetActiveIDPRequest` (mobi/API 3.6, untested)
-  - `SetModesRequest` (mobi/API 3.6, untested)
-  - `SetTempRateRequest` (mobi/API 3.6, untested)
-  - `StopTempRateRequest` (mobi/API 3.6, untested)
-  - `SuspendPumpingRequest` (mobi/API 3.6, untested)
 - **exercisable (lane: pairing)**
-  - `Jpake1aRequest` (mobi/API 3.6, untested)
+  - `Jpake1aRequest` (mobi/API 3.8, untested)
   - `Jpake1aRequest` (tslim/API 3.4, untested)
-  - `Jpake1bRequest` (mobi/API 3.6, untested)
+  - `Jpake1bRequest` (mobi/API 3.8, untested)
   - `Jpake1bRequest` (tslim/API 3.4, untested)
-  - `Jpake2Request` (mobi/API 3.6, untested)
+  - `Jpake2Request` (mobi/API 3.8, untested)
   - `Jpake2Request` (tslim/API 3.4, untested)
-  - `Jpake3SessionKeyRequest` (mobi/API 3.6, untested)
+  - `Jpake3SessionKeyRequest` (mobi/API 3.8, untested)
   - `Jpake3SessionKeyRequest` (tslim/API 3.4, untested)
-  - `Jpake4KeyConfirmationRequest` (mobi/API 3.6, untested)
+  - `Jpake4KeyConfirmationRequest` (mobi/API 3.8, untested)
   - `Jpake4KeyConfirmationRequest` (tslim/API 3.4, untested)
 - **exercisable (lane: read)**
-  - `ActiveAamBitsRequest` (mobi/API 3.6, untested)
-  - `AlarmStatusRequest` (mobi/API 3.6, untested)
+  - `ActiveAamBitsRequest` (mobi/API 3.8, untested)
+  - `AlarmStatusRequest` (mobi/API 3.8, untested)
   - `AlarmStatusRequest` (tslim/API 3.4, untested)
-  - `AlertStatusRequest` (mobi/API 3.6, untested)
+  - `AlertStatusRequest` (mobi/API 3.8, untested)
   - `AlertStatusRequest` (tslim/API 3.4, untested)
-  - `ApiVersionRequest` (mobi/API 3.6, untested)
+  - `ApiVersionRequest` (mobi/API 3.8, untested)
   - `ApiVersionRequest` (tslim/API 3.4, untested)
-  - `BasalIQAlertInfoRequest` (mobi/API 3.6, untested)
+  - `BasalIQAlertInfoRequest` (mobi/API 3.8, untested)
   - `BasalIQAlertInfoRequest` (tslim/API 3.4, untested)
-  - `BasalIQSettingsRequest` (mobi/API 3.6, untested)
+  - `BasalIQSettingsRequest` (mobi/API 3.8, untested)
   - `BasalIQSettingsRequest` (tslim/API 3.4, untested)
-  - `BasalIQStatusRequest` (mobi/API 3.6, untested)
+  - `BasalIQStatusRequest` (mobi/API 3.8, untested)
   - `BasalIQStatusRequest` (tslim/API 3.4, untested)
-  - `BasalLimitSettingsRequest` (mobi/API 3.6, untested)
+  - `BasalLimitSettingsRequest` (mobi/API 3.8, untested)
   - `BasalLimitSettingsRequest` (tslim/API 3.4, untested)
-  - `BleSoftwareInfoRequest` (mobi/API 3.6, untested)
+  - `BleSoftwareInfoRequest` (mobi/API 3.8, untested)
   - `BleSoftwareInfoRequest` (tslim/API 3.4, untested)
-  - `BolusCalcDataSnapshotRequest` (mobi/API 3.6, untested)
+  - `BolusCalcDataSnapshotRequest` (mobi/API 3.8, untested)
   - `BolusCalcDataSnapshotRequest` (tslim/API 3.4, untested)
-  - `CGMGlucoseAlertSettingsRequest` (mobi/API 3.6, untested)
+  - `CGMAlertStatusRequest` (mobi/API 3.8, untested)
+  - `CGMGlucoseAlertSettingsRequest` (mobi/API 3.8, untested)
   - `CGMGlucoseAlertSettingsRequest` (tslim/API 3.4, untested)
-  - `CGMHardwareInfoRequest` (mobi/API 3.6, untested)
+  - `CGMHardwareInfoRequest` (mobi/API 3.8, untested)
   - `CGMHardwareInfoRequest` (tslim/API 3.4, untested)
-  - `CGMOORAlertSettingsRequest` (mobi/API 3.6, untested)
+  - `CGMOORAlertSettingsRequest` (mobi/API 3.8, untested)
   - `CGMOORAlertSettingsRequest` (tslim/API 3.4, untested)
-  - `CGMRateAlertSettingsRequest` (mobi/API 3.6, untested)
+  - `CGMRateAlertSettingsRequest` (mobi/API 3.8, untested)
   - `CGMRateAlertSettingsRequest` (tslim/API 3.4, untested)
-  - `CGMStatusRequest` (mobi/API 3.6, untested)
+  - `CGMStatusCRequest` (mobi/API 3.8, untested)
+  - `CGMStatusRequest` (mobi/API 3.8, untested)
   - `CGMStatusRequest` (tslim/API 3.4, untested)
-  - `CgmStatusV2Request` (mobi/API 3.6, untested)
-  - `ControlIQIOBRequest` (mobi/API 3.6, untested)
+  - `CgmStatusV2Request` (mobi/API 3.8, untested)
+  - `ControlIQIOBRequest` (mobi/API 3.8, untested)
   - `ControlIQIOBRequest` (tslim/API 3.4, untested)
-  - `ControlIQInfoV1Request` (mobi/API 3.6, untested)
+  - `ControlIQInfoV1Request` (mobi/API 3.8, untested)
   - `ControlIQInfoV1Request` (tslim/API 3.4, untested)
-  - `ControlIQInfoV2Request` (mobi/API 3.6, untested)
+  - `ControlIQInfoV2Request` (mobi/API 3.8, untested)
   - `ControlIQInfoV2Request` (tslim/API 3.4, untested)
-  - `ControlIQSleepScheduleRequest` (mobi/API 3.6, untested)
+  - `ControlIQSleepScheduleRequest` (mobi/API 3.8, untested)
   - `ControlIQSleepScheduleRequest` (tslim/API 3.4, untested)
-  - `CreateHistoryLogRequest` (mobi/API 3.6, untested)
+  - `CreateHistoryLogRequest` (mobi/API 3.8, untested)
   - `CreateHistoryLogRequest` (tslim/API 3.4, untested)
-  - `CurrentActiveIdpValuesRequest` (mobi/API 3.6, untested)
+  - `CurrentActiveIdpValuesRequest` (mobi/API 3.8, untested)
   - `CurrentActiveIdpValuesRequest` (tslim/API 3.4, untested)
-  - `CurrentBasalStatusRequest` (mobi/API 3.6, untested)
+  - `CurrentBasalStatusRequest` (mobi/API 3.8, untested)
   - `CurrentBasalStatusRequest` (tslim/API 3.4, untested)
-  - `CurrentBatteryV1Request` (mobi/API 3.6, untested)
+  - `CurrentBatteryV1Request` (mobi/API 3.8, untested)
   - `CurrentBatteryV1Request` (tslim/API 3.4, untested)
-  - `CurrentBatteryV2Request` (mobi/API 3.6, untested)
+  - `CurrentBatteryV2Request` (mobi/API 3.8, untested)
   - `CurrentBatteryV2Request` (tslim/API 3.4, untested)
-  - `CurrentBolusStatusRequest` (mobi/API 3.6, untested)
+  - `CurrentBolusStatusRequest` (mobi/API 3.8, untested)
   - `CurrentBolusStatusRequest` (tslim/API 3.4, untested)
-  - `CurrentEGVGuiDataRequest` (mobi/API 3.6, untested)
+  - `CurrentEGVGuiDataRequest` (mobi/API 3.8, untested)
   - `CurrentEGVGuiDataRequest` (tslim/API 3.4, untested)
-  - `ExtendedBolusStatusRequest` (mobi/API 3.6, untested)
+  - `ExtendedBolusStatusRequest` (mobi/API 3.8, untested)
   - `ExtendedBolusStatusRequest` (tslim/API 3.4, untested)
-  - `ExtendedBolusStatusV2Request` (mobi/API 3.6, untested)
+  - `ExtendedBolusStatusV2Request` (mobi/API 3.8, untested)
   - `ExtendedBolusStatusV2Request` (tslim/API 3.4, untested)
-  - `GetG6TransmitterHardwareInfoRequest` (mobi/API 3.6, untested)
+  - `GetG6TransmitterHardwareInfoRequest` (mobi/API 3.8, untested)
   - `GetG6TransmitterHardwareInfoRequest` (tslim/API 3.4, untested)
-  - `GetSavedG7PairingCodeRequest` (mobi/API 3.6, untested)
   - `GetSavedG7PairingCodeRequest` (tslim/API 3.4, untested)
-  - `GlobalMaxBolusSettingsRequest` (mobi/API 3.6, untested)
+  - `GlobalMaxBolusSettingsRequest` (mobi/API 3.8, untested)
   - `GlobalMaxBolusSettingsRequest` (tslim/API 3.4, untested)
-  - `HighestAamRequest` (mobi/API 3.6, untested)
+  - `HighestAamRequest` (mobi/API 3.8, untested)
   - `HighestAamRequest` (tslim/API 3.4, untested)
-  - `HistoryLogRequest` (mobi/API 3.6, untested)
+  - `HistoryLogRequest` (mobi/API 3.8, untested)
   - `HistoryLogRequest` (tslim/API 3.4, untested)
-  - `HistoryLogStatusRequest` (mobi/API 3.6, untested)
+  - `HistoryLogStatusRequest` (mobi/API 3.8, untested)
   - `HistoryLogStatusRequest` (tslim/API 3.4, untested)
-  - `HomeScreenMirrorRequest` (mobi/API 3.6, untested)
+  - `HomeScreenMirrorRequest` (mobi/API 3.8, untested)
   - `HomeScreenMirrorRequest` (tslim/API 3.4, untested)
-  - `IDPSegmentRequest` (mobi/API 3.6, untested)
   - `IDPSegmentRequest` (tslim/API 3.4, untested)
-  - `IDPSettingsRequest` (mobi/API 3.6, untested)
   - `IDPSettingsRequest` (tslim/API 3.4, untested)
-  - `InsulinStatusRequest` (mobi/API 3.6, untested)
+  - `InsulinStatusRequest` (mobi/API 3.8, untested)
   - `InsulinStatusRequest` (tslim/API 3.4, untested)
-  - `LastBGRequest` (mobi/API 3.6, untested)
+  - `LastBGRequest` (mobi/API 3.8, untested)
   - `LastBGRequest` (tslim/API 3.4, untested)
-  - `LastBolusStatusRequest` (mobi/API 3.6, untested)
+  - `LastBolusStatusRequest` (mobi/API 3.8, untested)
   - `LastBolusStatusRequest` (tslim/API 3.4, untested)
-  - `LastBolusStatusV2Request` (mobi/API 3.6, untested)
+  - `LastBolusStatusV2Request` (mobi/API 3.8, untested)
   - `LastBolusStatusV2Request` (tslim/API 3.4, untested)
-  - `LastBolusStatusV3Request` (mobi/API 3.6, untested)
-  - `LoadStatusRequest` (mobi/API 3.6, untested)
+  - `LastBolusStatusV3Request` (mobi/API 3.8, untested)
+  - `LoadStatusRequest` (mobi/API 3.8, untested)
   - `LoadStatusRequest` (tslim/API 3.4, untested)
-  - `LocalizationRequest` (mobi/API 3.6, untested)
+  - `LocalizationRequest` (mobi/API 3.8, untested)
   - `LocalizationRequest` (tslim/API 3.4, untested)
-  - `MalfunctionStatusRequest` (mobi/API 3.6, untested)
+  - `MalfunctionStatusRequest` (mobi/API 3.8, untested)
   - `MalfunctionStatusRequest` (tslim/API 3.4, untested)
-  - `NonControlIQIOBRequest` (mobi/API 3.6, untested)
+  - `NonControlIQIOBRequest` (mobi/API 3.8, untested)
   - `NonControlIQIOBRequest` (tslim/API 3.4, untested)
-  - `ProfileStatusRequest` (mobi/API 3.6, untested)
+  - `ProfileStatusRequest` (mobi/API 3.8, untested)
   - `ProfileStatusRequest` (tslim/API 3.4, untested)
-  - `PumpFeaturesV1Request` (mobi/API 3.6, untested)
+  - `PumpFeaturesV1Request` (mobi/API 3.8, untested)
   - `PumpFeaturesV1Request` (tslim/API 3.4, untested)
-  - `PumpFeaturesV2Request` (mobi/API 3.6, untested)
+  - `PumpFeaturesV2Request` (mobi/API 3.8, untested)
   - `PumpFeaturesV2Request` (tslim/API 3.4, untested)
-  - `PumpGlobalsRequest` (mobi/API 3.6, untested)
+  - `PumpGlobalsRequest` (mobi/API 3.8, untested)
   - `PumpGlobalsRequest` (tslim/API 3.4, untested)
-  - `PumpSettingsRequest` (mobi/API 3.6, untested)
+  - `PumpSettingsRequest` (mobi/API 3.8, untested)
   - `PumpSettingsRequest` (tslim/API 3.4, untested)
-  - `PumpVersionBRequest` (mobi/API 3.6, untested)
+  - `PumpVersionBRequest` (mobi/API 3.8, untested)
   - `PumpVersionBRequest` (tslim/API 3.4, untested)
-  - `PumpVersionRequest` (mobi/API 3.6, untested)
+  - `PumpVersionRequest` (mobi/API 3.8, untested)
   - `PumpVersionRequest` (tslim/API 3.4, untested)
-  - `RemindersRequest` (mobi/API 3.6, untested)
+  - `ReminderStatusRequest` (mobi/API 3.8, untested)
+  - `RemindersRequest` (mobi/API 3.8, untested)
   - `RemindersRequest` (tslim/API 3.4, untested)
-  - `SecretMenuRequest` (mobi/API 3.6, untested)
+  - `SecretMenuRequest` (mobi/API 3.8, untested)
   - `SecretMenuRequest` (tslim/API 3.4, untested)
-  - `StreamDataReadinessRequest` (mobi/API 3.6, untested)
+  - `StreamDataReadinessRequest` (mobi/API 3.8, untested)
   - `StreamDataReadinessRequest` (tslim/API 3.4, untested)
-  - `TempRateRequest` (mobi/API 3.6, untested)
+  - `TempRateRequest` (mobi/API 3.8, untested)
   - `TempRateRequest` (tslim/API 3.4, untested)
-  - `TempRateStatusRequest` (mobi/API 3.6, untested)
+  - `TempRateStatusRequest` (mobi/API 3.8, untested)
   - `TempRateStatusRequest` (tslim/API 3.4, untested)
-  - `TimeSinceResetRequest` (mobi/API 3.6, untested)
+  - `TimeSinceResetRequest` (mobi/API 3.8, untested)
   - `TimeSinceResetRequest` (tslim/API 3.4, untested)
-  - `UnknownMobiOpcode110Request` (mobi/API 3.6, untested)
+  - `UnknownMobiOpcode110Request` (mobi/API 3.8, untested)
 - **exercisable (lane: signedWrite)**
-  - `BolusPermissionRequest` (mobi/API 3.6, untested)
+  - `BolusPermissionRequest` (mobi/API 3.8, untested)
   - `BolusPermissionRequest` (tslim/API 3.4, untested)
-  - `CancelBolusRequest` (mobi/API 3.6, untested)
+  - `CancelBolusRequest` (mobi/API 3.8, untested)
   - `CancelBolusRequest` (tslim/API 3.4, untested)
-  - `CgmHighLowAlertRequest` (mobi/API 3.6, untested)
   - `CgmHighLowAlertRequest` (tslim/API 3.4, untested)
-  - `CgmOutOfRangeAlertRequest` (mobi/API 3.6, untested)
   - `CgmOutOfRangeAlertRequest` (tslim/API 3.4, untested)
-  - `CgmRiseFallAlertRequest` (mobi/API 3.6, untested)
   - `CgmRiseFallAlertRequest` (tslim/API 3.4, untested)
-  - `ChangeControlIQSettingsRequest` (mobi/API 3.6, untested)
   - `ChangeControlIQSettingsRequest` (tslim/API 3.4, untested)
-  - `ChangeTimeDateRequest` (mobi/API 3.6, untested)
   - `ChangeTimeDateRequest` (tslim/API 3.4, untested)
-  - `PlaySoundRequest` (mobi/API 3.6, untested)
   - `PlaySoundRequest` (tslim/API 3.4, untested)
-  - `RemoteBgEntryRequest` (mobi/API 3.6, untested)
+  - `RemoteBgEntryRequest` (mobi/API 3.8, untested)
   - `RemoteBgEntryRequest` (tslim/API 3.4, untested)
-  - `RemoteCarbEntryRequest` (mobi/API 3.6, untested)
+  - `RemoteCarbEntryRequest` (mobi/API 3.8, untested)
   - `RemoteCarbEntryRequest` (tslim/API 3.4, untested)
-  - `SetAutoOffAlertRequest` (mobi/API 3.6, untested)
   - `SetAutoOffAlertRequest` (tslim/API 3.4, untested)
-  - `SetLowInsulinAlertRequest` (mobi/API 3.6, untested)
   - `SetLowInsulinAlertRequest` (tslim/API 3.4, untested)
-  - `SetMaxBasalLimitRequest` (mobi/API 3.6, untested)
   - `SetMaxBasalLimitRequest` (tslim/API 3.4, untested)
-  - `SetMaxBolusLimitRequest` (mobi/API 3.6, untested)
   - `SetMaxBolusLimitRequest` (tslim/API 3.4, untested)
-  - `SetPumpSoundsRequest` (mobi/API 3.6, untested)
   - `SetPumpSoundsRequest` (tslim/API 3.4, untested)
-  - `UserInteractionRequest` (mobi/API 3.6, untested)
+  - `UserInteractionRequest` (mobi/API 3.8, untested)
   - `UserInteractionRequest` (tslim/API 3.4, untested)
 - **needs a CGM-present session (PUMP_CGM_PRESENT=1)**
   - `CGMGlucoseAlertSettingsRequest` (tslim/API 2.5, deferred)
@@ -626,10 +606,13 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `EnterChangeCartridgeModeRequest` (tslim/API 2.5, deferred)
   - `InitiateBolusRequest` (tslim/API 2.5, deferred)
 - **needs a legacyV1-pairing session**
-  - `CentralChallengeRequest` (mobi/API 3.6, deferred)
+  - `CentralChallengeRequest` (mobi/API 3.8, deferred)
   - `CentralChallengeRequest` (tslim/API 3.4, deferred)
-  - `PumpChallengeRequest` (mobi/API 3.6, deferred)
+  - `PumpChallengeRequest` (mobi/API 3.8, deferred)
   - `PumpChallengeRequest` (tslim/API 3.4, deferred)
+- **needs a profile ID from a ProfileStatus reply — the generic sweep can't build it**
+  - `IDPSegmentRequest` (mobi/API 3.8, deferred)
+  - `IDPSettingsRequest` (mobi/API 3.8, deferred)
 - **needs a session on API ≥ 3.2 (JPAKE firmware)**
   - `Jpake1aRequest` (tslim/API 2.5, deferred)
   - `Jpake1bRequest` (tslim/API 2.5, deferred)
@@ -637,11 +620,10 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `Jpake3SessionKeyRequest` (tslim/API 2.5, deferred)
   - `Jpake4KeyConfirmationRequest` (tslim/API 2.5, deferred)
 - **needs mobi firmware on API ≥ 99.99**
-  - `BolusPermissionChangeReasonRequest` (mobi/API 3.6, deferred)
-  - `CgmSupportPackageStatusRequest` (mobi/API 3.6, deferred)
-  - `CommonSoftwareInfoRequest` (mobi/API 3.6, deferred)
-  - `CurrentEgvGuiDataV2Request` (mobi/API 3.6, deferred)
-  - `StreamDataPreflightRequest` (mobi/API 3.6, deferred)
+  - `BolusPermissionChangeReasonRequest` (mobi/API 3.8, deferred)
+  - `CgmSupportPackageStatusRequest` (mobi/API 3.8, deferred)
+  - `CommonSoftwareInfoRequest` (mobi/API 3.8, deferred)
+  - `CurrentEgvGuiDataV2Request` (mobi/API 3.8, deferred)
 - **needs tslim firmware on API ≥ 3.5**
   - `ActiveAamBitsRequest` (tslim/API 2.5, deferred)
   - `ActiveAamBitsRequest` (tslim/API 3.4, deferred)
@@ -673,80 +655,56 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 ## Not auto-fired (manual / owner-judgment at the bench)
 
 - **MANUAL — ERASES the pump to factory state (B variant) — irreversible; owner decides at the bench, never auto-fired**
-  - `FactoryResetBRequest` (mobi/API 3.6)
   - `FactoryResetBRequest` (tslim/API 2.5)
   - `FactoryResetBRequest` (tslim/API 3.4)
 - **MANUAL — ERASES the pump to factory state — irreversible; owner decides at the bench, never auto-fired**
-  - `FactoryResetRequest` (mobi/API 3.6)
   - `FactoryResetRequest` (tslim/API 2.5)
   - `FactoryResetRequest` (tslim/API 3.4)
 - **MANUAL — activates shelf/storage mode — takes the pump offline; owner decides at the bench, never auto-fired**
-  - `ActivateShelfModeRequest` (mobi/API 3.6)
   - `ActivateShelfModeRequest` (tslim/API 2.5)
   - `ActivateShelfModeRequest` (tslim/API 3.4)
 - **MANUAL — changes the G7 pairing code — disrupts the sensor pairing; owner decides at the bench, never auto-fired**
-  - `SetDexcomG7PairingCodeRequest` (mobi/API 3.6)
   - `SetDexcomG7PairingCodeRequest` (tslim/API 2.5)
   - `SetDexcomG7PairingCodeRequest` (tslim/API 3.4)
-- **MANUAL — changes the paired CGM transmitter id — disrupts the sensor pairing; owner decides at the bench, never auto-fired**
-  - `SetG6TransmitterIdRequest` (mobi/API 3.6)
-- **MANUAL — force-disconnects the BLE session — drops the link the sweep needs; owner decides at the bench, never auto-fired**
-  - `DisconnectPumpRequest` (mobi/API 3.6)
 - **MANUAL — starts a CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired**
-  - `StartDexcomG6SensorSessionRequest` (mobi/API 3.6)
   - `StartDexcomG6SensorSessionRequest` (tslim/API 2.5)
   - `StartDexcomG6SensorSessionRequest` (tslim/API 3.4)
 - **MANUAL — stops the CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired**
-  - `StopDexcomCGMSensorSessionRequest` (mobi/API 3.6)
   - `StopDexcomCGMSensorSessionRequest` (tslim/API 2.5)
   - `StopDexcomCGMSensorSessionRequest` (tslim/API 3.4)
 - **MANUAL — switches the CGM sensor type — disrupts the active sensor; owner decides at the bench, never auto-fired**
-  - `SetSensorTypeRequest` (mobi/API 3.6)
   - `SetSensorTypeRequest` (tslim/API 2.5)
   - `SetSensorTypeRequest` (tslim/API 3.4)
 - **MANUAL — undocumented internal test op — effect unknown; owner decides at the bench, never auto-fired**
-  - `SendTipsControlGenericTestRequest` (mobi/API 3.6)
   - `SendTipsControlGenericTestRequest` (tslim/API 2.5)
   - `SendTipsControlGenericTestRequest` (tslim/API 3.4)
 - **context step inside the EnterFillTubingModeRequest workflow — recorded when that (saline-gated) workflow runs**
-  - `PrimeTubingSuspendRequest` (mobi/API 3.6)
   - `PrimeTubingSuspendRequest` (tslim/API 2.5)
   - `PrimeTubingSuspendRequest` (tslim/API 3.4)
 - **restore-half of the BolusPermissionRequest reversible pair — recorded when that pair runs behind the saline gate**
-  - `BolusPermissionReleaseRequest` (mobi/API 3.6)
+  - `BolusPermissionReleaseRequest` (mobi/API 3.8)
   - `BolusPermissionReleaseRequest` (tslim/API 2.5)
   - `BolusPermissionReleaseRequest` (tslim/API 3.4)
 - **restore-half of the EnterChangeCartridgeModeRequest reversible pair — recorded when that pair runs behind the saline gate**
-  - `ExitChangeCartridgeModeRequest` (mobi/API 3.6)
   - `ExitChangeCartridgeModeRequest` (tslim/API 2.5)
   - `ExitChangeCartridgeModeRequest` (tslim/API 3.4)
 - **restore-half of the EnterFillTubingModeRequest reversible pair — recorded when that pair runs behind the saline gate**
-  - `ExitFillTubingModeRequest` (mobi/API 3.6)
   - `ExitFillTubingModeRequest` (tslim/API 2.5)
   - `ExitFillTubingModeRequest` (tslim/API 3.4)
-- **reversible affordance pending — ControlIQSleepSchedule exposes the 6 schedule bytes per slot but NOT the write's trailing `flag` byte, which has no documented semantics and no read-back — re-applying it cannot be proven a no-op (Mobi-only, Control-IQ-sleep-affecting)**
-  - `SetSleepScheduleRequest` (mobi/API 3.6)
 - **reversible affordance pending — Reminders exposes none of this write's fields (index/enabled/window/days), so a no-op cannot be verified**
-  - `SetMissedMealBolusReminderRequest` (mobi/API 3.6)
   - `SetMissedMealBolusReminderRequest` (tslim/API 2.5)
   - `SetMissedMealBolusReminderRequest` (tslim/API 3.4)
 - **reversible affordance pending — Reminders exposes only siteChangeDays, NOT the write's enable/timeOfDay, so a no-op cannot be verified**
-  - `SetSiteChangeReminderRequest` (mobi/API 3.6)
   - `SetSiteChangeReminderRequest` (tslim/API 2.5)
   - `SetSiteChangeReminderRequest` (tslim/API 3.4)
 - **reversible affordance pending — Reminders exposes only the high/low BG thresholds, NOT the per-reminder enabled/minutes/type the write sets, so a no-op cannot be verified for the functional fields**
-  - `SetBgReminderRequest` (mobi/API 3.6)
   - `SetBgReminderRequest` (tslim/API 2.5)
   - `SetBgReminderRequest` (tslim/API 3.4)
-- **reversible affordance pending — edits a LIVE basal/delivery profile segment (basal rate, carb ratio, ISF, target); IDPSegment does not expose profileIndex and the operation selector must be MODIFY — a mis-map silently rewrites the dose-path profile, so it is not auto-fired**
-  - `SetIDPSegmentRequest` (mobi/API 3.6)
-- **reversible affordance pending — edits live insulin-duration (IOB/dose-path) + carb-entry; IDPSettings does not expose profileIndex and the changeType selector is required — a mis-map silently rewrites a dose-path setting, so it is not auto-fired**
-  - `SetIDPSettingsRequest` (mobi/API 3.6)
+- **reversible affordance pending — needs a live notificationId/kind captured from an active alert/CGM-alert/reminder status read first — no safe way to synthesize one without an existing notification**
+  - `DismissNotificationRequest` (mobi/API 3.8)
 - **reversible affordance pending — no read-back exposes the snooze enabled/duration setting, so it is genuinely unrecoverable — cannot be made a verifiable no-op**
-  - `SetPumpAlertSnoozeRequest` (mobi/API 3.6)
   - `SetPumpAlertSnoozeRequest` (tslim/API 2.5)
   - `SetPumpAlertSnoozeRequest` (tslim/API 3.4)
 - **reversible affordance pending — the write's 5-byte increment `magic` must EXACTLY match a known QuickBolusIncrement enum and the modeRaw↔magic mapping is not exposed by PumpGlobals; no change-bitmask to guarantee a no-op — echoing could alter the increment**
-  - `SetQuickBolusSettingsRequest` (mobi/API 3.6)
   - `SetQuickBolusSettingsRequest` (tslim/API 2.5)
   - `SetQuickBolusSettingsRequest` (tslim/API 3.4)

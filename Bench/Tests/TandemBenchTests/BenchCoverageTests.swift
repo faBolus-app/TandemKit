@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import TandemLink
 import TandemMessages
 @testable import TandemBench
 
@@ -208,10 +209,10 @@ import TandemMessages
         model: .tslim, apiVersion: .v3_4, firmwareLabel: "SW7.8 (API 3.4)", pairingScheme: .jpake,
         cartridgePresent: false, cgmPresent: false, salineAttested: false, deliveryEnabled: false)
     static let mobiSaline = BenchSessionConfig(
-        model: .mobi, apiVersion: .mobi_v3_6, firmwareLabel: "SW7.7 (API 3.6)", pairingScheme: .jpake,
+        model: .mobi, apiVersion: .mobi_v3_8, firmwareLabel: "API 3.8", pairingScheme: .jpake,
         cartridgePresent: true, cgmPresent: false, salineAttested: true, deliveryEnabled: true)
     static let mobiSalineCgm = BenchSessionConfig(
-        model: .mobi, apiVersion: .mobi_v3_6, firmwareLabel: "SW7.7 (API 3.6)", pairingScheme: .jpake,
+        model: .mobi, apiVersion: .mobi_v3_8, firmwareLabel: "API 3.8", pairingScheme: .jpake,
         cartridgePresent: true, cgmPresent: true, salineAttested: true, deliveryEnabled: true)
 
     private func cmd(_ n: String) -> BenchCommand { BenchCommandCatalog.all.first { $0.name == n }! }
@@ -324,6 +325,50 @@ import TandemMessages
         } else {
             Issue.record("legacy V1 should defer on a JPAKE session")
         }
+    }
+
+    /// What the link's policy for a model refuses is never planned: op 116 means something else on a Mobi,
+    /// so it's N/A in a Mobi session even with a sensor, and still planned for a t:slim with one.
+    @Test func aCommandTheLinkRefusesIsNeverPlanned() {
+        if case .notApplicable(let r) = plan("GetSavedG7PairingCodeRequest", Self.mobiSalineCgm) {
+            #expect(r.contains("refuses"), "\(r)")
+        } else {
+            Issue.record("op 116 must be N/A on a Mobi")
+        }
+        let tslimCgm = BenchSessionConfig(
+            model: .tslim, apiVersion: .v3_4, firmwareLabel: "SW7.8 (API 3.4)", pairingScheme: .jpake,
+            cartridgePresent: true, cgmPresent: true, salineAttested: true, deliveryEnabled: true)
+        #expect(plan("GetSavedG7PairingCodeRequest", tslimCgm) == .exercise(.read))
+
+        // Every key any model's policy refuses, in every session of that model, whatever the catalog says.
+        let config = LinkConfiguration()
+        for (model, policy) in config.policies {
+            let session = model == .mobi ? Self.mobiSalineCgm : tslimCgm
+            for cmd in BenchCommandCatalog.all
+            where policy.refused.contains(MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)) {
+                #expect(BenchCoverage.plan(for: cmd, in: session).initialState == .notApplicable, "\(cmd.name)")
+            }
+        }
+    }
+
+    /// A session outside the model's API window never connects, so nothing in it is planned, pairing
+    /// included: a Mobi below 3.8 or at 4.0 and up. A t:slim has no window.
+    @Test func aSessionTheLinkRefusesPlansNothing() {
+        for api in [ApiVersion.mobi_v3_5, .mobi_v3_6, .v4] {
+            var session = Self.mobiSalineCgm
+            session.apiVersion = api
+            session.firmwareLabel = "API \(api.major).\(api.minor)"
+            let cells = BenchCoverage.planSession(session, timestamp: "T0")
+            #expect(cells.allSatisfy { $0.state == .notApplicable }, "API \(api)")
+            #expect(cells.allSatisfy { $0.note.contains("the link refuses a mobi") }, "API \(api)")
+        }
+        for api in [ApiVersion.mobi_v3_8, .mobi_v3_11] {
+            var session = Self.mobiSalineCgm
+            session.apiVersion = api
+            #expect(plan("InitiateBolusRequest", session) == .exercise(.delivery), "API \(api)")
+            #expect(plan("Jpake1aRequest", session) == .exercise(.pairing), "API \(api)")
+        }
+        #expect(plan("InsulinStatusRequest", Self.oldTslim) == .exercise(.read))
     }
 
     /// planSession classifies EVERY catalog command and never crashes; counts are sane.

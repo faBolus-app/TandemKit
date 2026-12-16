@@ -202,8 +202,9 @@ public struct Connection: Sendable {
     public internal(set) var requestsPaused = false
     /// Nothing is sent before this, after an op-77 (`errorSettleWindow`).
     var settleUntil: LinkTime?
-    /// The op-77 the settle window follows, so a drop inside it can be tied to it.
-    var lastError: ErrorReply?
+    /// The op-77s whose verdicts wait, oldest first, so a drop inside the window can be tied to each one
+    /// still in its own. Two at most: with a cancel out beside another request, both can draw one.
+    var settlingErrors: [ErrorReply] = []
     /// Set when a probe on this connection drew an op-77; untested reads are refused after that.
     public internal(set) var probingStopped = false
     /// Undefined-code errors per command on this connection with the link staying up, toward `sittingOut`.
@@ -251,4 +252,6 @@ struct ErrorReply: Sendable {
     var pending: Pending?
     var untested: Bool
     var signed: Bool
+    /// When this op-77's own settle window ends: a drop before it is the pump's answer to it.
+    var settleUntil: LinkTime
 }
