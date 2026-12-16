@@ -72,6 +72,10 @@ public struct LinkConfiguration: Sendable, Equatable {
     public func policy(for model: PumpModel?) -> ModelLinkPolicy {
         model.flatMap { policies[$0] } ?? policies[.tslim] ?? .tslim
     }
+
+    /// The t:slim's hold window, where it lived before the policy was per model. `LinkState.holdWindow` is the
+    /// one for the pump at hand.
+    public var holdWindow: Double { policy(for: .tslim).holdWindow }
 }
 
 /// How the link treats one model. The t:slim's is what the link did before it knew a Mobi; the Mobi's
@@ -513,8 +517,10 @@ public enum UnknownReason: Sendable, Equatable {
 
 /// How a request ended. Exactly one result per submitted request.
 public enum RequestResult: Sendable, Equatable {
-    /// The pump answered with the expected reply (verified, if signed). For a signed write this is an
-    /// authenticated answer; what it says (granted, refused) is in the message.
+    /// The pump answered with the expected reply (verified, if signed and the pump's policy requires it).
+    /// For a signed write this is an authenticated answer, what it says (granted, refused) in the message,
+    /// unless `unverifiedSignature` is set: then nothing in it is authenticated, and a refusal in it doesn't
+    /// prove nothing was delivered.
     case reply(LinkReply)
     /// The pump answered with op-77. For a signed write it verified, so it's an authenticated reject.
     case pumpError(ErrorResponse)

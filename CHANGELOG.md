@@ -71,7 +71,10 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
   `isAllowedSignedWrite(_:onAnyOf:)` replace `isAllowedSignedWrite(_:)`; a pump whose model isn't known gets
   only the writes every model allows.
 - Class evidence applies to any known model, matched by its scope (it applied only to a t:slim).
-- `LinkConfiguration.holdWindow` moved into `ModelLinkPolicy` (t:slim 10 s, as before).
+- The hold window is per model (`ModelLinkPolicy.holdWindow`; t:slim 10 s, as before). `LinkState.holdWindow`
+  gives the one for the pump at hand; `LinkConfiguration.holdWindow` is now read-only, the t:slim's.
+- A jumped cancel and the request it overtook are the only two ever out at once: nothing else is written
+  while the cancel waits.
 - `SetModesRequest.ModeCommand` follows Tandem's Mobi app: `stopAll` 0, `eatingSoonOn` 5, `eatingSoonOff` 6
   (pumpX2 has stop-all at 5 and eating soon at 6 and 7, all marked unsupported by firmware). 1 to 4 are
   unchanged.

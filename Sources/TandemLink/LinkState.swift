@@ -89,6 +89,9 @@ public struct LinkState: Sendable {
 
     /// Whether requests can be submitted.
     public var isReady: Bool { phase == .ready }
+
+    /// The hold window of the pump at hand: the open connection's model, else the target's.
+    public var holdWindow: Double { config.policy(for: connection?.identity.model ?? target?.model).holdWindow }
 }
 
 /// The failures in a row that double the reconnect cooldown: drops (one after the link held included)

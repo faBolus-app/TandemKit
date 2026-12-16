@@ -115,7 +115,8 @@ import TandemMessages
         var named = LinkHarness()
         named.apply(.power(.poweredOn))
         named.apply(
-            .connect(PumpTarget(peripheralID: Self.id, model: nil, credentials: LinkHarness.mobiResume), SupportMatrix()))
+            .connect(
+                PumpTarget(peripheralID: Self.id, model: nil, credentials: LinkHarness.mobiResume), SupportMatrix()))
         named.apply(.connected(peripheralID: Self.id, name: LinkHarness.mobiName))
         #expect(named.phase == .failed(.unsupportedModel(.mobi)))
     }
@@ -140,7 +141,9 @@ import TandemMessages
     @Test func aNameThatContradictsTheStoredModelIsStillRefused() {
         var h = LinkHarness.withMobi()
         h.apply(.power(.poweredOn))
-        h.apply(.connect(PumpTarget(peripheralID: Self.id, model: .tslim, credentials: LinkHarness.mobiResume), SupportMatrix()))
+        h.apply(
+            .connect(
+                PumpTarget(peripheralID: Self.id, model: .tslim, credentials: LinkHarness.mobiResume), SupportMatrix()))
         h.apply(.connected(peripheralID: Self.id, name: LinkHarness.mobiName))
         #expect(h.phase == .failed(.identityMismatch(stored: .tslim, seen: .mobi)))
     }
@@ -149,9 +152,13 @@ import TandemMessages
         var config = LinkConfiguration()
         config.supportedModels = [.tslim, .mobi]
         let named = PumpIdentity(advertisedName: "tslim X2 ***693", apiVersion: .v2_5, reportedModelNumber: 1_004_000)
-        #expect(identify(named, stored: nil, config: config) == .failure(.modelNumberMismatch(model: .tslim, reported: 1_004_000)))
+        #expect(
+            identify(named, stored: nil, config: config)
+                == .failure(.modelNumberMismatch(model: .tslim, reported: 1_004_000)))
         let stored = PumpIdentity(apiVersion: .mobi_v3_8, reportedModelNumber: 1_000_354)
-        #expect(identify(stored, stored: .mobi, config: config) == .failure(.modelNumberMismatch(model: .mobi, reported: 1_000_354)))
+        #expect(
+            identify(stored, stored: .mobi, config: config)
+                == .failure(.modelNumberMismatch(model: .mobi, reported: 1_000_354)))
     }
 
     // MARK: Pairing
@@ -182,7 +189,8 @@ import TandemMessages
         for credentials in [PairingCredentials.jpake(code: "123456"), LinkHarness.mobiResume] {
             var h = LinkHarness.withMobi()
             h.apply(.power(.poweredOn))
-            h.apply(.connect(PumpTarget(peripheralID: Self.id, model: .mobi, credentials: credentials), SupportMatrix()))
+            h.apply(
+                .connect(PumpTarget(peripheralID: Self.id, model: .mobi, credentials: credentials), SupportMatrix()))
             h.connectAndAuthenticate(name: LinkHarness.mobiName)
             #expect(h.phase == .handshaking)
         }
@@ -224,7 +232,9 @@ import TandemMessages
     @Test func aMobiDropBeforeReadyWaits() {
         var h = LinkHarness.withMobi()
         h.apply(.power(.poweredOn))
-        h.apply(.connect(PumpTarget(peripheralID: Self.id, model: .mobi, credentials: LinkHarness.mobiResume), SupportMatrix()))
+        h.apply(
+            .connect(
+                PumpTarget(peripheralID: Self.id, model: .mobi, credentials: LinkHarness.mobiResume), SupportMatrix()))
         h.connectAndAuthenticate(name: LinkHarness.mobiName)
         h.apply(.disconnected(peripheralID: Self.id, drop))
         #expect(h.phase == .backingOff)
@@ -293,7 +303,9 @@ import TandemMessages
     @Test func bit19BeforeAuthenticatingIsCleared() {
         var h = LinkHarness.withMobi()
         h.apply(.power(.poweredOn))
-        h.apply(.connect(PumpTarget(peripheralID: Self.id, model: .mobi, credentials: LinkHarness.mobiResume), SupportMatrix()))
+        h.apply(
+            .connect(
+                PumpTarget(peripheralID: Self.id, model: .mobi, credentials: LinkHarness.mobiResume), SupportMatrix()))
         h.apply(.connected(peripheralID: Self.id, name: LinkHarness.mobiName))
         h.apply(.characteristicsDiscovered(Set(Characteristic.allCases)))
         h.apply(.notified(.qualifyingEvents, notice(.pumpCommunicationsSuspended)))
@@ -345,6 +357,31 @@ import TandemMessages
         }
         #expect(h.writes(of: CurrentBolusStatusRequest.self) == 1)
         #expect(h.results[read] == nil)
+    }
+
+    /// While a jumped cancel waits, nothing else is written beside it, even once the request it overtook
+    /// has answered.
+    @Test func nothingJoinsAJumpedCancelThatWaits() {
+        var h = readyMobi()
+        let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
+        let bolusWrite = h.lastWrite!
+        _ = h.submit(CurrentBolusStatusRequest())
+        _ = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancelWrite = h.lastWrite!
+        unverified(&h, BolusPermissionResponse(cargo: [0, 7, 0, 0, 0, 0]), txId: bolusWrite.txId)
+        guard case .reply = h.results[bolus] else {
+            Issue.record("expected the permission's reply")
+            return
+        }
+        #expect(h.writes(of: CurrentBolusStatusRequest.self) == 0)
+        unverified(&h, CancelBolusResponse(cargo: [0, 7, 0, 0, 0]), txId: cancelWrite.txId)
+        #expect(h.writes(of: CurrentBolusStatusRequest.self) == 1)
+    }
+
+    @Test func theLinkStateReportsThePumpsHoldWindow() {
+        #expect(readyMobi().state.holdWindow == 20)
+        #expect(readyTslim().state.holdWindow == 10)
+        #expect(LinkConfiguration().holdWindow == 10)
     }
 
     /// A drop with both out leaves both unknown; nothing is resent.

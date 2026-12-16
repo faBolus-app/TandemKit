@@ -66,7 +66,8 @@ import Testing
     /// The capture carried the packet CRC past the 53-byte message; it is cut off here.
     @Test func lastBolusStatusV3CapturedFromAMobi() throws {
         let capture = try Hex.decode(
-            "0104070c0000393827239001000003080990010000bbb106000000000000000000000000000000000000000000ffffffff000000002c61")
+            "0104070c0000393827239001000003080990010000bbb106000000000000000000000000000000000000000000ffffffff000000002c61"
+        )
         let r = LastBolusStatusV3Response(cargo: Array(capture.prefix(LastBolusStatusV3Response.props.size)))
         #expect(r.lastBolusTypeBitmask == 1)
         #expect(r.standardBolusStatusId == 4)
@@ -158,7 +159,8 @@ import Testing
             enabled: true, weightLbs: 160, totalDailyInsulinUnits: 42, changeMask: .weight)
         #expect(weight.cargo == [1, 160, 0, 1, 42, 2])
         let all = ChangeControlIQSettingsRequest(
-            enabled: false, weightLbs: 300, totalDailyInsulinUnits: 80, changeMask: [.enabled, .weight, .totalDailyInsulin])
+            enabled: false, weightLbs: 300, totalDailyInsulinUnits: 80,
+            changeMask: [.enabled, .weight, .totalDailyInsulin])
         #expect(all.cargo == [0, 0x2C, 0x01, 1, 80, 7])
         #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 1, totalDailyInsulinUnits: 1).cargo.last == 1)
         var parsed = ChangeControlIQSettingsRequest()

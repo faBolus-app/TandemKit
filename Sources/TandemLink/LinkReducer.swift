@@ -338,6 +338,8 @@ private final class Step {
         }
         guard state.phase == .ready else { return }
         guard wire.inFlight == nil else { return dispatchJumpingCancel() }
+        // Two requests are out only while a cancel written ahead of one waits; nothing else joins them.
+        guard wire.jumpedInFlight == nil else { return }
         if wire.qualifyingEventsClearOwed { clearQualifyingEvents() }
         refuseQueuedThatBecameUnsendable()
         // The pump asked for requests to wait (bit 19): nothing more is written, a cancel included,
