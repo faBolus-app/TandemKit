@@ -142,7 +142,12 @@ public enum BenchCoverage {
         }
 
         // The link never sends a command the model gives another meaning, though its message tags allow it.
-        if policy.refused.contains(MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)) {
+        // The model's own request on that opcode (`ownMeaning`) is sent.
+        let key = MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)
+        let ownMeaning = BenchCommandCatalog.typesByName[cmd.name].map {
+            policy.ownMeaning[key] == ObjectIdentifier($0)
+        }
+        if policy.refused.contains(key) && ownMeaning != true {
             return .notApplicable(
                 "never sent to a \(cfg.modelName) — the link refuses it (the opcode means something else there)")
         }

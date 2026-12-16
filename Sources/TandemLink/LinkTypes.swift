@@ -117,11 +117,21 @@ public struct ModelLinkPolicy: Sendable, Equatable {
     /// Commands never sent to the model, though its message tags allow them: the model gives the opcode
     /// another meaning. A request for one ends `notSent(.unsupported)`.
     public var refused: Set<MessageKey> = []
+    /// The model's own request on a key in `refused`: a request of exactly this type there is the model's
+    /// meaning of the opcode, and is sent.
+    public var ownMeaning: [MessageKey: ObjectIdentifier] = [:]
+
+    /// Whether the link never sends `message` to this model.
+    public func refuses(_ message: any Message) -> Bool {
+        let key = MessageKey(message)
+        return refused.contains(key) && ownMeaning[key] != ObjectIdentifier(type(of: message))
+    }
 
     public init(
         pairingSchemes: Set<PairingScheme>, modelNumber: UInt32, requiresModelNumber: Bool,
         apiWindow: Range<ApiVersion>?, holdWindow: Double, reconnectsAtOnceAfterDrop: Bool, pausesOnBit19: Bool,
-        cancelJumpsQueue: Bool, errorNamesRequest: Bool, requiresSignedReplies: Bool, refused: Set<MessageKey> = []
+        cancelJumpsQueue: Bool, errorNamesRequest: Bool, requiresSignedReplies: Bool, refused: Set<MessageKey> = [],
+        ownMeaning: [MessageKey: ObjectIdentifier] = [:]
     ) {
         self.pairingSchemes = pairingSchemes
         self.modelNumber = modelNumber
@@ -134,6 +144,7 @@ public struct ModelLinkPolicy: Sendable, Equatable {
         self.errorNamesRequest = errorNamesRequest
         self.requiresSignedReplies = requiresSignedReplies
         self.refused = refused
+        self.ownMeaning = ownMeaning
     }
 
     /// The t:slim X2: the link as it was before it knew a Mobi.
@@ -170,8 +181,9 @@ public struct ModelLinkPolicy: Sendable, Equatable {
         // don't check them), so a Mobi runs without the check until a bench shows they verify.
         requiresSignedReplies: false,
         // Op 116 is the saved G7 code to pumpX2 and the snooze settings to Tandem's Mobi app; pumpX2's one
-        // vector reads either way.
-        refused: [MessageKey(GetSavedG7PairingCodeRequest.self)])
+        // vector reads either way. The Mobi's own read there, the snooze settings, is sent.
+        refused: [MessageKey(GetSavedG7PairingCodeRequest.self)],
+        ownMeaning: [MessageKey(SnoozeSettingsRequest.self): ObjectIdentifier(SnoozeSettingsRequest.self)])
 }
 
 /// How a pairing authenticates.
@@ -243,6 +255,54 @@ public enum PumpRegistrationState: UInt8, Sendable, Equatable {
         guard let data, data.count >= 5, data[0] == 0x9D, data[1] == 0x05, data[2] == 0 else { return nil }
         self.init(rawValue: data[4] & 0x0F)
     }
+}
+
+/// The pairing step a Mobi advertises in the byte that holds the pump type and registration state: byte 4 of
+/// Tandem's manufacturer data (`PumpAdvertisement.typeAndStateByte`), the last byte of the five that
+/// jwoglom/TandemKit reads it from (it takes the last byte, whatever the length). jwoglom/TandemKit's onboarding, which pairs real Mobis, waits for 0x12
+/// before it asks for the code, and its field logs record both values. Tandem's app names the low nibble
+/// 1 ACCEPTING_CONNECTIONS and 2 REGISTERED (`PumpRegistrationState`); the names here follow what the pump
+/// is doing when it advertises them, as jwoglom's driver records it.
+public enum MobiPairingStep: UInt8, Sendable, Equatable {
+    /// On the charging pad, before the double-press.
+    case onChargingPad = 0x11
+    /// After the double-press: ready for the pairing code.
+    case readyForCode = 0x12
+}
+
+/// What a pump advertised, as the link last heard it.
+public struct PumpAdvertisement: Sendable, Equatable {
+    /// CoreBluetooth's manufacturer data, company ID first; nil when no advertisement carried any.
+    public var manufacturerData: [UInt8]?
+
+    public init(manufacturerData: [UInt8]?) { self.manufacturerData = manufacturerData }
+
+    /// The registration state in Tandem's layout.
+    public var registration: PumpRegistrationState? { PumpRegistrationState(manufacturerData: manufacturerData) }
+
+    /// The byte with the pump type and registration state, in Tandem's layout (company 0x059D, format 0).
+    public var typeAndStateByte: UInt8? {
+        guard let data = manufacturerData, data.count >= 5, data[0] == 0x9D, data[1] == 0x05, data[2] == 0
+        else { return nil }
+        return data[4]
+    }
+
+    /// The Mobi pairing step, when that byte is one of the two on record.
+    public var pairingStep: MobiPairingStep? { typeAndStateByte.flatMap(MobiPairingStep.init(rawValue:)) }
+}
+
+/// A pump a pairing scan listed.
+public struct PairingCandidate: Sendable, Equatable {
+    /// The last sighting stronger than the floor.
+    public var rssi: Int
+    /// The signal last reported in `discovered`.
+    public var listedRSSI: Int
+    public var name: String?
+    /// The last advertisement that carried manufacturer data: some of a pump's packets carry none, and say
+    /// nothing about its step.
+    public var advertisement: PumpAdvertisement
+
+    public var registration: PumpRegistrationState? { advertisement.registration }
 }
 
 /// What the link learned about the pump on this connection.

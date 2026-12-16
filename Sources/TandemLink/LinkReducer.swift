@@ -271,7 +271,7 @@ private final class Step {
             guard let model = identity.model else { return complete(request.id, .notSent(.identityUnknown)) }
             if !devices.contains(model) { return complete(request.id, .notSent(.unsupported)) }
         }
-        if config.policy(for: identity.model).refused.contains(request.key) {
+        if config.policy(for: identity.model).refuses(message) {
             return complete(request.id, .notSent(.unsupported))
         }
         if !connection.present.contains(message.characteristic)
@@ -552,14 +552,25 @@ private final class Step {
         case .scanning(forPairing: true):
             // Mobi ignores a weak sighting: a pump already listed keeps its last strong one.
             guard rssi > config.pairingRSSIFloor else { return }
-            let registration = PumpRegistrationState(manufacturerData: manufacturerData)
-            let listed = state.pairingCandidates[id]?.listedRSSI
-            // Every advertisement comes; the owner hears of a pump when it's new or its signal moved.
-            let report = listed.map { abs($0 - rssi) >= config.pairingRSSIStep } ?? true
+            let previous = state.pairingCandidates[id]
+            let listed = previous?.listedRSSI
+            // A packet with no manufacturer data says nothing about the step: keep the last one heard.
+            let advertisement =
+                manufacturerData == nil
+                ? previous?.advertisement ?? PumpAdvertisement(manufacturerData: nil)
+                : PumpAdvertisement(manufacturerData: manufacturerData)
+            // Every advertisement comes; the owner hears of a pump when it's new, its signal moved, or what it
+            // advertises about pairing changed (a Mobi going from the pad to ready for its code).
+            let moved = listed.map { abs($0 - rssi) >= config.pairingRSSIStep } ?? true
+            let stepChanged =
+                previous.map { $0.advertisement.typeAndStateByte != advertisement.typeAndStateByte } ?? false
+            let report = moved || stepChanged
+            // A packet without the name (a scan response) can carry the step change: report the name heard last.
+            let known = name ?? previous?.name
             state.pairingCandidates[id] = PairingCandidate(
-                rssi: rssi, listedRSSI: report ? rssi : listed ?? rssi, registration: registration)
+                rssi: rssi, listedRSSI: report ? rssi : listed ?? rssi, name: known, advertisement: advertisement)
             if report {
-                emit(.discovered(peripheralID: id, name: name, model: pumpModel(advertisedName: name), rssi: rssi))
+                emit(.discovered(peripheralID: id, name: known, model: pumpModel(advertisedName: known), rssi: rssi))
             }
             // Mobi's pump timer stops only once the strongest pump in range takes a pairing; a pump found
             // that doesn't leaves it running.
@@ -1017,9 +1028,16 @@ private final class Step {
             requireSignature: policy.requiresSignedReplies)
     }
 
-    func reply(_ parsed: ResponseParser.Parsed, on characteristic: Characteristic) -> LinkReply {
-        LinkReply(
-            characteristic: characteristic, txId: parsed.txId, message: parsed.message,
+    /// The reply for `inFlight`, as its own message when its opcode is shared (`SharedOpcodeRequest`).
+    func reply(_ parsed: ResponseParser.Parsed, on characteristic: Characteristic, _ inFlight: InFlight? = nil)
+        -> LinkReply
+    {
+        var message = parsed.message
+        if let inFlight, let shared = type(of: inFlight.message) as? any SharedOpcodeRequest.Type {
+            message = shared.ownReply(from: message)
+        }
+        return LinkReply(
+            characteristic: characteristic, txId: parsed.txId, message: message,
             signedPumpTime: parsed.signedPumpTime, unverifiedSignature: parsed.unverifiedSignature)
     }
 
@@ -1035,7 +1053,7 @@ private final class Step {
                     late = .pumpError(error)
                     settle(after: error, pending: nil, untested: pending.untested, inFlight)
                 } else {
-                    late = .reply(reply(parsed, on: characteristic))
+                    late = .reply(reply(parsed, on: characteristic, inFlight))
                 }
             } else {
                 late = .unknown(.invalidReply)
@@ -1073,7 +1091,7 @@ private final class Step {
         if pending.untested || !isRecordedSupported(pending.request.key) {
             recordEvidence(.supported, for: pending.request.key, note: "answered")
         }
-        complete(id, .reply(reply(parsed, on: characteristic)))
+        complete(id, .reply(reply(parsed, on: characteristic, inFlight)))
         dispatch()
     }
 

@@ -659,6 +659,37 @@ import TandemMessages
 
     // MARK: Op 116
 
+    /// A Mobi's own op-116 read, the snooze settings, is sent to a Mobi (untested there, so once the link
+    /// holds), and its reply comes back as the snooze settings, not pumpX2's G7 code. A t:slim never gets it,
+    /// and a pump whose model isn't known waits for the model.
+    @Test func theMobisSnoozeReadGoesToAMobiOnly() {
+        var mobi = readyMobi()
+        let id = mobi.submit(SnoozeSettingsRequest())
+        mobi.advance(by: mobi.state.holdWindow + 1)
+        #expect(mobi.writes(of: SnoozeSettingsRequest.self) == 1)
+        mobi.reply(GetSavedG7PairingCodeResponse(cargo: [1, 20]))
+        guard case .reply(let reply) = mobi.results[id], let snooze = reply.message as? SnoozeSettingsResponse else {
+            Issue.record("expected the snooze settings: \(String(describing: mobi.results[id]))")
+            return
+        }
+        #expect(snooze.enabled && snooze.minutes == 20)
+
+        var tslim = readyTslim()
+        let refused = tslim.submit(SnoozeSettingsRequest())
+        #expect(tslim.results[refused] == .notSent(.unsupported))
+
+        var unknown = LinkHarness()
+        unknown.makeReady(model: nil, name: nil)
+        let waiting = unknown.submit(SnoozeSettingsRequest())
+        #expect(unknown.results[waiting] == .notSent(.identityUnknown))
+    }
+
+    @Test func theMobiPolicyRefusesOnlyTheOtherMeaningOfOp116() {
+        #expect(ModelLinkPolicy.mobi.refuses(GetSavedG7PairingCodeRequest()))
+        #expect(!ModelLinkPolicy.mobi.refuses(SnoozeSettingsRequest()))
+        #expect(!ModelLinkPolicy.tslim.refuses(GetSavedG7PairingCodeRequest()))
+    }
+
     /// Op 116 means something else on a Mobi, so the Mobi's policy refuses it; a t:slim and a pump whose
     /// model isn't known get it as before.
     @Test func op116IsRefusedOnlyToAKnownMobi() {
