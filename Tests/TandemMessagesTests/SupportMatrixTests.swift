@@ -40,15 +40,15 @@ import Testing
     /// The Mobi's: the t:slim's eight plus its management writes, and nothing else.
     @Test func theMobiAddsOnlyItsManagementWrites() {
         let mobi = SupportMatrix.allowedSignedWrites[.mobi] ?? []
-        #expect(mobi == Self.remoteBolusFamily.union(Self.mobiManagement))
-        #expect(mobi.count == 21)
+        #expect(mobi == Self.remoteBolusFamily.union(Self.mobiManagement).union(Self.mobiUntested))
+        #expect(mobi.count == 22)
     }
 
-    /// Each write the Mobi has beyond the t:slim's is one a real Mobi is on record accepting: never what an
-    /// app's code sends without a record.
+    /// Each write the Mobi has beyond the t:slim's is one a real Mobi is on record accepting, except the
+    /// ones named as untested writes.
     @Test func everyMobiOnlyWriteHasARealMobiRecord() {
         let tslim = SupportMatrix.allowedSignedWrites[.tslim] ?? []
-        let extra = (SupportMatrix.allowedSignedWrites[.mobi] ?? []).subtracting(tslim)
+        let extra = (SupportMatrix.allowedSignedWrites[.mobi] ?? []).subtracting(tslim).subtracting(Self.mobiUntested)
         #expect(!extra.isEmpty)
         for key in extra {
             let entry = SupportMatrix().entry(for: key, unit: nil, model: .mobi, apiVersion: .mobi_v3_8)
@@ -91,6 +91,19 @@ import Testing
         MessageKey(RemoteBgEntryRequest.self), MessageKey(DismissNotificationRequest.self),
         MessageKey(BolusPermissionReleaseRequest.self), MessageKey(UserInteractionRequest.self)
     ]
+
+    /// Untested on a Mobi: Find My Pump.
+    static let mobiUntested: Set<MessageKey> = [MessageKey(PlaySoundRequest.self)]
+
+    /// Find My Pump is a benign write, and an untested one: no Mobi record, so it is still untested there.
+    @Test func findMyPumpIsAnUntestedBenignMobiWrite() {
+        #expect(FindMyPumpRequest().operationRisk == .benign)
+        #expect(!FindMyPumpRequest.props.modifiesInsulinDelivery)
+        #expect(SupportMatrix.isAllowedSignedWrite(FindMyPumpRequest(), on: .mobi))
+        #expect(!SupportMatrix.isAllowedSignedWrite(FindMyPumpRequest(), on: .tslim))
+        let entry = SupportMatrix().entry(for: FindMyPumpRequest(), unit: nil, model: .mobi, apiVersion: .mobi_v3_8)
+        #expect(entry.status == .untested)
+    }
 
     static let mobiManagement: Set<MessageKey> = [
         MessageKey(ChangeTimeDateRequest.self), MessageKey(StartDexcomG6SensorSessionRequest.self),

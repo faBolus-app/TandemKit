@@ -43,6 +43,14 @@ git tags (`vX.Y.Z`).
   cancel of the first (status 0) is a fixed vector. InitiateBolus and CancelBolus were already on both
   models' tables; the table is keyed by message, not by cargo, so offering an extended bolus stays the
   caller's decision.
+- Find My Pump on a Mobi, as an untested write: `PlaySoundRequest`, which Tandem's apps name
+  `FindMyPumpRequest` (new typealiases `FindMyPumpRequest` / `FindMyPumpResponse`). Signed, empty cargo,
+  `.benign`. Tandem's Mobi app sets its opcode and signing in native code, so its bytes rest on pumpX2's
+  capture of Tandem's app sending it and a status-0 reply. The capture is from the same day as the Mobi
+  DisconnectPump capture, seven minutes apart by their signed stamps, so the pump was very likely a Mobi, but
+  that is inferred, not recorded. The feature bit that advertises it isn't named: the review's sources
+  disagree (CONTROL bit 22 or 27) and the bitmask is in native code. The t:slim still never gets it (P1
+  refused it).
 - Captures in jwoglom/TandemKit's tests (MIT) that it records as from a Mobi, the extended bolus and its
   cancel reply, are fixed test vectors, attributed in `NOTICE.md`, `THIRD_PARTY.md` and `docs/SBOM.md`.
 

@@ -138,6 +138,21 @@ import Testing
             DisconnectPumpRequest(), ["01debede18da38f31f38413194c36c036e110c25", "00deff81b3f10f7af28dcfb8fc"])
     }
 
+    /// Find My Pump (`PlaySoundRequest`, pumpX2 `testPlaySoundRequest`): empty cargo, signed. Its stamp is
+    /// seven minutes before the Mobi DisconnectPump capture's.
+    @Test func findMyPumpMatchesItsCapture() throws {
+        let captured = ["01cef4ce182337f31f36da5eea5ed250773df9b0", "00ce91daca790983cb56d5fff1"]
+        try expectMatchesCapture(FindMyPumpRequest(), captured)
+        let disconnect = try frame(["01debede18da38f31f38413194c36c036e110c25", "00deff81b3f10f7af28dcfb8fc"])
+        #expect(Bytes.readUint32(disconnect, 3) - Bytes.readUint32(try frame(captured), 3) == 439)
+        let reply = try ResponseParser.parse(
+            frame: Array(
+                try Hex.decode("00cef5ce1900cef0f21fbf00d7c6462ba60db8d201b730849ce4458962818856").dropFirst(2)),
+            characteristic: .control, verifySignature: false)
+        #expect(reply.message is FindMyPumpResponse)
+        #expect(reply.message.cargo.first == 0)
+    }
+
     // MARK: The Mobi's replies
 
     /// Each write's status-0 reply from the Mobi (pumpX2's response captures). The HMAC is the phone's, so it

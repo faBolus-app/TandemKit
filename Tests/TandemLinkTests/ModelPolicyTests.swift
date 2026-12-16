@@ -766,6 +766,23 @@ import TandemMessages
         }
     }
 
+    /// Find My Pump is an untested write on a Mobi: it waits for the link to hold, then goes at a benign
+    /// grant. A t:slim never gets it.
+    @Test func findMyPumpGoesToAMobiOnceTheLinkHolds() {
+        var h = readyMobi()
+        let blocked = h.submit(FindMyPumpRequest(), allowing: .read)
+        #expect(h.results[blocked] == .notSent(.writeBlocked(.benign)))
+        let id = h.submit(FindMyPumpRequest(), allowing: .benign)
+        #expect(h.writes(of: FindMyPumpRequest.self) == 0)
+        h.advance(by: h.state.holdWindow + 1)
+        #expect(h.results[id] == nil)
+        #expect(h.writes(of: FindMyPumpRequest.self) == 1)
+
+        var tslim = readyTslim()
+        let refused = tslim.submit(FindMyPumpRequest(), allowing: .benign)
+        #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
+    }
+
     // MARK: The clock
 
     func isReply(_ result: RequestResult?) -> Bool {

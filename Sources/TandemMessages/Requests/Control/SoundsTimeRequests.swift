@@ -3,7 +3,10 @@ import Foundation
 /// Sounds / find-my-pump / time-date control commands (A2). Signed CONTROL writes that don't touch
 /// insulin delivery. Ports of `request/control/{PlaySound,SetPumpSounds,ChangeTimeDate}Request`.
 
-/// Plays the "find my pump" sound (opcode 0xF4 → 0xF5). Empty cargo.
+/// Plays the "find my pump" sound (opcode 0xF4 → 0xF5). Empty cargo. Tandem's Mobi and t:slim apps name it
+/// `FindMyPumpRequest` (upstream pumpX2's doc-comment); in Tandem's Mobi app it is Settings > Paired Pump >
+/// Find My Pump. Its opcode and signing are set in that app's native code, so the bytes rest on pumpX2's
+/// capture of Tandem's app sending it (empty cargo, signed) and the pump's status-0 reply.
 public struct PlaySoundRequest: Message {
     public static let props = MessageProps(
         opCode: 0xF4, size: 0, signed: true, type: .request,
@@ -12,6 +15,11 @@ public struct PlaySoundRequest: Message {
     public init() { cargo = [] }
     public mutating func parse(_ raw: [UInt8]) { cargo = [] }
 }
+
+/// Tandem's apps' name for `PlaySoundRequest`.
+public typealias FindMyPumpRequest = PlaySoundRequest
+/// Tandem's apps' name for `PlaySoundResponse`.
+public typealias FindMyPumpResponse = PlaySoundResponse
 
 /// Sets per-category annunciation (audio/vibrate) modes (opcode 0xE4 → 0xE5). 9-byte cargo:
 /// firstByteUnknown(0) + quickBolus + general + reminder + alert + alarm + cgmA + cgmB + changeBitmask.

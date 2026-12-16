@@ -233,7 +233,7 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// one, so whether to offer it is the caller's decision.
     public static let allowedSignedWrites: [PumpModel: Set<MessageKey>] = [
         .tslim: remoteBolusFamily,
-        .mobi: remoteBolusFamily.union(mobiManagement)
+        .mobi: remoteBolusFamily.union(mobiManagement).union(mobiUntested)
     ]
 
     private static let remoteBolusFamily: Set<MessageKey> = [
@@ -269,6 +269,17 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         MessageKey(ExitFillTubingModeRequest.self),
         MessageKey(FillCannulaRequest.self),
         MessageKey(DisconnectPumpRequest.self)
+    ]
+
+    /// Mobi writes on no real-Mobi record, sent as Tandem's Mobi app sends them, as untested writes.
+    ///
+    /// Find My Pump (`PlaySoundRequest`, Tandem's `FindMyPumpRequest`): the Mobi app sends it from Settings >
+    /// Paired Pump, but its opcode and signing are set in the app's native code. Its bytes rest on pumpX2's
+    /// capture of Tandem's app sending it (empty cargo, signed) and a status-0 reply, captured the same day
+    /// as the Mobi DisconnectPump capture, their signed stamps seven minutes apart; that the pump was a Mobi
+    /// is inferred from that, not recorded. It changes no delivery (`.benign`). The t:slim P1 refused it.
+    private static let mobiUntested: Set<MessageKey> = [
+        MessageKey(PlaySoundRequest.self)
     ]
 
     /// Whether `message` may be sent to a pump of `model`. An unsigned message always may. For a pump whose
