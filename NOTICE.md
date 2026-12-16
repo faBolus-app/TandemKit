@@ -11,12 +11,15 @@ protocol reverse-engineered by **[pumpX2](https://github.com/jwoglom/pumpx2)** (
 MIT License). Outgoing messages are validated byte-for-byte against pumpX2's `cliparser` oracle,
 which is included as a git submodule under `vendor/pumpx2-oracle` (retains its own MIT LICENSE). pumpX2's
 copyright and license notice, which goes with the port, is in [`LICENSES/pumpx2.txt`](LICENSES/pumpx2.txt).
+pumpX2's captures of Tandem's apps talking to real pumps, a Mobi's management writes and their replies
+among them, are fixed test vectors in TandemKit's tests under the same notice.
 
 ## jwoglom/TandemKit (test vectors)
 
-Two replies captured from a real Tandem Mobi, which the tests of
+Messages captured from a real Tandem Mobi, which the tests of
 **[jwoglom/TandemKit](https://github.com/jwoglom/TandemKit)** (© 2024 James Woglom, MIT License) record, are
-fixed test vectors in TandemKit's tests. No code is copied from it. Its copyright and license notice is in
+fixed test vectors in TandemKit's tests: two replies (LastBolusStatus C, PumpVersionB), an extended bolus
+request, and the reply to its cancel. No code is copied from it. Its copyright and license notice is in
 [`LICENSES/jwoglom-tandemkit.txt`](LICENSES/jwoglom-tandemkit.txt).
 
 ## Mbed TLS (vendored crypto)

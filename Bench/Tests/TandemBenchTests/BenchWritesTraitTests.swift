@@ -16,11 +16,11 @@ import Testing
         #expect(SupportMatrix.benchSignedWrites.count == 1)
     }
 
-    /// Nothing else is widened: every other signed write outside the eight stays refused.
+    /// Nothing else is widened: every other signed write outside a model's own table stays refused, and the
+    /// bench's extra write is in no t:slim table (a Mobi's own table has it).
     @Test func everyOtherSignedWriteStaysRefused() {
         let others: [any Message] = [
-            PlaySoundRequest(), SetMaxBolusLimitRequest(), SetModesRequest(), SetTempRateRequest(),
-            SuspendPumpingRequest(), FactoryResetRequest()
+            SetMaxBolusLimitRequest(), SetModesRequest(), SetTempRateRequest(), FactoryResetRequest()
         ]
         func allowed(_ message: some Message) -> Bool {
             SupportMatrix.isAllowedSignedWrite(message, onAnyOf: PumpModel.allCases)
@@ -29,10 +29,11 @@ import Testing
             let ok = allowed(message)
             #expect(!ok, "\(type(of: message))")
         }
+        // The Mobi's delivery writes stay off the t:slim in the bench build too.
+        #expect(!SupportMatrix.isAllowedSignedWrite(SuspendPumpingRequest(), on: .tslim))
+        #expect(!SupportMatrix.isAllowedSignedWrite(PlaySoundRequest(), on: .tslim))
         for key in SupportMatrix.benchSignedWrites {
-            for (model, allowed) in SupportMatrix.allowedSignedWrites {
-                #expect(!allowed.contains(key), "\(model)")
-            }
+            #expect(SupportMatrix.allowedSignedWrites[.tslim]?.contains(key) != true)
         }
     }
 }

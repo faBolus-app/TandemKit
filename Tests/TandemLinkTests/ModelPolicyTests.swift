@@ -721,6 +721,132 @@ import TandemMessages
         #expect(h.writes(of: InitiateBolusRequest.self) == 1)
     }
 
+    /// Each Mobi management write goes out at its own risk and no lower: a call that grants one class less
+    /// is refused before a byte is built, and the write is sent once at its own class.
+    @Test func aMobiSendsEachManagementWriteAtItsOwnRisk() throws {
+        let writes: [any Message] = [
+            ChangeTimeDateRequest(tandemEpochTime: 540_612_400), StartDexcomG6SensorSessionRequest(sensorCode: 9311),
+            StopDexcomCGMSensorSessionRequest(), SetDexcomG7PairingCodeRequest(pairingCode: 3546),
+            SetG6TransmitterIdRequest(txId: "8L459R"), SuspendPumpingRequest(), ResumePumpingRequest(),
+            EnterChangeCartridgeModeRequest(), ExitChangeCartridgeModeRequest(), EnterFillTubingModeRequest(),
+            ExitFillTubingModeRequest(), try FillCannulaRequest(primeSize: 300), DisconnectPumpRequest()
+        ]
+        for message in writes {
+            let risk = message.operationRisk
+            let below = try #require(OperationRisk(rawValue: risk.rawValue - 1))
+            var h = readyMobi()
+            let blocked = h.submit(message, allowing: below)
+            #expect(h.results[blocked] == .notSent(.writeBlocked(risk)), "\(type(of: message))")
+            let sent = h.submit(message, allowing: risk)
+            #expect(h.results[sent] == nil, "\(type(of: message))")
+            #expect(
+                h.writes.filter { $0.characteristic == .control && $0.opCode == message.props.opCode }.count == 1,
+                "\(type(of: message))")
+        }
+    }
+
+    /// The t:slim's table is unchanged: none of the Mobi's management writes reaches a t:slim, whatever the
+    /// grant, and a pump whose model isn't known yet gets none either.
+    @Test func noMobiManagementWriteReachesATslimOrAnUnknownPump() throws {
+        let writes: [any Message] = [
+            ChangeTimeDateRequest(tandemEpochTime: 1), SuspendPumpingRequest(), ResumePumpingRequest(),
+            try FillCannulaRequest(primeSize: 300), EnterChangeCartridgeModeRequest(), DisconnectPumpRequest(),
+            StartDexcomG6SensorSessionRequest(sensorCode: 9311)
+        ]
+        for message in writes {
+            var tslim = readyTslim()
+            let id = tslim.submit(message, allowing: .delivery)
+            #expect(tslim.results[id] == .notSent(.signedWriteNotAllowed), "\(type(of: message))")
+            #expect(tslim.writes.filter { $0.characteristic == .control && $0.opCode == message.props.opCode }.isEmpty)
+
+            var unknown = LinkHarness.withMobi()
+            unknown.makeReady(model: nil, name: nil)
+            let refused = unknown.submit(message, allowing: .delivery)
+            #expect(unknown.results[refused] == .notSent(.signedWriteNotAllowed), "\(type(of: message))")
+        }
+    }
+
+    /// Find My Pump is an untested write on a Mobi: it waits for the link to hold, then goes at a benign
+    /// grant. A t:slim never gets it.
+    @Test func findMyPumpGoesToAMobiOnceTheLinkHolds() {
+        var h = readyMobi()
+        let blocked = h.submit(FindMyPumpRequest(), allowing: .read)
+        #expect(h.results[blocked] == .notSent(.writeBlocked(.benign)))
+        let id = h.submit(FindMyPumpRequest(), allowing: .benign)
+        #expect(h.writes(of: FindMyPumpRequest.self) == 0)
+        h.advance(by: h.state.holdWindow + 1)
+        #expect(h.results[id] == nil)
+        #expect(h.writes(of: FindMyPumpRequest.self) == 1)
+
+        var tslim = readyTslim()
+        let refused = tslim.submit(FindMyPumpRequest(), allowing: .benign)
+        #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
+    }
+
+    // MARK: The clock
+
+    func isReply(_ result: RequestResult?) -> Bool {
+        if case .reply = result { return true }
+        return false
+    }
+
+    /// The pump answers a clock change from the clock it set (Tandem's Mobi app's capture). That reply is
+    /// fresh, and so is every signed reply after it: the link follows the new clock, so a time zone change
+    /// doesn't leave every later outcome, a bolus's included, unknown.
+    @Test func aClockChangeMovesTheClockTheRepliesAreCheckedAgainst() {
+        var h = readyMobi()
+        let later = Self.pumpTime + 3 * 3600
+        let change = h.submit(ChangeTimeDateRequest(tandemEpochTime: later), allowing: .settings)
+        h.advance(by: 1)
+        h.reply(ChangeTimeDateResponse(cargo: [0]), signedAt: later + 1)
+        #expect(isReply(h.results[change]), "\(String(describing: h.results[change]))")
+        #expect(h.state.connection?.clock?.pumpTime == later + 1)
+
+        let bolus = h.submit(
+            InitiateBolusRequest(totalVolume: 50, bolusID: 7, bolusTypeBitmask: 8), allowing: .delivery)
+        h.advance(by: 2)
+        h.reply(InitiateBolusResponse(cargo: [0, 7, 0, 0, 0, 0]), signedAt: later + 3)
+        #expect(isReply(h.results[bolus]), "\(String(describing: h.results[bolus]))")
+
+        // Back the other way: three hours earlier is fresh from the time asked for too.
+        let earlier = later - 3 * 3600
+        let back = h.submit(ChangeTimeDateRequest(tandemEpochTime: earlier), allowing: .settings)
+        h.reply(ChangeTimeDateResponse(cargo: [0]), signedAt: earlier)
+        #expect(isReply(h.results[back]))
+        #expect(h.state.connection?.clock?.pumpTime == earlier)
+    }
+
+    /// A refused clock change leaves the clock where it was, and a reply whose time is neither the old clock
+    /// nor the one asked for is still stale.
+    @Test func aRefusedOrStrayClockReplyLeavesTheClock() {
+        var h = readyMobi()
+        let later = Self.pumpTime + 3 * 3600
+        let refused = h.submit(ChangeTimeDateRequest(tandemEpochTime: later), allowing: .settings)
+        let pumpNow = UInt32(h.state.connection?.clock?.estimate(at: h.now) ?? 0)
+        h.reply(ChangeTimeDateResponse(cargo: [1]), signedAt: pumpNow)
+        #expect(isReply(h.results[refused]))
+        #expect(h.state.connection?.clock?.pumpTime == Self.pumpTime)
+
+        let stray = h.submit(ChangeTimeDateRequest(tandemEpochTime: later), allowing: .settings)
+        h.reply(ChangeTimeDateResponse(cargo: [0]), signedAt: later + 3600)
+        #expect(h.results[stray] == .unknown(.staleSignedReply))
+        #expect(h.state.connection?.clock?.pumpTime == Self.pumpTime)
+    }
+
+    /// An unverified reply's time can't be trusted, so the clock follows the time asked for.
+    @Test func anUnverifiedClockReplyFollowsTheTimeAskedFor() {
+        var h = readyMobi()
+        let later = Self.pumpTime + 3 * 3600
+        let change = h.submit(ChangeTimeDateRequest(tandemEpochTime: later), allowing: .settings)
+        unverified(&h, ChangeTimeDateResponse(cargo: [0]))
+        guard case .reply(let reply) = h.results[change] else {
+            Issue.record("expected a reply: \(String(describing: h.results[change]))")
+            return
+        }
+        #expect(reply.unverifiedSignature)
+        #expect(h.state.connection?.clock?.pumpTime == later)
+    }
+
     /// A Mobi's bolus writes are on record, so none waits for the link to hold as an untested write would.
     @Test func aMobisRecordedWritesGoOutBeforeTheLinkHolds() {
         var h = readyMobi()

@@ -156,6 +156,25 @@ enum OracleRunner {
         let description: String
     }
 
+    /// Runs `cliparser parse <packets…>` on request packets Swift built: the oracle reassembles them, checks
+    /// the CRC and, with `pairingCode`, the HMAC (a mismatch prints the exception instead of the message),
+    /// and prints the message it decoded, as `Name[field=…,cargo={…}]`. For requests whose constructors the
+    /// oracle's reflection encoder can't choose between, this is the byte check: decode parity of our bytes.
+    static func parseRequest(packets: [String], pairingCode: String) throws -> String {
+        guard isAvailable else {
+            throw OracleError.unavailable(
+                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(minimumJavaMajor))"
+            )
+        }
+        let (out, err) = try OracleServer.shared.call(["parse"] + packets, env: ["PUMP_PAIRING_CODE": pairingCode])
+        guard let line = out.split(separator: "\n").last(where: { $0.contains("\t") }) else {
+            throw OracleError.failed("no tab-delimited output: \(out)\n\(err)")
+        }
+        let parts = line.components(separatedBy: "\t")
+        guard parts.count >= 3 else { throw OracleError.failed("unparseable parse line: \(line)") }
+        return parts[2]
+    }
+
     /// Runs `cliparser historylog <hex>` — decodes a 26-byte history-log record and returns the
     /// upstream typeId + class short-name (+ toString). History logs are decode-only, so this gives
     /// byte-exact **decode** parity: feed the same bytes to Swift `HistoryLogParser` and compare.

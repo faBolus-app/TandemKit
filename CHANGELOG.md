@@ -28,6 +28,31 @@ git tags (`vX.Y.Z`).
   opcode adopts `SharedOpcodeRequest`, and the link turns the parser's reply into the request's own;
   `ModelLinkPolicy.ownMeaning` and `refuses(_:)` let a model's own request through on a key it otherwise
   refuses.
+- The Mobi's management writes are on its signed-write table (`SupportMatrix.allowedSignedWrites[.mobi]`):
+  ChangeTimeDate, StartDexcomG6SensorSession, StopDexcomCGMSensorSession, SetDexcomG7PairingCode,
+  SetG6TransmitterId, SuspendPumping, ResumePumping, Enter/ExitChangeCartridgeMode, Enter/ExitFillTubingMode,
+  FillCannula and DisconnectPump. Each is a write a real Mobi is on record accepting: pumpX2's captures of
+  Tandem's Mobi app sending it, with the Mobi's status-0 reply. Our bytes match each captured request's
+  opcode, length and cargo (`MobiManagementWriteTests`; the stamp is taken from the capture), and the oracle builds the same packets, or, for
+  ChangeTimeDate and SetG6TransmitterId, whose constructors its encoder can't choose between, decodes ours
+  and checks their CRC and HMAC. Each keeps its risk and needs its own per-call grant: suspend, resume,
+  entering cartridge change or tubing fill and the cannula fill `.delivery`, DisconnectPump `.destructive`,
+  the rest `.settings`.
+- The extended bolus is proved for a Mobi: both of Tandem's app's captured extended InitiateBolus requests
+  (0.5 U half over 2 h; 2 U all over 8 h) match our bytes and the oracle's, and the Mobi's reply to the
+  cancel of the first (status 0) is a fixed vector. InitiateBolus and CancelBolus were already on both
+  models' tables; the table is keyed by message, not by cargo, so offering an extended bolus stays the
+  caller's decision.
+- Find My Pump on a Mobi, as an untested write: `PlaySoundRequest`, which Tandem's apps name
+  `FindMyPumpRequest` (new typealiases `FindMyPumpRequest` / `FindMyPumpResponse`). Signed, empty cargo,
+  `.benign`. Tandem's Mobi app sets its opcode and signing in native code, so its bytes rest on pumpX2's
+  capture of Tandem's app sending it and a status-0 reply. The capture is from the same day as the Mobi
+  DisconnectPump capture, seven minutes apart by their signed stamps, so the pump was very likely a Mobi, but
+  that is inferred, not recorded. The feature bit that advertises it isn't named: the review's sources
+  disagree (CONTROL bit 22 or 27) and the bitmask is in native code. The t:slim still never gets it (P1
+  refused it).
+- Captures in jwoglom/TandemKit's tests (MIT) that it records as from a Mobi, the extended bolus and its
+  cancel reply, are fixed test vectors, attributed in `NOTICE.md`, `THIRD_PARTY.md` and `docs/SBOM.md`.
 
 ### Changed
 
@@ -37,6 +62,19 @@ git tags (`vX.Y.Z`).
 - A pairing candidate keeps its last advertisement with manufacturer data when a packet carries none, so the
   pairing scan's timer can stop on a pump whose newest packet had no data (before, that packet cleared its
   registration state).
+- The t:slim's table is unchanged (its eight writes). A write only the Mobi allows is refused to a t:slim and
+  to a pump whose model isn't known yet. For consumers: such a write submitted before the link is ready now
+  reports `.notReady` rather than `.signedWriteNotAllowed`, since some model allows it; once the model is
+  known the t:slim still gets `.signedWriteNotAllowed`. No public API changed.
+- A reply to one of these writes from a Mobi may come back `unverifiedSignature`, as any Mobi reply may; a
+  caller treats an unverified reply to any of them as an unknown outcome, as it does for a bolus.
+- After an accepted ChangeTimeDate the link follows the pump's new clock: the pump answers from the clock it
+  set, and later signed replies are stamped from it, so without this the reply and every signed reply after
+  it read as stale (`.unknown(.staleSignedReply)`) until TimeSinceReset was read again. A verified reply's
+  own time becomes the clock; an unverified one's can't be trusted, so the clock follows the time asked for.
+- The link doesn't act on DisconnectPump's outcome: what a Mobi does after it is on no record, and a drop after
+  it starts the reconnect ladder as any drop does. A caller that sends it stops the link and forgets the
+  pairing.
 
 ### Fixed
 

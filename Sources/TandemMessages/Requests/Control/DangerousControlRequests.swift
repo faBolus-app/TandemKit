@@ -16,6 +16,11 @@ public struct ActivateShelfModeRequest: Message {
 }
 
 /// Disconnects the pump BLE session (opcode 0xBE → 0xBF). Empty cargo. Dangerous.
+///
+/// Tandem's Mobi app sends it to unpair, and a real Mobi answered it with status 0. What the pump does after
+/// that (when it drops the link, whether it forgets the pairing at once) is on no record, and the link treats
+/// a drop after it like any other: it reconnects. A caller that sends it stops the link
+/// (`PumpConnection.stop()`) and forgets the pairing whatever the outcome.
 public struct DisconnectPumpRequest: Message {
     // Device gating (F2, debug `pump-software-4-0-unknown-version`): Mobi restriction moved onto the MODEL
     // axis. A t:slim X2 at the observed API 4.0 sits above the entire `ApiVersion` table, so the

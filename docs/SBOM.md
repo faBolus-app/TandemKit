@@ -11,13 +11,13 @@ Format per row: component · version/revision · SPDX license · source · how T
 
 | Component | Version | License (SPDX) | Source | Usage |
 |---|---|---|---|---|
-| TandemKit (the Swift port) | in-repo | MIT | `Sources/` | Tandem t:slim X2 / Mobi protocol, auth (pairing + HMAC signing), and BLE transport. A hand-written Swift port of jwoglom/pumpx2 (MIT); each ported type's doc-comment cites its Java origin. pumpX2's MIT notice is in `LICENSES/pumpx2.txt`, alongside the root `LICENSE`. Tests adapted from pumpx2's (captured history-log records, short-scalar JPAKE) are covered the same way. |
+| TandemKit (the Swift port) | in-repo | MIT | `Sources/` | Tandem t:slim X2 / Mobi protocol, auth (pairing + HMAC signing), and BLE transport. A hand-written Swift port of jwoglom/pumpx2 (MIT); each ported type's doc-comment cites its Java origin. pumpX2's MIT notice is in `LICENSES/pumpx2.txt`, alongside the root `LICENSE`. Tests adapted from pumpx2's (captured history-log records, the captured Mobi management writes and replies, short-scalar JPAKE) are covered the same way. |
 
 ## Test vectors
 
 | Component | Version | License (SPDX) | Source | Usage |
 |---|---|---|---|---|
-| jwoglom/TandemKit test vectors | jwoglom/TandemKit @ 6046258 (© 2024 James Woglom) | MIT | `Tests/TandemMessagesTests/MobiModelTests.swift` | **Tests only.** Two replies its tests record as captured from a real Mobi (LastBolusStatus C, PumpVersionB), used as fixed vectors. Its MIT notice is in `LICENSES/jwoglom-tandemkit.txt`. No code is copied. |
+| jwoglom/TandemKit test vectors | jwoglom/TandemKit @ 6046258 (© 2024 James Woglom) | MIT | `Tests/TandemMessagesTests/MobiModelTests.swift`, `Tests/TandemMessagesTests/MobiManagementWriteTests.swift` | **Tests only.** What its tests record as captured from a real Mobi, used as fixed vectors: two replies (LastBolusStatus C, PumpVersionB), an extended bolus request and the reply to its cancel. Its MIT notice is in `LICENSES/jwoglom-tandemkit.txt`. No code is copied. |
 
 ## Vendored submodules
 

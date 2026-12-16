@@ -1049,6 +1049,7 @@ private final class Step {
             // and an authenticated answer to a cancelled signed write is the one definite outcome.
             let late: RequestResult
             if let parsed, !(parsed.message is UnverifiedErrorResponse), isFreshEnough(parsed, inFlight) {
+                followClockChange(parsed, inFlight)
                 if let error = parsed.message as? ErrorResponse {
                     late = .pumpError(error)
                     settle(after: error, pending: nil, untested: pending.untested, inFlight)
@@ -1088,6 +1089,7 @@ private final class Step {
         if let time = parsed.message as? TimeSinceResetResponse {
             state.connection?.clock = PumpClock(pumpTime: time.currentTime, receivedAt: now)
         }
+        followClockChange(parsed, inFlight)
         if pending.untested || !isRecordedSupported(pending.request.key) {
             recordEvidence(.supported, for: pending.request.key, note: "answered")
         }
@@ -1129,7 +1131,31 @@ private final class Step {
             let clock = state.connection?.clock
         else { return false }
         let slack = config.signedReplyClockSlack
-        return replyTime >= atSend - slack && replyTime <= clock.estimate(at: now) + slack
+        if replyTime >= atSend - slack && replyTime <= clock.estimate(at: now) + slack { return true }
+        // A clock change answers from the clock it set: Tandem's Mobi app's capture has the reply's trailer
+        // time equal to the time it sent. So it is fresh from the time asked for, plus what has passed since.
+        guard let change = inFlight.message as? ChangeTimeDateRequest else { return false }
+        let asked = Double(change.tandemEpochTime)
+        return replyTime >= asked - slack && replyTime <= asked + (clock.estimate(at: now) - atSend) + slack
+    }
+
+    /// After the pump takes a clock change, its replies are stamped from the new clock, and requests are
+    /// signed with the clock last read: follow it, or every later signed reply reads as stale (a time zone
+    /// change moves it by hours). A verified reply's own time is the new clock. An unverified one's time
+    /// can't be trusted, so the clock follows the time asked for: if that reply was forged, later replies
+    /// read as stale and their outcomes unknown, never the other way round.
+    func followClockChange(_ parsed: ResponseParser.Parsed, _ inFlight: InFlight) {
+        guard let change = inFlight.message as? ChangeTimeDateRequest,
+            let reply = parsed.message as? ChangeTimeDateResponse, reply.accepted,
+            let clock = state.connection?.clock, let atSend = inFlight.pumpTimeAtSend
+        else { return }
+        let newTime: Double
+        if !parsed.unverifiedSignature, let signed = parsed.signedPumpTime {
+            newTime = Double(signed)
+        } else {
+            newTime = Double(change.tandemEpochTime) + max(0, clock.estimate(at: now) - atSend)
+        }
+        state.connection?.clock = PumpClock(pumpTime: UInt32(clamping: Int64(newTime.rounded(.down))), receivedAt: now)
     }
 
     // MARK: op-77

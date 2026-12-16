@@ -69,9 +69,9 @@ The bench writes and the bench bolus check the pump's serial number before anyth
 | `bolus cancel --overlap` | The same cancel, written while a CurrentBolusStatus read still waits for its reply, as Mobi writes a cancel: the bench transport holds the read's write back, the link gives up on it after 2 s, and the held write goes out just before the cancel's. `OVERLAP PASSED` when the pump answers both and the link holds. The cancel goes 2 s later than plain `bolus cancel`. |
 | `bolus cancel --once-delivering` | The cancel waits until the pump reports the bolus delivering (status 1). A plain cancel lands in the ~15 s of status 2, before anything moves; this one stops a bolus part way. Up to 40 s, then it cancels anyway. |
 
-UserInteraction and ChangeTimeDate are outside the seven allowed signed writes. The bench builds
-TandemKit with the `BenchWrites` trait, which adds exactly those two; an app's dependency names no
-trait, so its build has neither. The bolus masks come from `InitiateBolusRequest.typeBitmask`, the
+ChangeTimeDate is outside the t:slim's allowed signed writes (a Mobi's own table has it). The bench
+builds TandemKit with the `BenchWrites` trait, which adds exactly that one; an app's dependency names
+no trait, so its build has it only for a Mobi. The bolus masks come from `InitiateBolusRequest.typeBitmask`, the
 same rule the app uses, and the units-only and carb cargoes have the layout of pumpX2's t:slim
 captures.
 
