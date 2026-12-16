@@ -766,6 +766,70 @@ import TandemMessages
         }
     }
 
+    // MARK: The clock
+
+    func isReply(_ result: RequestResult?) -> Bool {
+        if case .reply = result { return true }
+        return false
+    }
+
+    /// The pump answers a clock change from the clock it set (Tandem's Mobi app's capture). That reply is
+    /// fresh, and so is every signed reply after it: the link follows the new clock, so a time zone change
+    /// doesn't leave every later outcome, a bolus's included, unknown.
+    @Test func aClockChangeMovesTheClockTheRepliesAreCheckedAgainst() {
+        var h = readyMobi()
+        let later = Self.pumpTime + 3 * 3600
+        let change = h.submit(ChangeTimeDateRequest(tandemEpochTime: later), allowing: .settings)
+        h.advance(by: 1)
+        h.reply(ChangeTimeDateResponse(cargo: [0]), signedAt: later + 1)
+        #expect(isReply(h.results[change]), "\(String(describing: h.results[change]))")
+        #expect(h.state.connection?.clock?.pumpTime == later + 1)
+
+        let bolus = h.submit(
+            InitiateBolusRequest(totalVolume: 50, bolusID: 7, bolusTypeBitmask: 8), allowing: .delivery)
+        h.advance(by: 2)
+        h.reply(InitiateBolusResponse(cargo: [0, 7, 0, 0, 0, 0]), signedAt: later + 3)
+        #expect(isReply(h.results[bolus]), "\(String(describing: h.results[bolus]))")
+
+        // Back the other way: three hours earlier is fresh from the time asked for too.
+        let earlier = later - 3 * 3600
+        let back = h.submit(ChangeTimeDateRequest(tandemEpochTime: earlier), allowing: .settings)
+        h.reply(ChangeTimeDateResponse(cargo: [0]), signedAt: earlier)
+        #expect(isReply(h.results[back]))
+        #expect(h.state.connection?.clock?.pumpTime == earlier)
+    }
+
+    /// A refused clock change leaves the clock where it was, and a reply whose time is neither the old clock
+    /// nor the one asked for is still stale.
+    @Test func aRefusedOrStrayClockReplyLeavesTheClock() {
+        var h = readyMobi()
+        let later = Self.pumpTime + 3 * 3600
+        let refused = h.submit(ChangeTimeDateRequest(tandemEpochTime: later), allowing: .settings)
+        let pumpNow = UInt32(h.state.connection?.clock?.estimate(at: h.now) ?? 0)
+        h.reply(ChangeTimeDateResponse(cargo: [1]), signedAt: pumpNow)
+        #expect(isReply(h.results[refused]))
+        #expect(h.state.connection?.clock?.pumpTime == Self.pumpTime)
+
+        let stray = h.submit(ChangeTimeDateRequest(tandemEpochTime: later), allowing: .settings)
+        h.reply(ChangeTimeDateResponse(cargo: [0]), signedAt: later + 3600)
+        #expect(h.results[stray] == .unknown(.staleSignedReply))
+        #expect(h.state.connection?.clock?.pumpTime == Self.pumpTime)
+    }
+
+    /// An unverified reply's time can't be trusted, so the clock follows the time asked for.
+    @Test func anUnverifiedClockReplyFollowsTheTimeAskedFor() {
+        var h = readyMobi()
+        let later = Self.pumpTime + 3 * 3600
+        let change = h.submit(ChangeTimeDateRequest(tandemEpochTime: later), allowing: .settings)
+        unverified(&h, ChangeTimeDateResponse(cargo: [0]))
+        guard case .reply(let reply) = h.results[change] else {
+            Issue.record("expected a reply: \(String(describing: h.results[change]))")
+            return
+        }
+        #expect(reply.unverifiedSignature)
+        #expect(h.state.connection?.clock?.pumpTime == later)
+    }
+
     /// A Mobi's bolus writes are on record, so none waits for the link to hold as an untested write would.
     @Test func aMobisRecordedWritesGoOutBeforeTheLinkHolds() {
         var h = readyMobi()

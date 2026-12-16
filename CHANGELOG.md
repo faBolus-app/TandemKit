@@ -33,7 +33,7 @@ git tags (`vX.Y.Z`).
   SetG6TransmitterId, SuspendPumping, ResumePumping, Enter/ExitChangeCartridgeMode, Enter/ExitFillTubingMode,
   FillCannula and DisconnectPump. Each is a write a real Mobi is on record accepting: pumpX2's captures of
   Tandem's Mobi app sending it, with the Mobi's status-0 reply. Our bytes match each captured request's
-  opcode, cargo and stamp (`MobiManagementWriteTests`), and the oracle builds the same packets, or, for
+  opcode, length and cargo (`MobiManagementWriteTests`; the stamp is taken from the capture), and the oracle builds the same packets, or, for
   ChangeTimeDate and SetG6TransmitterId, whose constructors its encoder can't choose between, decodes ours
   and checks their CRC and HMAC. Each keeps its risk and needs its own per-call grant: suspend, resume,
   entering cartridge change or tubing fill and the cannula fill `.delivery`, DisconnectPump `.destructive`,
@@ -60,6 +60,13 @@ git tags (`vX.Y.Z`).
   known the t:slim still gets `.signedWriteNotAllowed`. No public API changed.
 - A reply to one of these writes from a Mobi may come back `unverifiedSignature`, as any Mobi reply may; a
   caller treats an unverified reply to any of them as an unknown outcome, as it does for a bolus.
+- After an accepted ChangeTimeDate the link follows the pump's new clock: the pump answers from the clock it
+  set, and later signed replies are stamped from it, so without this the reply and every signed reply after
+  it read as stale (`.unknown(.staleSignedReply)`) until TimeSinceReset was read again. A verified reply's
+  own time becomes the clock; an unverified one's can't be trusted, so the clock follows the time asked for.
+- The link doesn't act on DisconnectPump's outcome: what a Mobi does after it is on no record, and a drop after
+  it starts the reconnect ladder as any drop does. A caller that sends it stops the link and forgets the
+  pairing.
 
 ### Fixed
 

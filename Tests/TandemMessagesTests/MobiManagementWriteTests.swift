@@ -9,7 +9,7 @@ import Testing
 ///
 /// A capture's HMAC was made with that phone's pairing key, which isn't known, so it can't be rebuilt: each
 /// test builds our packets at the capture's txId and signed stamp and compares every byte before the HMAC
-/// (header, opcode, length, cargo, stamp) and how the frame splits into packets. The HMAC and the framing
+/// (header, opcode, length, cargo; the stamp is the capture's own) and how the frame splits into packets. The HMAC and the framing
 /// around it are proved against the oracle in `OracleParityTests` and below.
 @Suite struct MobiManagementWriteTests {
     /// The capture's frame: each packet's two-byte header dropped, the packets joined.
@@ -35,7 +35,9 @@ import Testing
             pumpTimeSinceReset: stamp, actionsAffectingInsulinDeliveryEnabled: true, maxChunkSize: 18
         ).map { $0.build() }
         #expect(ours.count == capturedPackets.count, sourceLocation: sourceLocation)
-        #expect(ours.map { Array($0.prefix(2)) } == capturedPackets.map { Array($0.prefix(2)) }, sourceLocation: sourceLocation)
+        #expect(
+            ours.map { Array($0.prefix(2)) } == capturedPackets.map { Array($0.prefix(2)) },
+            sourceLocation: sourceLocation)
         let ourFrame = ours.flatMap { $0.dropFirst(2) }
         #expect(ourFrame.count == capturedFrame.count, sourceLocation: sourceLocation)
         #expect(Array(ourFrame.dropLast(22)) == Array(capturedFrame.dropLast(22)), sourceLocation: sourceLocation)
@@ -76,8 +78,8 @@ import Testing
         try expectMatchesCapture(try Self.extendedAllLaterRequest(), Self.extendedAllLater)
     }
 
-    /// The pump clock: the cargo is the pump-local time in seconds since 2008 (2025-02-16 21:06:40 for a
-    /// phone at UTC-5), the stamp the phone's UTC, five hours later (pumpX2 `testChangeTimeDateRequest_raw`).
+    /// The pump clock: the cargo is seconds since 2008, five hours and 22 s behind the request's stamp (the
+    /// phone's UTC in Tandem's app), as pump-local time would be (pumpX2 `testChangeTimeDateRequest_raw`).
     @Test func changeTimeDateMatchesTheMobiCapture() throws {
         let captured = ["0143d6431c30173920965d39207d921e9438912a", "0043998f1154a96aa50bda699dfde690a9"]
         try expectMatchesCapture(ChangeTimeDateRequest(tandemEpochTime: 540_612_400), captured)
@@ -102,7 +104,10 @@ import Testing
             ["02f9fcf920da0d000000000000e68cfd1fc0e13b", "01f9ff4ae4968d2f256e803caa2487aeea5e8e20", "00f9f8"])
         try expectMatchesCapture(
             SetG6TransmitterIdRequest(txId: "8L459R"),
-            ["0221b02128384c34353952000000000000000000", "012100da09f31f74a5fbd08dc7fc210ddd3cb101", "00218f1dc87134edb724ae"])
+            [
+                "0221b02128384c34353952000000000000000000", "012100da09f31f74a5fbd08dc7fc210ddd3cb101",
+                "00218f1dc87134edb724ae"
+            ])
     }
 
     @Test func suspendAndResumeMatchTheMobiCaptures() throws {
@@ -165,7 +170,8 @@ import Testing
     /// (jwoglom/TandemKit `testCancelBolusResponse_Mobi_extendedbolus`).
     @Test func theMobiCancelledTheExtendedBolus() throws {
         let parsed = try ResponseParser.parse(
-            frame: Array(try Hex.decode("002da12d1d00f50100007b428b1e59cc3479f5c851559f897f196f9511a5916f7499ff65").dropFirst(2)),
+            frame: Array(
+                try Hex.decode("002da12d1d00f50100007b428b1e59cc3479f5c851559f897f196f9511a5916f7499ff65").dropFirst(2)),
             characteristic: .control, verifySignature: false)
         let reply = try #require(parsed.message as? CancelBolusResponse)
         #expect(reply.statusId == 0 && reply.reasonId == 0 && reply.bolusId == 501)
