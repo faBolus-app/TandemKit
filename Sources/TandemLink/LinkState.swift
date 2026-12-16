@@ -89,6 +89,9 @@ public struct LinkState: Sendable {
 
     /// Whether requests can be submitted.
     public var isReady: Bool { phase == .ready }
+
+    /// The hold window of the pump at hand: the open connection's model, else the target's.
+    public var holdWindow: Double { config.policy(for: connection?.identity.model ?? target?.model).holdWindow }
 }
 
 /// The failures in a row that double the reconnect cooldown: drops (one after the link held included)
@@ -190,6 +193,13 @@ public struct Connection: Sendable {
     /// Requests waiting to go out, oldest first.
     var queue: [Pending] = []
     var inFlight: InFlight?
+    /// A cancel written while `inFlight` still waits for its reply, on a pump whose policy has a cancel
+    /// jump the queue.
+    var jumpedInFlight: InFlight?
+    /// The pump asked for requests to wait (a notice with bit 19), on a pump whose policy honours it:
+    /// nothing more is written until a notice without the bit. Per connection, so a disconnect ends it;
+    /// authenticating ends it too.
+    public internal(set) var requestsPaused = false
     /// Nothing is sent before this, after an op-77 (`errorSettleWindow`).
     var settleUntil: LinkTime?
     /// The op-77 the settle window follows, so a drop inside it can be tied to it.

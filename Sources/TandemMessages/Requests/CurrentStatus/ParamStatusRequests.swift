@@ -123,7 +123,22 @@ public struct ActiveAamBitsRequest: Message {
     // classification, not a device tag.
     public static let props = MessageProps(
         opCode: 0x92, size: 1, type: .request, characteristic: .currentStatus, responseOpCode: 0x93, minApi: .mobi_v3_5)
+
+    /// Which kind of alert the read asks about: the one byte of cargo Tandem's Mobi app sends (its AAMType,
+    /// by ordinal). The numbering is the app's enum order, inferred from its code; pumpX2 has no constructor
+    /// that sets the byte.
+    public enum AAMType: UInt8, Sendable, CaseIterable {
+        case reminder = 0
+        case alert = 1
+        case alarm = 2
+        case cgmAlert = 3
+        case malfunction = 4
+    }
+
     public var cargo: [UInt8]
+    /// Upstream's default: empty, one byte short of the request's size.
     public init() { cargo = [] }
+    public init(aamType: AAMType) { cargo = [aamType.rawValue] }
+    public var aamType: AAMType? { cargo.first.flatMap(AAMType.init(rawValue:)) }
     public mutating func parse(_ raw: [UInt8]) { cargo = raw }
 }

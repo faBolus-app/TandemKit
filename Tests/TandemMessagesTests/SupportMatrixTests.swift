@@ -7,19 +7,40 @@ import Testing
     private let p2Unit = PumpUnit(serialNumber: 2000, armSoftwareVersion: 7, mspSoftwareVersion: 7)
     private let p2API = ApiVersion(major: 4, minor: 0)
 
-    @Test func onlyEightSignedWritesAreAllowed() {
-        #expect(SupportMatrix.allowedSignedWrites.count == 8)
-        #expect(SupportMatrix.isAllowedSignedWrite(InitiateBolusRequest()))
-        #expect(SupportMatrix.isAllowedSignedWrite(DismissNotificationRequest(kind: .alert, notificationId: 1)))
-        #expect(SupportMatrix.isAllowedSignedWrite(BolusPermissionReleaseRequest(bolusID: 1)))
-        #expect(!SupportMatrix.isAllowedSignedWrite(ChangeTimeDateRequest(tandemEpochTime: 0)))
-        // UserInteraction is allowed, as t:connect sends it; the bench's extra write exists only under the
-        // BenchWrites trait, which this build lacks.
-        #expect(SupportMatrix.isAllowedSignedWrite(UserInteractionRequest()))
-        #expect(SupportMatrix.isAllowedSignedWrite(PumpVersionRequest()))  // unsigned: not the allowlist's business
-        for key in SupportMatrix.allowedSignedWrites {
-            #expect(key.characteristic == .control)
+    @Test func onlyEightSignedWritesAreAllowedOnEachModel() {
+        for model in PumpModel.allCases {
+            let allowed = SupportMatrix.allowedSignedWrites[model] ?? []
+            #expect(allowed.count == 8, "\(model)")
+            #expect(SupportMatrix.isAllowedSignedWrite(InitiateBolusRequest(), on: model))
+            #expect(
+                SupportMatrix.isAllowedSignedWrite(
+                    DismissNotificationRequest(kind: .alert, notificationId: 1), on: model))
+            #expect(SupportMatrix.isAllowedSignedWrite(BolusPermissionReleaseRequest(bolusID: 1), on: model))
+            #expect(!SupportMatrix.isAllowedSignedWrite(ChangeTimeDateRequest(tandemEpochTime: 0), on: model))
+            // UserInteraction is allowed, as t:connect sends it; the bench's extra write exists only under the
+            // BenchWrites trait, which this build lacks.
+            #expect(SupportMatrix.isAllowedSignedWrite(UserInteractionRequest(), on: model))
+            // Unsigned: not the allowlist's business.
+            #expect(SupportMatrix.isAllowedSignedWrite(PumpVersionRequest(), on: model))
+            for key in allowed {
+                #expect(key.characteristic == .control)
+            }
         }
+    }
+
+    /// Turning the Mobi on sends no signed write the t:slim doesn't: its table is the t:slim's, so every
+    /// one of its writes has the t:slim's byte-exact oracle test.
+    @Test func theMobiAllowsNoSignedWriteTheTslimDoesnt() {
+        #expect(SupportMatrix.allowedSignedWrites[.mobi] == SupportMatrix.allowedSignedWrites[.tslim])
+    }
+
+    /// A pump whose model isn't known yet gets only the writes every model allows; a write no model allows
+    /// is refused before the model is known.
+    @Test func anUnknownModelGetsOnlyWritesEveryModelAllows() {
+        #expect(SupportMatrix.isAllowedSignedWrite(CancelBolusRequest(bolusId: 1), on: nil))
+        #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), on: nil))
+        #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), onAnyOf: PumpModel.allCases))
+        #expect(SupportMatrix.isAllowedSignedWrite(InitiateBolusRequest(), onAnyOf: [.mobi]))
     }
 
     /// A class-level rejection makes a read suspected, never unsupported, and still probe-able.
@@ -140,15 +161,42 @@ import Testing
         }
     }
 
-    /// Class evidence is about t:slim X2 pumps; a Mobi (or an unknown model) at the same API version
-    /// gets none of it.
-    @Test func classEvidenceNeedsAKnownTslim() {
+    /// Class evidence is per model: a t:slim's doesn't reach a Mobi at the same API version, and a pump
+    /// whose model isn't known gets none.
+    @Test func classEvidenceIsScopedToItsModel() {
         let m = SupportMatrix()
         let api = ApiVersion(major: 4, minor: 0)
         for model in [PumpModel.mobi, nil] {
             let e = m.entry(for: LastBolusStatusV2Request(), unit: nil, model: model, apiVersion: api)
             #expect(e.status == .untested && !e.suspected && e.evidence.isEmpty)
         }
+        // A Mobi record isn't t:slim evidence either.
+        let tslim = m.entry(for: SetTempRateRequest(), unit: nil, model: .tslim, apiVersion: .v2_5)
+        #expect(tslim.suspected && !tslim.evidence.contains { $0.scope == .model(.mobi) })
+    }
+
+    /// A Mobi's class evidence comes from records of real Mobis, at any of their API versions, and never
+    /// marks a command suspected: no Mobi op-77 is on record.
+    @Test func mobiEvidenceIsFromRecordsAtAnyApiVersion() {
+        let m = SupportMatrix()
+        for api in [ApiVersion.mobi_v3_5, .mobi_v3_8, .mobi_v3_11, nil] {
+            for read in [any Message.Type]([
+                InitiateBolusRequest.self, CancelBolusRequest.self, PumpVersionBRequest.self
+            ]) {
+                let e = m.entry(
+                    for: MessageKey(characteristic: read.props.characteristic, opCode: read.props.opCode), unit: nil,
+                    model: .mobi, apiVersion: api)
+                #expect(e.status == .supported, "\(read) at \(String(describing: api))")
+                #expect(e.evidence.allSatisfy { $0.source == .record && $0.scope == .model(.mobi) })
+            }
+        }
+        for (key, evidence) in SupportMatrix.classEvidence {
+            let mobi = evidence.filter { $0.scope == .model(.mobi) }
+            #expect(mobi.allSatisfy { $0.result == .supported && $0.source == .record }, "\(key)")
+        }
+        // Nothing a Mobi isn't on record answering: RemoteCarbEntry has no Mobi record at all.
+        let carbs = m.entry(for: RemoteCarbEntryRequest(), unit: nil, model: .mobi, apiVersion: .mobi_v3_8)
+        #expect(carbs.status == .untested && carbs.evidence.isEmpty)
     }
 
     /// The matrix round-trips through Codable, so the app can persist it with the pairing.

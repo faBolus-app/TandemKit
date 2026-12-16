@@ -451,8 +451,8 @@ func api(_ s: BenchSession) async {
                 + "language \(l.languageSelected), region \(l.regionSetting)")
     }
     say(
-        "RESULT API \(a.map { "\($0.majorVersion).\($0.minorVersion)" } ?? "unread"), family "
-            + "\(a.map { "\($0.family)" } ?? "?"), DIS model \(s.identity?.modelNumber ?? "-"), "
+        "RESULT API \(a.map { "\($0.majorVersion).\($0.minorVersion)" } ?? "unread"), model "
+            + "\(s.identity?.model.map { "\($0)" } ?? "?"), DIS model \(s.identity?.modelNumber ?? "-"), "
             + "glucose unit byte \(l.map { String($0.glucoseUOM) } ?? "unread")")
 }
 

@@ -26,16 +26,20 @@ oracle-parity test.**
   `characteristic`, `modifiesInsulinDelivery`, `responseOpCode`). `ResponseParser` dispatches on
   **(characteristic, opCode)** — opcodes are not globally unique.
 - `Sources/TandemMessages/Core/SupportMatrix.swift` — which commands a pump answers (supported,
-  unsupported, untested), with evidence per pump unit and firmware, and the seven signed writes that
-  are ever sent (`allowedSignedWrites`; the link refuses every other signed write). The `BenchWrites`
-  package trait, which only `Bench/Package.swift` enables, adds two more for bench runs
-  (`benchSignedWrites`: UserInteraction, ChangeTimeDate); without it they don't exist, so no app has them.
+  unsupported, untested), with evidence per pump unit and firmware and per model (a Mobi's only from
+  records of real Mobis), and the signed writes that are ever sent, one table keyed by model
+  (`allowedSignedWrites`; the link refuses every other signed write). The `BenchWrites` package trait,
+  which only `Bench/Package.swift` enables, adds one more for bench runs (`benchSignedWrites`:
+  ChangeTimeDate); without it it doesn't exist, so no app has it.
 - `Sources/TandemAuth/` — `PairingCoordinator`, `JpakeAuth` / `EcJpakeContext` (EC-JPAKE via vendored
   mbedTLS), `Crypto`.
 - `Sources/TandemLink/` — the connection state machine: `LinkReducer.reduce(state, input)` returns the
   new `LinkState` and `[LinkEffect]`, with no CoreBluetooth import. It owns every piece of link state:
   phases, the reconnect ladder, the request queue (one in flight, txId matching), op-77
-  classification, probing, the signed-reply freshness check and the telemetry.
+  classification, probing, the signed-reply freshness check and the telemetry. `identify` decides the
+  model once per connection (name, stored pairing, PumpVersion's model number; a disagreement refuses,
+  never reclassifies), and `ModelLinkPolicy` holds what differs by model. A Mobi is refused unless the
+  caller adds it to `LinkConfiguration.supportedModels`.
 - `Sources/TandemBLE/` — `PumpConnection` runs the reducer and performs its effects through a
   `LinkTransport` (`CoreBluetoothTransport`). `send(_:allowing:)` grants risk per call, so no
   elevation can stick; a message above it is refused before a byte is built.

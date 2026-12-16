@@ -97,9 +97,9 @@ private final class Step {
             ended = true
         }
         if state.phase == .ready, let connection = state.connection, connection.heldAt == nil,
-            let readyAt = connection.readyAt, now - readyAt >= config.holdWindow
+            let readyAt = connection.readyAt, now - readyAt >= policy.holdWindow
         {
-            holdReached(at: readyAt + config.holdWindow, dispatching: false)
+            holdReached(at: readyAt + policy.holdWindow, dispatching: false)
             ended = true
         }
         return ended
@@ -125,16 +125,19 @@ private final class Step {
         effects.append(.complete(id, result))
     }
 
+    /// The policy for the pump at hand: the open connection's model, else the target's.
+    var policy: ModelLinkPolicy { config.policy(for: state.connection?.identity.model ?? state.target?.model) }
+
     // MARK: Caller
 
     func connect(_ target: PumpTarget, _ matrix: SupportMatrix) {
         state.wantsPairingScan = false
-        if let model = target.model, !config.supportedModels.contains(model) {
+        if let model = target.model, let failure = refusal(of: target.credentials, for: model) {
             stopEverything(reason: .requested)
             state.target = target
             state.support = matrix
             state.dropsRecordedOn = target.peripheralID
-            setPhase(.failed(.unsupportedModel(model)))
+            setPhase(.failed(failure))
             return
         }
         // Already connected or reconnecting to this pump: take the new credentials, keep the link and the
@@ -156,6 +159,17 @@ private final class Step {
         state.support = matrix
         state.ladder = ReconnectLadder()
         startConnecting()
+    }
+
+    /// Why the link won't connect to a `model` pump with these credentials, before a byte is sent: a model
+    /// the release doesn't connect to, or a pairing scheme the model doesn't take (a Mobi has no legacy
+    /// pairing, so its app never sends a 16-character code).
+    func refusal(of credentials: PairingCredentials, for model: PumpModel) -> LinkFailure? {
+        if !config.supportedModels.contains(model) { return .unsupportedModel(model) }
+        if !config.policy(for: model).pairingSchemes.contains(credentials.scheme) {
+            return .pairingSchemeNotAllowed(model)
+        }
+        return nil
     }
 
     func scanForPairing() {
@@ -240,7 +254,7 @@ private final class Step {
         if message.operationRisk > request.allowing {
             return complete(request.id, .notSent(.writeBlocked(message.operationRisk)))
         }
-        if !SupportMatrix.isAllowedSignedWrite(message) {
+        if !SupportMatrix.isAllowedSignedWrite(message, onAnyOf: PumpModel.allCases) {
             return complete(request.id, .notSent(.signedWriteNotAllowed))
         }
         if message.props.responseOpCode == nil {
@@ -250,9 +264,15 @@ private final class Step {
             return complete(request.id, .notSent(.notReady))
         }
         let identity = connection.identity
+        if !SupportMatrix.isAllowedSignedWrite(message, on: identity.model) {
+            return complete(request.id, .notSent(.signedWriteNotAllowed))
+        }
         if let devices = message.props.supportedDevices {
             guard let model = identity.model else { return complete(request.id, .notSent(.identityUnknown)) }
             if !devices.contains(model) { return complete(request.id, .notSent(.unsupported)) }
+        }
+        if config.policy(for: identity.model).refused.contains(request.key) {
+            return complete(request.id, .notSent(.unsupported))
         }
         if !connection.present.contains(message.characteristic)
             || connection.unavailable.contains(message.characteristic)
@@ -273,8 +293,18 @@ private final class Step {
         let pending = Pending(
             request: request, untested: untested,
             attemptsLeft: message.signed ? 0 : config.readRetries)
-        state.connection?.queue.append(pending)
+        if jumpsQueue(message) {
+            state.connection?.queue.insert(pending, at: 0)
+        } else {
+            state.connection?.queue.append(pending)
+        }
         dispatch()
+    }
+
+    /// Whether `message` goes ahead of everything waiting, and is written even while another request
+    /// waits for its reply: a bolus cancel on a pump whose policy says so.
+    func jumpsQueue(_ message: any Message) -> Bool {
+        policy.cancelJumpsQueue && message is CancelBolusRequest
     }
 
     func cancel(_ id: RequestID) {
@@ -291,6 +321,11 @@ private final class Step {
             effects.append(.complete(id, .unknown(.cancelled)))
             return
         }
+        if let jumped = connection.jumpedInFlight, jumped.pending?.request.id == id, !jumped.orphaned {
+            state.connection?.jumpedInFlight?.orphaned = true
+            effects.append(.complete(id, .unknown(.cancelled)))
+            return
+        }
         if let reply = connection.lastError, reply.pending?.request.id == id {
             state.connection?.lastError?.pending = nil
             complete(id, .pumpError(reply.error))
@@ -299,15 +334,20 @@ private final class Step {
 
     /// Sends the next request if the wire is free.
     func dispatch() {
-        guard let wire = state.connection, wire.inFlight == nil, wire.settleUntil == nil else { return }
+        guard let wire = state.connection, wire.settleUntil == nil else { return }
         if state.phase == .handshaking {
-            sendNextHandshakeRead()
+            if wire.inFlight == nil { sendNextHandshakeRead() }
             return
         }
         guard state.phase == .ready else { return }
+        guard wire.inFlight == nil else { return dispatchJumpingCancel() }
+        // Two requests are out only while a cancel written ahead of one waits; nothing else joins them.
+        guard wire.jumpedInFlight == nil else { return }
         if wire.qualifyingEventsClearOwed { clearQualifyingEvents() }
         refuseQueuedThatBecameUnsendable()
-        guard let connection = state.connection else { return }
+        // The pump asked for requests to wait (bit 19): nothing more is written, a cancel included,
+        // until a notice without the bit.
+        guard let connection = state.connection, !connection.requestsPaused else { return }
         let held = connection.heldAt != nil
         for index in connection.queue.indices {
             let pending = connection.queue[index]
@@ -318,6 +358,20 @@ private final class Step {
             send(pending)
             return
         }
+    }
+
+    /// A cancel at the head of the queue goes out while the request ahead of it still waits for its reply,
+    /// in its own slot, as Tandem's Mobi app writes it. Only one such cancel is out at a time.
+    func dispatchJumpingCancel() {
+        guard policy.cancelJumpsQueue, state.connection?.jumpedInFlight == nil else { return }
+        refuseQueuedThatBecameUnsendable()
+        guard let connection = state.connection, !connection.requestsPaused,
+            let pending = connection.queue.first, jumpsQueue(pending.request.message),
+            connection.subscribed.contains(pending.request.message.characteristic),
+            !pending.untested || connection.heldAt != nil
+        else { return }
+        state.connection?.queue.removeFirst()
+        send(pending, jumping: true)
     }
 
     /// While a request waited, its command may have been recorded unsupported or started sitting out
@@ -345,7 +399,7 @@ private final class Step {
         }
     }
 
-    func send(_ pending: Pending) {
+    func send(_ pending: Pending, jumping: Bool = false) {
         guard let connection = state.connection else { return }
         let message = pending.request.message
         let txId = connection.nextTxId
@@ -361,10 +415,17 @@ private final class Step {
             return
         }
         state.connection?.nextTxId = txId &+ 1
-        state.connection?.inFlight = InFlight(
+        let inFlight = InFlight(
             pending: pending, message: message, txId: txId, pumpTimeAtSend: connection.clock?.estimate(at: now))
+        if jumping {
+            state.connection?.jumpedInFlight = inFlight
+        } else {
+            state.connection?.inFlight = inFlight
+        }
         // The deadline runs from here. Waiting in the queue is bounded by whatever it waits on: the
-        // request ahead (its own deadline), the settle window, the hold, or a subscription coming back.
+        // request ahead (its own deadline), the settle window, the hold, or a subscription coming back,
+        // except the bit-19 pause on a pump whose policy honours it, which has no limit (owner, as Tandem's
+        // Mobi app): a caller that can't wait forever bounds the request itself and cancels it.
         startTimer(.request(pending.request.id), after: pending.request.deadline)
         transport(.write(message.characteristic, packets.map { $0.build() }))
     }
@@ -372,6 +433,10 @@ private final class Step {
     func sendNextHandshakeRead() {
         guard var connection = state.connection, connection.inFlight == nil else { return }
         guard !connection.handshake.isEmpty else {
+            switch identify(connection.identity, stored: state.target?.model, config: config) {
+            case .failure(let failure): return reject(connection.peripheralID, failure)
+            case .success(let identity): state.connection?.identity = identity
+            }
             // The handshake's reads just answered on this unit, so they are supported here: a later
             // TimeSinceReset (read before every signed write) is never an untested probe that an
             // unrelated op-77 could stop.
@@ -554,8 +619,8 @@ private final class Step {
         if let seen, let stored = target.model, seen != stored {
             return reject(id, .identityMismatch(stored: stored, seen: seen))
         }
-        if let seen, !config.supportedModels.contains(seen) {
-            return reject(id, .unsupportedModel(seen))
+        if let model = seen ?? target.model, let failure = refusal(of: target.credentials, for: model) {
+            return reject(id, failure)
         }
         setPhase(.discovering)
         startTimer(.establishment, after: config.establishmentTimeout)
@@ -655,6 +720,12 @@ private final class Step {
         }
         if restoredSetup {
             startConnecting()
+        } else if !exempt, connection.readyAt != nil, state.ladder.flaps == 1,
+            config.policy(for: connection.identity.model).reconnectsAtOnceAfterDrop
+        {
+            // The first drop since the link held reconnects with no wait; another before it holds
+            // climbs the ladder from here.
+            startConnecting()
         } else {
             coolDown(base: base, failuresBefore: exempt ? 0 : state.ladder.flaps - 1)
         }
@@ -698,8 +769,9 @@ private final class Step {
         guard let connection = state.connection else { return }
         state.connection = nil
         for pending in connection.queue { finish(pending, notSent: .connectionLost) }
-        if let pending = connection.inFlight?.pending {
-            if connection.inFlight?.orphaned == true {
+        for inFlight in [connection.inFlight, connection.jumpedInFlight].compactMap({ $0 }) {
+            guard let pending = inFlight.pending else { continue }
+            if inFlight.orphaned {
                 cancelTimer(.request(pending.request.id))
             } else {
                 complete(pending.request.id, .unknown(.connectionLost))
@@ -765,6 +837,7 @@ private final class Step {
             LinkReducer.requiredCharacteristics.isSubset(of: state.connection?.subscribed ?? []),
             let credentials = state.target?.credentials
         {
+            state.connection?.requestsPaused = false
             setPhase(.authenticating)
             effects.append(.startAuthentication(credentials))
         }
@@ -831,7 +904,7 @@ private final class Step {
         for characteristic in ServiceUUID.notificationCharacteristics where unanswered.contains(characteristic) {
             transport(.subscribe(characteristic))
         }
-        startTimer(.hold, after: config.holdWindow)
+        startTimer(.hold, after: policy.holdWindow)
         state.telemetry.becameReady(at: now)
         setPhase(.ready)
         emit(.ready(connection.identity))
@@ -849,7 +922,7 @@ private final class Step {
         guard let connection = state.connection, state.phase == .ready,
             connection.present.contains(.qualifyingEvents)
         else { return }
-        if connection.inFlight?.message.signed == true {
+        if connection.inFlight?.message.signed == true || connection.jumpedInFlight?.message.signed == true {
             state.connection?.qualifyingEventsClearOwed = true
             return
         }
@@ -866,9 +939,17 @@ private final class Step {
             let events = QualifyingEvent.decode(bytes)
             guard !events.isEmpty else { return }
             emit(.qualifyingEvents(events))
+            // Bit 19 pauses the queue until the next notice without it, as Tandem's Mobi app does.
+            var resumed = false
+            if policy.pausesOnBit19 {
+                let paused = events.contains(.pumpCommunicationsSuspended)
+                resumed = connection.requestsPaused && !paused
+                state.connection?.requestsPaused = paused
+            }
             // Cleared once the link is ready (before that only the handshake's writes go out; becoming
             // ready clears what came meanwhile).
             clearQualifyingEvents()
+            if resumed { dispatch() }
             return
         }
         var reassembler = connection.reassembly[characteristic] ?? PacketReassembler()
@@ -887,9 +968,11 @@ private final class Step {
             state.connection?.inFlight = nil
             return replied(frame, on: characteristic, inFlight)
         }
-        if let parsed = try? ResponseParser.parse(
-            frame: frame, characteristic: characteristic, authenticationKey: connection.authKey ?? [])
-        {
+        if let jumped = connection.jumpedInFlight, matches(frame, on: characteristic, jumped) {
+            state.connection?.jumpedInFlight = nil
+            return replied(frame, on: characteristic, jumped)
+        }
+        if let parsed = parse(frame, on: characteristic) {
             emit(.unsolicited(reply(parsed, on: characteristic)))
         }
     }
@@ -897,33 +980,39 @@ private final class Step {
     /// Whether `frame` answers the request on the wire: same characteristic, the expected reply or an
     /// op-77, and the echoed txId. The txId is required even when the model is unknown: after a timeout
     /// frees the slot, a late reply (an authenticated op-77 above all) must not answer the next request.
-    /// t:slim echoes it; whether Mobi does is unverified, and Mobi isn't connected to.
+    /// On iOS every app subscribed to the pump gets its replies, so on a pump whose policy says so an
+    /// op-77 must also name this request's opcode in its first byte. A t:slim echoes the txId; that a Mobi
+    /// does is the bytes jwoglom's driver matches on.
     func matches(_ frame: [UInt8], on characteristic: Characteristic, _ inFlight: InFlight) -> Bool {
-        guard characteristic == inFlight.characteristic else { return false }
+        guard characteristic == inFlight.characteristic, frame[1] == inFlight.txId else { return false }
         let opCode = frame[0]
-        guard opCode == inFlight.message.props.responseOpCode || opCode == ErrorResponse.props.opCode else {
-            return false
-        }
-        return frame[1] == inFlight.txId
+        if opCode == inFlight.message.props.responseOpCode { return true }
+        guard opCode == ErrorResponse.props.opCode else { return false }
+        guard policy.errorNamesRequest else { return true }
+        return frame.count > 3 && frame[3] == inFlight.message.opCode
+    }
+
+    /// Parses a frame, verifying a signed reply's trailer as the pump's policy requires.
+    func parse(_ frame: [UInt8], on characteristic: Characteristic) -> ResponseParser.Parsed? {
+        try? ResponseParser.parse(
+            frame: frame, characteristic: characteristic, authenticationKey: state.connection?.authKey ?? [],
+            requireSignature: policy.requiresSignedReplies)
     }
 
     func reply(_ parsed: ResponseParser.Parsed, on characteristic: Characteristic) -> LinkReply {
         LinkReply(
             characteristic: characteristic, txId: parsed.txId, message: parsed.message,
-            signedPumpTime: parsed.signedPumpTime)
+            signedPumpTime: parsed.signedPumpTime, unverifiedSignature: parsed.unverifiedSignature)
     }
 
     func replied(_ frame: [UInt8], on characteristic: Characteristic, _ inFlight: InFlight) {
-        let parsed = try? ResponseParser.parse(
-            frame: frame, characteristic: characteristic, authenticationKey: state.connection?.authKey ?? [])
+        let parsed = parse(frame, on: characteristic)
         guard let pending = inFlight.pending else { return handshakeReplied(parsed) }
         if inFlight.orphaned {
             // Its caller is gone, but what the reply means for the pump (probing, a drop to come) isn't,
             // and an authenticated answer to a cancelled signed write is the one definite outcome.
             let late: RequestResult
-            if let parsed, !(parsed.message is UnverifiedErrorResponse),
-                !inFlight.message.signed || isFresh(parsed.signedPumpTime, inFlight)
-            {
+            if let parsed, !(parsed.message is UnverifiedErrorResponse), isFreshEnough(parsed, inFlight) {
                 if let error = parsed.message as? ErrorResponse {
                     late = .pumpError(error)
                     settle(after: error, pending: nil, untested: pending.untested, inFlight)
@@ -952,7 +1041,7 @@ private final class Step {
         // DismissNotification) with an authentic op-77 whose trailer time is hours off its clock (the
         // DismissNotification one also carried error code 0); that lands here too, so the write's outcome
         // stays unknown, and the pump's history (a TIPS error record) is what says why.
-        if inFlight.message.signed && !isFresh(parsed.signedPumpTime, inFlight) {
+        if !isFreshEnough(parsed, inFlight) {
             complete(id, .unknown(.staleSignedReply))
             return dispatch()
         }
@@ -977,12 +1066,23 @@ private final class Step {
             state.connection?.identity.apiVersion = ApiVersion(major: api.majorVersion, minor: api.minorVersion)
         case let version as PumpVersionResponse:
             state.connection?.identity.unit = PumpUnit(version)
+            state.connection?.identity.reportedModelNumber = version.modelNum
         case let time as TimeSinceResetResponse:
             state.connection?.clock = PumpClock(pumpTime: time.currentTime, receivedAt: now)
         default:
             return failHandshake()  // an op-77 or anything else: the link can't be trusted to be set up
         }
         sendNextHandshakeRead()
+    }
+
+    /// Whether a reply to `inFlight` passes the freshness check: always for an unsigned request, and for a
+    /// signed one when its trailer verified and its time fits. A trailer that didn't verify reaches here
+    /// only on a pump whose policy doesn't require it (a Mobi): its time can't be trusted, so it isn't read,
+    /// and the reply is marked unverified instead.
+    func isFreshEnough(_ parsed: ResponseParser.Parsed, _ inFlight: InFlight) -> Bool {
+        guard inFlight.message.signed else { return true }
+        if parsed.unverifiedSignature { return true }
+        return isFresh(parsed.signedPumpTime, inFlight)
     }
 
     /// A verified signed reply carries the pump's own time (pumpx2's captures show it a few seconds
@@ -1002,6 +1102,13 @@ private final class Step {
     /// pump's answer to this error.
     func settle(after error: ErrorResponse, pending: Pending?, untested: Bool, _ inFlight: InFlight) {
         if untested && !inFlight.message.signed { stopProbing() }
+        // With a cancel out beside another request, both can draw an op-77 inside one window. The earlier
+        // one is classified now, as its window passing would have, so it isn't lost when this one takes
+        // its place.
+        if let earlier = state.connection?.lastError {
+            state.connection?.lastError = nil
+            resolve(earlier)
+        }
         state.connection?.lastError = ErrorReply(
             key: MessageKey(inFlight.message), error: error, pending: pending, untested: untested,
             signed: inFlight.message.signed)
@@ -1033,6 +1140,14 @@ private final class Step {
             return
         }
         state.connection?.lastError = nil
+        resolve(errorReply)
+        if dispatching { dispatch() }
+    }
+
+    /// Classifies an op-77 whose verdict waited: BAD_OPCODE records the command unsupported, the undefined
+    /// code counts toward sitting out, and a read with attempts left is queued again at the head; otherwise
+    /// its request gets the error.
+    func resolve(_ errorReply: ErrorReply) {
         let code = errorReply.error.errorCodeId
         var retry: Pending?
         switch code {
@@ -1052,7 +1167,6 @@ private final class Step {
         } else if let pending = errorReply.pending {
             complete(pending.request.id, .pumpError(errorReply.error))
         }
-        if dispatching { dispatch() }
     }
 
     /// The request again, if it may be retried: a supported read with attempts left. A probe isn't: the
@@ -1118,12 +1232,26 @@ private final class Step {
         if state.phase == .authenticating, characteristic == .authorization {
             return authenticationFailed(rejected: false)
         }
-        guard let inFlight = connection.inFlight, inFlight.characteristic == characteristic,
+        // A failure that names no txId can't be told apart between two requests out on one characteristic,
+        // so it ends both: their outcome is unknown either way.
+        var failed: [InFlight] = []
+        if let jumped = connection.jumpedInFlight, jumped.characteristic == characteristic,
+            txId == nil || txId == jumped.txId
+        {
+            state.connection?.jumpedInFlight = nil
+            failed.append(jumped)
+        }
+        if let inFlight = connection.inFlight, inFlight.characteristic == characteristic,
             txId == nil || txId == inFlight.txId
-        else { return }
-        state.connection?.inFlight = nil
-        guard let pending = inFlight.pending else { return failHandshake() }
-        if !inFlight.orphaned { complete(pending.request.id, .unknown(.writeFailed)) }
+        {
+            state.connection?.inFlight = nil
+            guard inFlight.pending != nil else { return failHandshake() }
+            failed.append(inFlight)
+        }
+        guard !failed.isEmpty else { return }
+        for inFlight in failed where !inFlight.orphaned {
+            if let pending = inFlight.pending { complete(pending.request.id, .unknown(.writeFailed)) }
+        }
         dispatch()
     }
 
@@ -1182,6 +1310,10 @@ private final class Step {
         if let inFlight = connection.inFlight, inFlight.pending?.request.id == id {
             state.connection?.inFlight = nil
             if !inFlight.orphaned { effects.append(.complete(id, .unknown(.timedOut))) }
+            dispatch()
+        } else if let jumped = connection.jumpedInFlight, jumped.pending?.request.id == id {
+            state.connection?.jumpedInFlight = nil
+            if !jumped.orphaned { effects.append(.complete(id, .unknown(.timedOut))) }
             dispatch()
         }
     }

@@ -435,7 +435,7 @@ struct OracleParityTests {
     @Test func renameIDPRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("RenameIDPRequest", txId: 33, json: "[4, 0, \"Weekend\"]")
         let swift = try swiftSignedPackets(
-            RenameIDPRequest(idpId: 4, profileIndex: 0, profileName: "Weekend"), txId: 33)
+            try #require(RenameIDPRequest(idpId: 4, profileIndex: 0, profileName: "Weekend")), txId: 33)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -444,7 +444,7 @@ struct OracleParityTests {
     @Test func renameIDPRequestNonAsciiNameMatchesOracle() throws {
         let oracle = try oracleSignedPackets("RenameIDPRequest", txId: 34, json: "[4, 0, \"Café\"]")
         let swift = try swiftSignedPackets(
-            RenameIDPRequest(idpId: 4, profileIndex: 0, profileName: "Café"), txId: 34)
+            try #require(RenameIDPRequest(idpId: 4, profileIndex: 0, profileName: "Café")), txId: 34)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -472,12 +472,13 @@ struct OracleParityTests {
     // CreateIDPRequest / SetIDPSegmentRequest have many positional args (incl. a name string and a
     // UInt32 carb ratio); the oracle's reflection ctor is nondeterministic for them, so assert the
     // built cargo's shape + key fields + props instead (locks the byte layout as a change-detector).
-    @Test func createIDPRequestShape() {
-        let m = CreateIDPRequest(
-            name: "Test", firstSegmentProfileCarbRatio: 12000,
-            firstSegmentProfileBasalRate: 100, firstSegmentProfileTargetBG: 110,
-            firstSegmentProfileISF: 50, profileInsulinDuration: 300,
-            timeSegmentBitmask: 1, bolusSettingsBitmask: 0, carbEntry: 1, idpSourceId: 0)
+    @Test func createIDPRequestShape() throws {
+        let m = try #require(
+            CreateIDPRequest(
+                name: "Test", firstSegmentProfileCarbRatio: 12000,
+                firstSegmentProfileBasalRate: 100, firstSegmentProfileTargetBG: 110,
+                firstSegmentProfileISF: 50, profileInsulinDuration: 300,
+                timeSegmentBitmask: 1, bolusSettingsBitmask: 0, carbEntry: 1, idpSourceId: 0))
         #expect(m.cargo.count == 35)  // matches props.size
         #expect(Array(m.cargo.prefix(4)) == Array("Test".utf8))  // name in the first 17 bytes
         #expect(CreateIDPRequest.props.opCode == 0xE6)

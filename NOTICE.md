@@ -12,6 +12,13 @@ MIT License). Outgoing messages are validated byte-for-byte against pumpX2's `cl
 which is included as a git submodule under `vendor/pumpx2-oracle` (retains its own MIT LICENSE). pumpX2's
 copyright and license notice, which goes with the port, is in [`LICENSES/pumpx2.txt`](LICENSES/pumpx2.txt).
 
+## jwoglom/TandemKit (test vectors)
+
+Two replies captured from a real Tandem Mobi, which the tests of
+**[jwoglom/TandemKit](https://github.com/jwoglom/TandemKit)** (© 2024 James Woglom, MIT License) record, are
+fixed test vectors in TandemKit's tests. No code is copied from it. Its copyright and license notice is in
+[`LICENSES/jwoglom-tandemkit.txt`](LICENSES/jwoglom-tandemkit.txt).
+
 ## Mbed TLS (vendored crypto)
 
 The EC-JPAKE implementation uses **[Mbed TLS](https://github.com/Mbed-TLS/mbedtls)**, included as a

@@ -70,23 +70,46 @@ public struct CgmRiseFallAlertRequest: Message {
 // MARK: - Control-IQ settings (non-insulin)
 
 /// Changes Control-IQ settings — enable, weight, total daily insulin (opcode 0xCA → 0xCB). 6-byte
-/// cargo: enabled + LE uint16 weightLbs + [1, tdi, 1] (upstream magic framing).
+/// cargo: enabled + LE uint16 weightLbs + [1, tdi, change mask], as pumpX2 builds it. The last byte says
+/// which of the three settings the pump should apply (pumpX2's `ChangeBitmask`): enabled 1, weight 2, total
+/// daily insulin 4. Whether a pump honours a mask other than "enabled" alone is unverified.
 public struct ChangeControlIQSettingsRequest: Message {
     public static let props = MessageProps(
         opCode: 0xCA, size: 6, signed: true, type: .request, characteristic: .control, responseOpCode: 0xCB)
+
+    /// Which settings in the request the pump applies.
+    public struct ChangeMask: OptionSet, Sendable, Hashable {
+        public let rawValue: UInt8
+        public init(rawValue: UInt8) { self.rawValue = rawValue }
+        public static let enabled = ChangeMask(rawValue: 1)
+        public static let weight = ChangeMask(rawValue: 2)
+        public static let totalDailyInsulin = ChangeMask(rawValue: 4)
+    }
+
     public var cargo: [UInt8]
     public private(set) var enabled = false
     public private(set) var weightLbs = 0, totalDailyInsulinUnits = 0
+    public private(set) var changeMask: ChangeMask = []
     public init() { cargo = [] }
-    public init(enabled: Bool, weightLbs: Int, totalDailyInsulinUnits: Int) {
+    /// `changeMask` defaults to `.enabled`, pumpX2's default, so a change of weight or total daily insulin
+    /// names its own bit.
+    public init(enabled: Bool, weightLbs: Int, totalDailyInsulinUnits: Int, changeMask: ChangeMask = .enabled) {
         self.enabled = enabled
         self.weightLbs = weightLbs
         self.totalDailyInsulinUnits = totalDailyInsulinUnits
+        self.changeMask = changeMask
         self.cargo = Bytes.combine(
             [enabled ? 1 : 0], Bytes.firstTwoBytesLittleEndian(weightLbs),
-            [1, UInt8(totalDailyInsulinUnits & 0xFF), 1])
+            [1, UInt8(totalDailyInsulinUnits & 0xFF), changeMask.rawValue])
     }
-    public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
+    public mutating func parse(_ raw: [UInt8]) {
+        cargo = removeSignedRequestHmacBytes(raw)
+        guard cargo.count >= Self.props.size else { return }
+        enabled = cargo[0] == 1
+        weightLbs = Bytes.readShort(cargo, 1)
+        totalDailyInsulinUnits = Int(cargo[4])
+        changeMask = ChangeMask(rawValue: cargo[5])
+    }
 }
 
 // MARK: - Extended bolus (INSULIN-AFFECTING)

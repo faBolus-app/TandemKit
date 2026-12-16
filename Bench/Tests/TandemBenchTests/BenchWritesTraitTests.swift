@@ -8,10 +8,12 @@ import Testing
 /// TandemKit's own tests check the default build, where the write is refused.
 @Suite struct BenchWritesTraitTests {
     @Test func theBenchBuildAllowsItsExtraWrite() {
-        #expect(SupportMatrix.isAllowedSignedWrite(ChangeTimeDateRequest(tandemEpochTime: 1)))
+        for model in PumpModel.allCases {
+            #expect(SupportMatrix.isAllowedSignedWrite(ChangeTimeDateRequest(tandemEpochTime: 1), on: model))
+            // UserInteraction is now on the app's own list, so every build allows it.
+            #expect(SupportMatrix.isAllowedSignedWrite(UserInteractionRequest(), on: model))
+        }
         #expect(SupportMatrix.benchSignedWrites.count == 1)
-        // UserInteraction is now on the app's own list, so every build allows it.
-        #expect(SupportMatrix.isAllowedSignedWrite(UserInteractionRequest()))
     }
 
     /// Nothing else is widened: every other signed write outside the eight stays refused.
@@ -20,13 +22,17 @@ import Testing
             PlaySoundRequest(), SetMaxBolusLimitRequest(), SetModesRequest(), SetTempRateRequest(),
             SuspendPumpingRequest(), FactoryResetRequest()
         ]
-        func allowed(_ message: some Message) -> Bool { SupportMatrix.isAllowedSignedWrite(message) }
+        func allowed(_ message: some Message) -> Bool {
+            SupportMatrix.isAllowedSignedWrite(message, onAnyOf: PumpModel.allCases)
+        }
         for message in others where message.signed {
             let ok = allowed(message)
             #expect(!ok, "\(type(of: message))")
         }
         for key in SupportMatrix.benchSignedWrites {
-            #expect(!SupportMatrix.allowedSignedWrites.contains(key))
+            for (model, allowed) in SupportMatrix.allowedSignedWrites {
+                #expect(!allowed.contains(key), "\(model)")
+            }
         }
     }
 }
