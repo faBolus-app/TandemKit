@@ -522,8 +522,8 @@ import TandemMessages
         #expect(h.results[id] == .unknown(.invalidReply))
     }
 
-    /// A second op-77 inside the settle window doesn't cost the first its verdict: a BAD_OPCODE is still
-    /// recorded, and both requests get their errors.
+    /// A second op-77 inside the settle window doesn't cost the first its verdict: once the window passes
+    /// with the link up, a BAD_OPCODE is still recorded, and both requests get their errors.
     @Test func anOverlappingOp77IsStillClassified() {
         var h = readyMobi()
         let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
@@ -535,11 +535,12 @@ import TandemMessages
             signedAt: Self.pumpTime)
         h.notify(
             ControlError(cargo: [CancelBolusRequest.props.opCode, 7]), txId: cancelWrite.txId, signedAt: Self.pumpTime)
+        #expect(h.results[bolus] == nil)  // its verdict waits: a drop inside the window would answer it
+        h.advance(by: 1)
         #expect(h.results[bolus] == .pumpError(ErrorResponse(cargo: [BolusPermissionRequest.props.opCode, 6])))
         let entry = h.state.support.entry(
             for: BolusPermissionRequest(), unit: LinkHarness.p2Unit, model: .mobi, apiVersion: .mobi_v3_8)
         #expect(entry.status == .unsupported)
-        h.advance(by: 1)
         #expect(h.results[cancel] == .pumpError(ErrorResponse(cargo: [CancelBolusRequest.props.opCode, 7])))
     }
 
@@ -556,6 +557,104 @@ import TandemMessages
         #expect(h.results[read] == nil)
         h.advance(by: 1)
         #expect(h.writes(of: CurrentBolusStatusRequest.self) == 2)
+    }
+
+    // MARK: A drop after two overlapping op-77s
+
+    /// A read (a probe when `probe`) is written, a cancel jumps ahead of its reply, the read draws an op-77
+    /// with `code`, then the cancel draws one, `gap` seconds later.
+    func overlap(
+        code: UInt8, probe: Bool = false, gap: Double = 0
+    ) -> (h: LinkHarness, read: RequestID, cancel: RequestID, key: MessageKey) {
+        var h = readyMobi()
+        let message: any Message = probe ? LoadStatusRequest() : CurrentBolusStatusRequest()
+        if probe { h.advance(by: 25) }  // a probe waits for the link to hold
+        let read = h.submit(message)
+        let readWrite = h.lastWrite!
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancelWrite = h.lastWrite!
+        #expect(cancelWrite.opCode == CancelBolusRequest.props.opCode)
+        h.notify(ErrorResponse(cargo: [type(of: message).props.opCode, code]), txId: readWrite.txId)
+        h.advance(by: gap)
+        h.notify(
+            ControlError(cargo: [CancelBolusRequest.props.opCode, 7]), txId: cancelWrite.txId, signedAt: Self.pumpTime)
+        return (h, read, cancel, MessageKey(message))
+    }
+
+    func recorded(_ h: LinkHarness, _ key: MessageKey) -> [SupportEvidence.Result] {
+        h.state.support.recorded[LinkHarness.p2Unit]?[key]?.map(\.result) ?? []
+    }
+
+    /// BAD_OPCODE on the read, then the cancel's op-77, then a drop: the read is recorded unsupported from
+    /// the drop, and the drop is its answer, so it isn't counted.
+    @Test func aDropAnswersAnOverlappedBadOpcode() {
+        var (h, read, cancel, key) = overlap(code: 6)
+        h.apply(.disconnected(peripheralID: Self.id, drop))
+        #expect(recorded(h, key) == [.unsupported])
+        #expect(h.state.telemetry.spans.last?.reason == .afterUnsupportedRequest(key, errorCode: 6))
+        #expect(h.state.ladder.flaps == 0)
+        #expect(h.results[read] == .pumpError(ErrorResponse(cargo: [key.opCode, 6])))
+        #expect(h.results[cancel] == .pumpError(ErrorResponse(cargo: [CancelBolusRequest.props.opCode, 7])))
+    }
+
+    /// An undefined code on a probe, then the cancel's op-77, then a drop: the probe gets its strike.
+    @Test func aDropAnswersAnOverlappedProbesUndefinedError() {
+        var (h, read, _, key) = overlap(code: 0, probe: true)
+        h.apply(.disconnected(peripheralID: Self.id, drop))
+        #expect(recorded(h, key) == [.droppedAfterError])
+        #expect(h.state.telemetry.spans.last?.reason == .afterUnsupportedRequest(key, errorCode: 0))
+        #expect(h.state.ladder.flaps == 0)
+        #expect(h.results[read] == .pumpError(ErrorResponse(cargo: [key.opCode, 0])))
+    }
+
+    /// An undefined code on a read on record, then the cancel's op-77, then a drop: the drop counts toward
+    /// the read sitting out on this pump, as it would alone.
+    @Test func aDropAnswersAnOverlappedUndefinedError() {
+        var (h, read, _, key) = overlap(code: 0)
+        h.apply(.disconnected(peripheralID: Self.id, drop))
+        #expect(h.state.undefinedErrorDrops[key] == 1)
+        #expect(recorded(h, key).isEmpty)
+        // Neither says the command is missing: the span names the latest.
+        #expect(
+            h.state.telemetry.spans.last?.reason
+                == .afterErrorReply(MessageKey(CancelBolusRequest.self), errorCode: 7))
+        #expect(h.results[read] == .pumpError(ErrorResponse(cargo: [key.opCode, 0])))
+    }
+
+    /// A transient code on the read, then the cancel's op-77, then a drop: nothing is recorded, the read
+    /// gets its error rather than a retry, and the drop counts.
+    @Test func aDropAnswersAnOverlappedTransientError() {
+        var (h, read, _, key) = overlap(code: 2)
+        h.apply(.disconnected(peripheralID: Self.id, drop))
+        #expect(recorded(h, key).isEmpty)
+        #expect(h.state.undefinedErrorDrops[key] == nil)
+        // Neither says the command is missing: the span names the latest.
+        #expect(
+            h.state.telemetry.spans.last?.reason
+                == .afterErrorReply(MessageKey(CancelBolusRequest.self), errorCode: 7))
+        #expect(h.results[read] == .pumpError(ErrorResponse(cargo: [key.opCode, 2])))
+        #expect(h.writes(of: CurrentBolusStatusRequest.self) == 1)
+        #expect(h.state.ladder.flaps == 1)
+    }
+
+    /// The read's own window passed before the drop, while the cancel's hadn't: the link stayed up through
+    /// the read's, so the read is classified as such, and the drop answers only the cancel.
+    @Test func aDropAfterAnOverlappedOp77sOwnWindowAnswersOnlyTheLaterOne() {
+        var (h, read, _, key) = overlap(code: 0, gap: 0.6)
+        h.advance(by: 0.6)
+        h.apply(.disconnected(peripheralID: Self.id, drop))
+        #expect(h.state.undefinedErrorDrops[key] == nil)
+        #expect(
+            h.state.telemetry.spans.last?.reason
+                == .afterErrorReply(MessageKey(CancelBolusRequest.self), errorCode: 7))
+        // Its retry was queued with the link up, then lost with it: it reports the pump's answer.
+        #expect(h.results[read] == .pumpError(ErrorResponse(cargo: [key.opCode, 0])))
+
+        var (bad, _, _, badKey) = overlap(code: 6, gap: 0.6)
+        bad.advance(by: 0.6)
+        bad.apply(.disconnected(peripheralID: Self.id, drop))
+        #expect(recorded(bad, badKey) == [.unsupported])  // BAD_OPCODE alone says so
+        #expect(bad.state.ladder.flaps == 1)
     }
 
     // MARK: Op 116

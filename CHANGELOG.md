@@ -6,6 +6,21 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Fixed
+
+- A link drop after two overlapping op-77s is the answer to each. When a Mobi cancel was out beside another
+  request and both drew an op-77 inside one settle window, the earlier one was classified as if the link had
+  stayed up, and a drop inside the window was tied only to the later one, so a read that makes the pump drop
+  the link could cost another connection before it was held back. Each op-77 now waits for its own settle
+  window: a drop inside it records `.unsupported` or `.droppedAfterError` for it, or counts toward it
+  sitting out, as a single op-77 does, and an op-77 whose window passed before the drop is classified as
+  the link staying up. The span names an unsupported command if one was answered, else the latest op-77.
+  A single op-77 is handled as before.
+- The bench planner reads the link's per-model policy (`LinkConfiguration().policy(for:)`), not only the
+  message tags: a command the policy refuses (op 116, `GetSavedG7PairingCodeRequest`, on a Mobi) and every
+  command of a session outside the model's API window (a Mobi below 3.8 or at 4.0 and up) are `notApplicable`.
+  The bench coverage matrix's Mobi cells are replanned at API 3.8.
+
 ## [0.18.0] — 2026-12-16
 
 The Mobi is a model the link can identify and gate: identification once per connection, a link policy per
