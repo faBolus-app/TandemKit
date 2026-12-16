@@ -298,8 +298,9 @@ public struct GetG6TransmitterHardwareInfoRequest: EmptyCurrentStatusRequest {
 }
 public struct GetSavedG7PairingCodeRequest: EmptyCurrentStatusRequest {
     // pumpX2 reads op 116 as the saved G7 pairing code; Tandem's Mobi app has 116 as its snooze-settings read.
-    // The reply means one or the other on a Mobi, and nothing settles which, so it isn't sent to one.
-    public static let props = statusProps(116, supportedDevices: [.tslim])
+    // The reply means one or the other on a Mobi, and nothing settles which, so the Mobi's link policy
+    // (`ModelLinkPolicy.refused`) doesn't send it to one. Any other pump gets it as before.
+    public static let props = statusProps(116)
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { cargo = [] }
 }

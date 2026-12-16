@@ -30,8 +30,9 @@ public enum ResponseParser {
         /// HMAC verified. The pump writes its own current time there, not the request's, so the
         /// connection layer can tell an old authentic reply from a fresh one. Upstream doesn't read it.
         public let signedPumpTime: UInt32?
-        /// A signed reply whose trailer didn't verify, taken anyway because the caller didn't require it
-        /// (`requireSignature: false`). Nothing in it is authenticated, its trailer's time included.
+        /// A signed reply whose trailer is present but whose HMAC didn't verify, taken anyway because the caller
+        /// didn't require it (`requireSignature: false`). Nothing in it is authenticated, its trailer's time
+        /// included.
         public let unverifiedSignature: Bool
 
         init(
@@ -252,9 +253,10 @@ public enum ResponseParser {
     ///   - verifySignature: set false ONLY in decode/dispatch tests that use zero/placeholder HMACs; leave
     ///     true (the default) everywhere else so forged/absent signatures are rejected.
     ///
-    /// With `requireSignature` false, a signed reply whose trailer doesn't verify is returned marked
-    /// `unverifiedSignature` instead of throwing, for a pump whose replies nobody has verified yet. A
-    /// CONTROL op-77 that doesn't verify is still `UnverifiedErrorResponse`, never a refusal.
+    /// With `requireSignature` false, a signed reply whose trailer is present but whose HMAC doesn't verify
+    /// under the key is returned marked `unverifiedSignature` instead of throwing, for a pump whose replies
+    /// nobody has verified yet. A missing trailer or a missing key still throws, whatever `requireSignature`
+    /// says. A CONTROL op-77 that doesn't verify is still `UnverifiedErrorResponse`, never a refusal.
     public static func parse(
         frame: [UInt8], characteristic: Characteristic,
         authenticationKey: [UInt8] = [], verifySignature: Bool = true, requireSignature: Bool = true
@@ -294,10 +296,12 @@ public enum ResponseParser {
             if let unverified = reg.unverified {
                 return Parsed(opCode: opCode, txId: txId, message: unverified(cargo, failure))
             }
+            // Only a trailer that is there and was checked under a key may pass unverified, and only when
+            // the caller doesn't require it. No trailer or no key still fails closed.
             switch failure {
-            case _ where !requireSignature: unverifiedSignature = true
             case .trailerMissing: throw ParseError.signatureMissing(opcode: opCode)
             case .keyUnavailable: throw ParseError.signatureKeyUnavailable(opcode: opCode)
+            case .hmacMismatch where !requireSignature: unverifiedSignature = true
             case .hmacMismatch: throw ParseError.signatureInvalid(opcode: opCode)
             }
         } else if reg.signed && verifySignature {

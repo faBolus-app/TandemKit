@@ -514,6 +514,73 @@ import TandemMessages
         #expect(h.results[id] == .unknown(.invalidReply))
     }
 
+    /// A Mobi's signed reply with no trailer isn't taken, unverified or otherwise.
+    @Test func aMobiSignedReplyWithNoTrailerIsNotTaken() {
+        var h = readyMobi()
+        let id = h.submit(BolusPermissionRequest(), allowing: .delivery)
+        h.reply(UnsignedPermissionReply(cargo: [0, 7, 0, 0, 0, 0]))
+        #expect(h.results[id] == .unknown(.invalidReply))
+    }
+
+    /// A second op-77 inside the settle window doesn't cost the first its verdict: a BAD_OPCODE is still
+    /// recorded, and both requests get their errors.
+    @Test func anOverlappingOp77IsStillClassified() {
+        var h = readyMobi()
+        let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
+        let bolusWrite = h.lastWrite!
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancelWrite = h.lastWrite!
+        h.notify(
+            ControlError(cargo: [BolusPermissionRequest.props.opCode, 6]), txId: bolusWrite.txId,
+            signedAt: Self.pumpTime)
+        h.notify(
+            ControlError(cargo: [CancelBolusRequest.props.opCode, 7]), txId: cancelWrite.txId, signedAt: Self.pumpTime)
+        #expect(h.results[bolus] == .pumpError(ErrorResponse(cargo: [BolusPermissionRequest.props.opCode, 6])))
+        let entry = h.state.support.entry(
+            for: BolusPermissionRequest(), unit: LinkHarness.p2Unit, model: .mobi, apiVersion: .mobi_v3_8)
+        #expect(entry.status == .unsupported)
+        h.advance(by: 1)
+        #expect(h.results[cancel] == .pumpError(ErrorResponse(cargo: [CancelBolusRequest.props.opCode, 7])))
+    }
+
+    /// An overlapping undefined-code op-77 on a read keeps its retry.
+    @Test func anOverlappingOp77KeepsAReadsRetry() {
+        var h = readyMobi()
+        let read = h.submit(CurrentBolusStatusRequest())
+        let readWrite = h.lastWrite!
+        _ = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancelWrite = h.lastWrite!
+        h.notify(ErrorResponse(cargo: [CurrentBolusStatusRequest.props.opCode, 0]), txId: readWrite.txId)
+        h.notify(
+            ControlError(cargo: [CancelBolusRequest.props.opCode, 7]), txId: cancelWrite.txId, signedAt: Self.pumpTime)
+        #expect(h.results[read] == nil)
+        h.advance(by: 1)
+        #expect(h.writes(of: CurrentBolusStatusRequest.self) == 2)
+    }
+
+    // MARK: Op 116
+
+    /// Op 116 means something else on a Mobi, so the Mobi's policy refuses it; a t:slim and a pump whose
+    /// model isn't known get it as before.
+    @Test func op116IsRefusedOnlyToAKnownMobi() {
+        var mobi = readyMobi()
+        let refused = mobi.submit(GetSavedG7PairingCodeRequest())
+        #expect(mobi.results[refused] == .notSent(.unsupported))
+        #expect(mobi.writes(of: GetSavedG7PairingCodeRequest.self) == 0)
+
+        var unknown = LinkHarness()
+        unknown.makeReady(model: nil, name: nil)
+        unknown.advance(by: 15)
+        let sent = unknown.submit(GetSavedG7PairingCodeRequest())
+        #expect(unknown.results[sent] == nil)
+        #expect(unknown.writes(of: GetSavedG7PairingCodeRequest.self) == 1)
+
+        var tslim = readyTslim()
+        tslim.advance(by: 15)
+        _ = tslim.submit(GetSavedG7PairingCodeRequest())
+        #expect(tslim.writes(of: GetSavedG7PairingCodeRequest.self) == 1)
+    }
+
     // MARK: Signed writes
 
     @Test func aMobiGetsOnlyItsSignedWrites() {
@@ -531,4 +598,13 @@ import TandemMessages
         _ = h.submit(BolusPermissionRequest(), allowing: .delivery)
         #expect(h.writes(of: BolusPermissionRequest.self) == 1)
     }
+}
+
+/// A BolusPermission reply with no trailer: anyone on the link could write it.
+struct UnsignedPermissionReply: Message {
+    static let props = MessageProps(opCode: 163, size: 6, type: .response, characteristic: .control)
+    var cargo: [UInt8]
+    init() { cargo = [] }
+    init(cargo: [UInt8]) { self.cargo = cargo }
+    mutating func parse(_ raw: [UInt8]) { cargo = raw }
 }

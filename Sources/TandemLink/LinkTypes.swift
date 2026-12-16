@@ -110,14 +110,18 @@ public struct ModelLinkPolicy: Sendable, Equatable {
     /// opcode. A t:slim at API 2.5 answered op-77 with a zero there, so the t:slim's doesn't.
     public var errorNamesRequest: Bool
     /// Whether a signed reply must carry a trailer that verifies under the session key. With it off, a
-    /// reply that doesn't verify is still taken, marked unverified, and an op-77 that doesn't verify is
-    /// still never a refusal; one that verifies is checked for freshness as before.
+    /// reply whose HMAC doesn't verify is still taken, marked unverified (one with no trailer, or on a link
+    /// with no key, still isn't), and an op-77 that doesn't verify is still never a refusal; one that
+    /// verifies is checked for freshness as before.
     public var requiresSignedReplies: Bool
+    /// Commands never sent to the model, though its message tags allow them: the model gives the opcode
+    /// another meaning. A request for one ends `notSent(.unsupported)`.
+    public var refused: Set<MessageKey> = []
 
     public init(
         pairingSchemes: Set<PairingScheme>, modelNumber: UInt32, requiresModelNumber: Bool,
         apiWindow: Range<ApiVersion>?, holdWindow: Double, reconnectsAtOnceAfterDrop: Bool, pausesOnBit19: Bool,
-        cancelJumpsQueue: Bool, errorNamesRequest: Bool, requiresSignedReplies: Bool
+        cancelJumpsQueue: Bool, errorNamesRequest: Bool, requiresSignedReplies: Bool, refused: Set<MessageKey> = []
     ) {
         self.pairingSchemes = pairingSchemes
         self.modelNumber = modelNumber
@@ -129,6 +133,7 @@ public struct ModelLinkPolicy: Sendable, Equatable {
         self.cancelJumpsQueue = cancelJumpsQueue
         self.errorNamesRequest = errorNamesRequest
         self.requiresSignedReplies = requiresSignedReplies
+        self.refused = refused
     }
 
     /// The t:slim X2: the link as it was before it knew a Mobi.
@@ -163,7 +168,10 @@ public struct ModelLinkPolicy: Sendable, Equatable {
         errorNamesRequest: true,
         // Guess: nobody has verified a Mobi reply's signature (Tandem's Mobi app and jwoglom's driver
         // don't check them), so a Mobi runs without the check until a bench shows they verify.
-        requiresSignedReplies: false)
+        requiresSignedReplies: false,
+        // Op 116 is the saved G7 code to pumpX2 and the snooze settings to Tandem's Mobi app; pumpX2's one
+        // vector reads either way.
+        refused: [MessageKey(GetSavedG7PairingCodeRequest.self)])
 }
 
 /// How a pairing authenticates.
@@ -444,9 +452,11 @@ public struct LinkReply: Sendable {
     public let message: any Message
     /// The verified trailer's pump time, for a signed reply.
     public let signedPumpTime: UInt32?
-    /// A signed reply whose trailer didn't verify, taken because the pump's policy doesn't require it (a
-    /// Mobi, until a bench shows its replies verify). Another app on the pump could have sent it, so what
-    /// it says can't be trusted as the pump's word: a refusal in it doesn't prove nothing was delivered.
+    /// A signed reply whose HMAC didn't verify, taken because the pump's policy doesn't require it (a Mobi,
+    /// until a bench shows its replies verify). Another app on the pump could have sent it, so nothing in it
+    /// is the pump's word, and its time isn't checked for freshness (it can't be trusted). A caller must
+    /// treat an unverified reply to a dose request (BolusPermission, InitiateBolus, CancelBolus, the BG and
+    /// carb entries) as an unknown outcome, never as success or as a refusal.
     public let unverifiedSignature: Bool
 
     public init(
@@ -519,8 +529,9 @@ public enum UnknownReason: Sendable, Equatable {
 public enum RequestResult: Sendable, Equatable {
     /// The pump answered with the expected reply (verified, if signed and the pump's policy requires it).
     /// For a signed write this is an authenticated answer, what it says (granted, refused) in the message,
-    /// unless `unverifiedSignature` is set: then nothing in it is authenticated, and a refusal in it doesn't
-    /// prove nothing was delivered.
+    /// unless `unverifiedSignature` is set: then nothing in it is authenticated, and a caller must treat it,
+    /// for a dose request (BolusPermission, InitiateBolus, CancelBolus, the BG and carb entries), as an
+    /// unknown outcome, never as success or as a refusal.
     case reply(LinkReply)
     /// The pump answered with op-77. For a signed write it verified, so it's an authenticated reject.
     case pumpError(ErrorResponse)

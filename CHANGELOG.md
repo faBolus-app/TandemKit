@@ -11,6 +11,20 @@ model, model-scoped evidence and a signed-write table per model. The link still 
 only by default (`LinkConfiguration.supportedModels == [.tslim]`); faBolus turns the Mobi on later. The
 t:slim's behaviour is unchanged: its policy is what the link did before.
 
+### Breaking for consumers
+
+- `LinkFailure` has three new cases, `modelNumberMismatch(model:reported:)`, `unsupportedAPI(model:_:)` and
+  `pairingSchemeNotAllowed(_:)`: an exhaustive `switch` over it (faBolus's `PumpSession.failure(_:)`) must
+  map them. Each stops the link until the caller connects again.
+- The hold window is per model. `LinkConfiguration.holdWindow` still compiles but is the t:slim's; read
+  `LinkState.holdWindow` for the pump at hand once the link is ready.
+- `SupportMatrix.isAllowedSignedWrite(_:)` is now `isAllowedSignedWrite(_:on:)` (or `(_:onAnyOf:)`), and
+  `allowedSignedWrites` is keyed by model.
+- `CreateIDPRequest` and `RenameIDPRequest` initializers are failable; `ApiVersionResponse.family` and
+  `isMobi` are gone; `SetModesRequest.ModeCommand` cases 0, 5 and 6 are renamed and renumbered.
+- A request held by the Mobi's bit-19 pause waits with no limit, and its deadline starts only when it is
+  written: a caller that can't wait forever bounds it itself and cancels it.
+
 ### Added
 
 - `identify(_:stored:config:)`, the one identification step, run when the handshake has read the API
@@ -39,9 +53,13 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
     request by txId; a drop, a write failure with no txId, or a deadline leaves each unknown;
   - reply matching: an op-77 answers the request on the wire only if its first byte names that request's
     opcode, since other apps' replies reach every subscribed app on iOS;
-  - signed replies: a reply whose trailer doesn't verify is taken, marked `LinkReply.unverifiedSignature`
-    (`ResponseParser.parse(…, requireSignature: false)`), and an op-77 that doesn't verify is still never a
-    refusal. One that verifies is checked for freshness as before.
+  - signed replies: a reply whose HMAC doesn't verify is taken, marked `LinkReply.unverifiedSignature`
+    (`ResponseParser.parse(…, requireSignature: false)`); one with no trailer, or on a link with no key,
+    still isn't, and an op-77 that doesn't verify is still never a refusal. One that verifies is checked for
+    freshness as before. A caller must treat an unverified reply to a dose request as an unknown outcome,
+    never as success or a refusal;
+  - op 116 (`GetSavedG7PairingCodeRequest`) is refused (`ModelLinkPolicy.refused`): Tandem's Mobi app has it
+    as its snooze-settings read, and pumpX2's one vector reads either way. Other pumps get it as before.
 - `ApiVersion.mobi_v3_11` (pumpX2's `MOBI_API_V3_11`, Mobi 7.9.2.0) and `ApiVersion.v4`.
 - `SupportEvidence.Scope.modelAPI(_:_:)` and `.model(_:)`, and `SupportEvidence.Source.record`. Mobi class
   evidence, only from records of real Mobis answering (pumpX2's captures and history logs, a third-party iOS
@@ -80,8 +98,9 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
   unchanged.
 - `CreateIDPRequest` and `RenameIDPRequest` return nil for a name over 16 UTF-8 bytes or with a zero byte,
   instead of trapping, so a name always ends with a zero on the pump and is never cut.
-- `GetSavedG7PairingCodeRequest` (op 116) isn't sent to a Mobi: Tandem's Mobi app has op 116 as its
-  snooze-settings read, and pumpX2's one vector reads either way.
+- An op-77 that lands while another waits out its settle window (possible with a jumped cancel) no longer
+  costs the earlier one its verdict: the earlier is classified first (BAD_OPCODE recorded, a read's retry
+  kept).
 - `LinkFailure` conforms to `Error`.
 
 ### Fixed

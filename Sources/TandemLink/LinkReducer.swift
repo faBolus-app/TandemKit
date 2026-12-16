@@ -271,6 +271,9 @@ private final class Step {
             guard let model = identity.model else { return complete(request.id, .notSent(.identityUnknown)) }
             if !devices.contains(model) { return complete(request.id, .notSent(.unsupported)) }
         }
+        if config.policy(for: identity.model).refused.contains(request.key) {
+            return complete(request.id, .notSent(.unsupported))
+        }
         if !connection.present.contains(message.characteristic)
             || connection.unavailable.contains(message.characteristic)
         {
@@ -420,7 +423,9 @@ private final class Step {
             state.connection?.inFlight = inFlight
         }
         // The deadline runs from here. Waiting in the queue is bounded by whatever it waits on: the
-        // request ahead (its own deadline), the settle window, the hold, or a subscription coming back.
+        // request ahead (its own deadline), the settle window, the hold, or a subscription coming back,
+        // except the bit-19 pause on a pump whose policy honours it, which has no limit (owner, as Tandem's
+        // Mobi app): a caller that can't wait forever bounds the request itself and cancels it.
         startTimer(.request(pending.request.id), after: pending.request.deadline)
         transport(.write(message.characteristic, packets.map { $0.build() }))
     }
@@ -1098,9 +1103,11 @@ private final class Step {
     func settle(after error: ErrorResponse, pending: Pending?, untested: Bool, _ inFlight: InFlight) {
         if untested && !inFlight.message.signed { stopProbing() }
         // With a cancel out beside another request, both can draw an op-77 inside one window. The earlier
-        // one's request is answered now, unclassified, so it can't be lost when this one takes its place.
-        if let earlier = state.connection?.lastError, let earlierPending = earlier.pending {
-            complete(earlierPending.request.id, .pumpError(earlier.error))
+        // one is classified now, as its window passing would have, so it isn't lost when this one takes
+        // its place.
+        if let earlier = state.connection?.lastError {
+            state.connection?.lastError = nil
+            resolve(earlier)
         }
         state.connection?.lastError = ErrorReply(
             key: MessageKey(inFlight.message), error: error, pending: pending, untested: untested,
@@ -1133,6 +1140,14 @@ private final class Step {
             return
         }
         state.connection?.lastError = nil
+        resolve(errorReply)
+        if dispatching { dispatch() }
+    }
+
+    /// Classifies an op-77 whose verdict waited: BAD_OPCODE records the command unsupported, the undefined
+    /// code counts toward sitting out, and a read with attempts left is queued again at the head; otherwise
+    /// its request gets the error.
+    func resolve(_ errorReply: ErrorReply) {
         let code = errorReply.error.errorCodeId
         var retry: Pending?
         switch code {
@@ -1152,7 +1167,6 @@ private final class Step {
         } else if let pending = errorReply.pending {
             complete(pending.request.id, .pumpError(errorReply.error))
         }
-        if dispatching { dispatch() }
     }
 
     /// The request again, if it may be retried: a supported read with attempts left. A probe isn't: the

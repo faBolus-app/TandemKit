@@ -213,12 +213,58 @@ import Testing
         #expect(!SetDexcomG7PairingCodeResponse(cargo: [0]).accepted)
     }
 
-    /// Op 116 means the saved G7 code to pumpX2 and the snooze settings to Tandem's Mobi app: it isn't sent
-    /// to a Mobi.
-    @Test func op116IsNotSentToAMobi() {
-        let props = GetSavedG7PairingCodeRequest.props
-        #expect(!props.isSupported(onModel: .mobi, apiVersion: .mobi_v3_8))
-        #expect(props.isSupported(onModel: .tslim, apiVersion: .v2_5))
+    /// Op 116 means the saved G7 code to pumpX2 and the snooze settings to Tandem's Mobi app. Its tags still
+    /// allow every pump, so a pump whose model isn't known gets it as before; the link refuses it to a Mobi
+    /// (`ModelLinkPolicy.mobi.refused`, tested in the link's tests).
+    @Test func op116StaysUntaggedByModel() {
+        #expect(GetSavedG7PairingCodeRequest.props.supportedDevices == nil)
+    }
+
+    // MARK: Unverified signed replies
+
+    private let key = Array("6VeDeRAL5DCigGw2".utf8)
+
+    /// A signed BolusPermissionResponse frame, its trailer made under `key`.
+    private func signedFrame(key: [UInt8]) throws -> [UInt8] {
+        try Packetize.packetize(
+            BolusPermissionResponse(cargo: [0, 7, 0, 0, 0, 0]), authenticationKey: key, txId: 3,
+            pumpTimeSinceReset: 1_000, actionsAffectingInsulinDeliveryEnabled: true
+        ).flatMap { Array($0.build().dropFirst(2)) }
+    }
+
+    /// With the signature not required, only an HMAC that doesn't verify passes, marked unverified.
+    @Test func anHmacMismatchPassesUnverifiedWhenNotRequired() throws {
+        let frame = try signedFrame(key: [0xBA, 0xD0])
+        let parsed = try ResponseParser.parse(
+            frame: frame, characteristic: .control, authenticationKey: key, requireSignature: false)
+        #expect(parsed.unverifiedSignature && parsed.signedPumpTime == nil)
+        #expect(parsed.message is BolusPermissionResponse)
+        #expect(throws: ResponseParser.ParseError.signatureInvalid(opcode: 163)) {
+            _ = try ResponseParser.parse(frame: frame, characteristic: .control, authenticationKey: key)
+        }
+        let verified = try ResponseParser.parse(
+            frame: try signedFrame(key: key), characteristic: .control, authenticationKey: key,
+            requireSignature: false)
+        #expect(!verified.unverifiedSignature && verified.signedPumpTime == 1_000)
+    }
+
+    /// No key on the link still fails closed, signature required or not.
+    @Test func noKeyStillFailsClosedWhenNotRequired() throws {
+        let frame = try signedFrame(key: key)
+        #expect(throws: ResponseParser.ParseError.signatureKeyUnavailable(opcode: 163)) {
+            _ = try ResponseParser.parse(
+                frame: frame, characteristic: .control, authenticationKey: [], requireSignature: false)
+        }
+    }
+
+    /// A signed reply with no trailer still fails closed, signature required or not.
+    @Test func noTrailerStillFailsClosedWhenNotRequired() {
+        let body: [UInt8] = [163, 3, 6, 0, 7, 0, 0, 0, 0]
+        let frame = body + Bytes.calculateCRC16(body)
+        #expect(throws: ResponseParser.ParseError.signatureMissing(opcode: 163)) {
+            _ = try ResponseParser.parse(
+                frame: frame, characteristic: .control, authenticationKey: key, requireSignature: false)
+        }
     }
 
     /// A Mobi's CGM status read is C when the secondary features report dynamic warm-up, else B, never A.
