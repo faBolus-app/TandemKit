@@ -220,10 +220,14 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     let bg = o.bg
     let noCartridge = o.noCartridge
     let overlap = o.overlap
-    let minutes = f.extendedMinutes ?? BenchExtendedBolus.minutes.lowerBound
+    let form = f.extendedForm
+    let minutes = f.extendedMinutes ?? form.minutes.lowerBound
     let units =
         kind == .extended
-        ? "0.05 U now and 0.05 U over \(minutes) min" : String(format: "%.2f U", Double(o.milliunits) / 1000)
+        ? String(
+            format: "0.05 U now and %.2f U over %d min (%.2f U in all)", Double(form.laterMilliunits) / 1000, minutes,
+            Double(form.wholeMilliunits) / 1000)
+        : String(format: "%.2f U", Double(o.milliunits) / 1000)
     guard await s.whenReady() else { return say("RESULT not sent: the link wasn't ready") }
     // The early cancel relies on the link writing a cancel while InitiateBolus waits, which only the model's
     // policy does (a Mobi's, as Tandem's Mobi app writes its cancel). On another the cancel would wait its turn.
@@ -342,13 +346,15 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     let request: InitiateBolusRequest
     do {
         request = try kind.request(
-            bolusId: id, carbs: carbs, bg: bg, milliunits: o.milliunits, extendedMinutes: minutes)
+            bolusId: id, carbs: carbs, bg: bg, milliunits: o.milliunits, extendedMinutes: minutes, extendedForm: form)
     } catch {
         await release("the request couldn't be built")
         return say("RESULT not sent: \(error)")
     }
     // The entry is written before the bolus goes out, so a crash or restart can't send another.
-    log.entries.append(BenchBolusLog.Entry(date: Date(), serial: serial ?? 0, kind: kind.rawValue, bolusId: id))
+    // The log names the extended form, so a 0.25 U two-hour bolus isn't read as the 0.10 U default.
+    let logged = kind == .extended && form != .short ? "\(kind.rawValue) \(form.rawValue)" : kind.rawValue
+    log.entries.append(BenchBolusLog.Entry(date: Date(), serial: serial ?? 0, kind: logged, bolusId: id))
     guard BolusLogFile.save(log) else {
         await release("the bolus log couldn't be written")
         return say("RESULT not sent: the bolus log couldn't be written")
@@ -595,7 +601,11 @@ func followExtended(_ s: BenchSession, id: Int, minutes: Int, cancelAfter: Doubl
             last = line
             say(String(format: "  %.0f s: ", s.link.now - start) + line)
         }
-        let wait = cancelAfter.map { cancelled ? 10 : max(1, min(10, $0 - (s.link.now - start))) } ?? 10
+        // Every 10 s for a short bolus, every 30 s over two hours, so a long one doesn't flood the link; it
+        // still wakes in time for the cancel.
+        let interval: Double = minutes > 30 ? 30 : 10
+        let wait =
+            cancelAfter.map { cancelled ? interval : max(1, min(interval, $0 - (s.link.now - start))) } ?? interval
         await s.pause(wait)
     }
 }

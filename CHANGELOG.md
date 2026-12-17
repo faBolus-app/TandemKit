@@ -31,9 +31,12 @@ Bench tooling only (`Bench/`, never linked into an app); no message bytes and no
   request, with a plain cancel after it if the bolus still runs); `--drop before-reply` (the reply withheld
   from the link and the connection dropped on its first packet); and `bolus extended`, 0.05 U now and 0.05 U
   later in the form of Tandem's captured extended InitiateBolus, over the 15 to 30 minutes Tandem's Mobi app
-  offers for that later part, never settled automatically. After a drop, a bolus above 0.05 U that still runs
+  offers for that later part, never settled automatically. `bolus extended --two-hours` is the two-hour step's
+  form: 0.05 U now and 0.2 U later over exactly 120 minutes (0.25 U in all), the smallest later part Tandem's
+  Mobi app offers for 2 hours; every extended duration stays within the app's Control-IQ 1.0 limit of 2 hours. After a drop, a bolus above 0.05 U that still runs
   is cancelled as soon as the link is back. The 0.05 U cap, 12 an hour, saline attestation, the serial check
-  and the unsettled-bolus block are unchanged; 0.10 U in all is the extended bolus's only.
+  and the unsettled-bolus block are unchanged; 0.10 U in all (0.25 U with `--two-hours`) is the extended
+  bolus's only.
 
 ### Changed
 

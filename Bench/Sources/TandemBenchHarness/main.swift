@@ -89,6 +89,9 @@ let usage = """
                                 0.05 U now and 0.05 U later over M minutes (15-30, Tandem's Mobi app's
                                 bounds for 0.05 U; default 15), Tandem's captured form; --cancel-after cancels
                                 it S seconds after the pump accepts it; settled by hand (`bolus settle`)
+      bolus extended --two-hours [--bg MGDL] [--cancel-after S] [--entries before|after]
+                                the two-hour step only: 0.05 U now and 0.2 U later over 120 minutes, 0.25 U
+                                in all (0.2 U is the smallest later part Tandem's Mobi app offers for 2 h)
       permission [seconds]      one BolusPermission held for that long (default 120) and released, with no
                                 bolus: whether the pump revokes it (notice bit 31), and why
                                 (BolusPermissionChangeReason); needs PUMP_BENCH_WRITES=1
@@ -227,7 +230,9 @@ func parseJob(_ command: String, _ rest: [String]) -> Job {
         let entriesText = option("--entries", in: &rest)
         let minutesText = option("--minutes", in: &rest)
         let cancelAfterText = option("--cancel-after", in: &rest)
-        let switches = ["--no-cartridge", "--overlap", "--once-delivering", "--released-id", "--before-reply"]
+        let switches = [
+            "--no-cartridge", "--overlap", "--once-delivering", "--released-id", "--before-reply", "--two-hours"
+        ]
         let on = Set(rest.filter { switches.contains($0) })
         rest.removeAll { switches.contains($0) }
         guard rest.count == 1, let kind = BenchBolusKind(rawValue: rest[0]) else {
@@ -235,7 +240,7 @@ func parseJob(_ command: String, _ rest: [String]) -> Job {
                 "usage: bolus <units|carb|correction|cancel|extended> [--units U] [--carbs G] [--bg MGDL]"
                     + " [--no-cartridge] [--chunk 18] [--overlap] [--once-delivering] [--before-reply]"
                     + " [--drop sent|accepted|before-reply] [--entries before|after] [--released-id]"
-                    + " [--minutes M] [--cancel-after S]")
+                    + " [--minutes M] [--two-hours] [--cancel-after S]")
         }
         if let chunk, !(1...40).contains(chunk) { fail("--chunk must be 1 to 40") }
         if !(0...300).contains(carbs) { fail("--carbs must be 0 to 300") }
@@ -247,6 +252,7 @@ func parseJob(_ command: String, _ rest: [String]) -> Job {
         flags.onceDelivering = on.contains("--once-delivering")
         flags.releasedId = on.contains("--released-id")
         flags.cancelBeforeReply = on.contains("--before-reply")
+        if on.contains("--two-hours") { flags.extendedForm = .twoHours }
         if let unitsText {
             guard let mu = BenchBolusKind.milliunits(forUnits: number(unitsText, "--units")) else {
                 fail("--units must be 0.05 to 1 in steps of 0.05")
