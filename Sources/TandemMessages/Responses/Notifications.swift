@@ -340,8 +340,9 @@ public struct DismissNotificationRequest: Message {
     }
     public mutating func parse(_ raw: [UInt8]) {
         let body = removeSignedRequestHmacBytes(raw)
-        let c = body.count == Self.props.size ? body : Bytes.dropFirst(body, 3)
+        let c = body.count == Self.props.size || body.count < 3 ? body : Bytes.dropFirst(body, 3)
         cargo = c
+        guard c.count >= 5 else { return }
         notificationId = Int(Bytes.readUint32(c, 0))
         kind = NotificationKind(rawValue: Int(c[4])) ?? .alert
     }
