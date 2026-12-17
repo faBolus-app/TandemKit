@@ -141,6 +141,8 @@ import TandemMessages
             h.advance(by: h.state.holdWindow + 1)
             #expect(h.results[id] == nil, "\(type(of: message))")
             #expect(written(h, message) == 1, "\(type(of: message))")
+            // Its reply still counts as a recorded-supported command's: waiting isn't being untested.
+            #expect(h.state.connection?.inFlight?.pending?.untested == false, "\(type(of: message))")
         }
     }
     #endif

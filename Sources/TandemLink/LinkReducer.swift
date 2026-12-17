@@ -324,8 +324,8 @@ private final class Step {
         // A developer write always waits for the link to hold, as an untested write does, whatever this app has
         // recorded about it: one answer must not let the next go in the burst after connecting.
         let pending = Pending(
-            request: request, untested: untested || SupportMatrix.developerWrites.contains(key),
-            attemptsLeft: message.signed ? 0 : config.readRetries)
+            request: request, untested: untested, attemptsLeft: message.signed ? 0 : config.readRetries,
+            waitsForHold: untested || SupportMatrix.developerWrites.contains(key))
         if jumpsQueue(message) {
             state.connection?.queue.insert(pending, at: 0)
         } else {
@@ -387,7 +387,7 @@ private final class Step {
             let pending = connection.queue[index]
             guard connection.subscribed.contains(pending.request.message.characteristic) else { continue }
             // Untested commands go alone, only after the link held, and never in the post-pairing burst.
-            if pending.untested && !held { continue }
+            if pending.waitsForHold && !held { continue }
             state.connection?.queue.remove(at: index)
             send(pending)
             return
@@ -402,7 +402,7 @@ private final class Step {
         guard let connection = state.connection, !connection.requestsPaused,
             let pending = connection.queue.first, jumpsQueue(pending.request.message),
             connection.subscribed.contains(pending.request.message.characteristic),
-            !pending.untested || connection.heldAt != nil
+            !pending.waitsForHold || connection.heldAt != nil
         else { return }
         state.connection?.queue.removeFirst()
         send(pending, jumping: true)
