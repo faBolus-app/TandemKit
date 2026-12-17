@@ -249,4 +249,8 @@ struct ErrorReply: Sendable {
     var signed: Bool
     /// When this op-77's own settle window ends: a drop before it is the pump's answer to it.
     var settleUntil: LinkTime
+    /// Whether this op-77 is evidence about the command (`key`). A malfunction acknowledgement shares
+    /// DismissNotification's opcode with the kinds a Mobi is on record taking; its refusal is its own answer
+    /// and never marks the command unsupported or makes it sit out.
+    var countsForCommand = true
 }

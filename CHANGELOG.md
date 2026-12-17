@@ -6,9 +6,26 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
-Bench tooling only (`Bench/`, never linked into an app); no message bytes and no library behaviour change.
+A Mobi's malfunction acknowledgement, and bench tooling for a Mobi (`Bench/`, never linked into an app).
 
 ### Added
+
+- A Mobi's malfunction acknowledgement: `NotificationKind.malfunction` (4) and
+  `DismissNotificationRequest(acknowledging: HighestAamResponse)` / `DismissNotificationRequest(malfunctionId:)`,
+  which build Tandem's Mobi app's cargo `[id u32 LE][4][0]` (`AcknowledgeAAMRequestCargo`, readable Java;
+  MALFUNCTION is AAMType ordinal 4, as pumpX2's ActiveAamBitsResponse numbers it). The id is the malfunction's
+  bit, 0 to 25 (`DismissNotificationRequest.malfunctionIds`); Tandem's app sends nothing for 26 or more. The
+  oracle builds the same signed packets from the raw cargo (pumpX2 names kinds 0 to 3 only). No real Mobi is
+  on record accepting it. It is benign and goes through the same per-call grant; the link refuses kind 4 to a
+  t:slim and to a pump whose model isn't known, while kinds 0 to 3 go to both as before. The kind is checked in
+  the bytes that go out (`SupportMatrix.isMalfunctionAcknowledgement`): kind 4 only with an id of 0 to 25 and
+  no extra action, and no kind above 4 to any pump. A refusal of a malfunction acknowledgement (any op-77) is
+  that request's answer only: it never marks DismissNotification unsupported or makes it sit out, so the kinds
+  a Mobi is on record taking keep going out. The link's record is per opcode, so the acknowledgement goes out
+  as DismissNotification does on a Mobi, at once, not held for the link as an untested write is.
+- `HighestAamResponse.aamTypeRaw` (byte 8), `priority` (9), `ranking` (10) and `malfunctionToAcknowledge`: the
+  aamId when byte 8 is 4 (malfunction) and the id is 0 to 25, else nil. Tandem's Mobi app doesn't check byte
+  8; checking it is a deliberate fail-closed choice, so an alarm's id is never sent as a malfunction's.
 
 - The bench harness runs against a Mobi. It turns the Mobi on in its own `LinkConfiguration`
   (`BenchLinkSetup`), and the model of each connection comes from the link's identification, no longer a
@@ -40,6 +57,10 @@ Bench tooling only (`Bench/`, never linked into an app); no message bytes and no
 
 ### Changed
 
+- `HighestAamResponse` decodes a 10-byte reply, as pumpX2 does (it needed 11 before and left `aamId` 0); a
+  shorter reply decodes nothing. `DismissNotificationRequest.parse` reads kind 4 as `.malfunction` (it read
+  `.alert` before). Adding a case to the public `NotificationKind` breaks an exhaustive `switch` over it in a
+  consumer; faBolus maps kinds by raw value and has none.
 - `Bench/docs/BENCH-COVERAGE.md` describes the matrix and its regeneration as they are now; the removed
   `coverage` sweep is history.
 
