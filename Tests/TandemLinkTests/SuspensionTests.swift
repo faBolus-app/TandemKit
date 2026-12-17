@@ -56,7 +56,7 @@ import TandemMessages
         h.advance(by: 10)
         let first = h.submit(BolusPermissionRequest(), allowing: .delivery)
         let firstTx = h.lastWrite!.txId
-        let second = h.submit(CancelBolusRequest(bolusId: 1), allowing: .delivery)
+        let second = h.submit(CancelBolusRequest(bolusId: 1)!, allowing: .delivery)
         h.apply(.writeFailed(.control, txId: firstTx))
         #expect(h.results[first] == .unknown(.writeFailed))
         #expect(h.writes(of: CancelBolusRequest.self) == 1)
@@ -116,7 +116,7 @@ import TandemMessages
         var h = LinkHarness()
         let id = h.submit(AdditionalBolusRequest(), allowing: .delivery)
         #expect(h.results[id] == .notSent(.signedWriteNotAllowed))
-        let blocked = h.submit(CancelBolusRequest(bolusId: 1))
+        let blocked = h.submit(CancelBolusRequest(bolusId: 1)!)
         #expect(h.results[blocked] == .notSent(.writeBlocked(CancelBolusRequest().operationRisk)))
     }
 
@@ -348,7 +348,7 @@ import TandemMessages
         #expect(h.phase == .ready)
         #expect(h.state.connection?.unavailable == [.control])
         h.advance(by: 10)
-        let cancel = h.submit(CancelBolusRequest(bolusId: 1), allowing: .delivery)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 1)!, allowing: .delivery)
         #expect(h.results[cancel] == .notSent(.characteristicUnavailable))
         let read = h.submit(CurrentBatteryV1Request())
         #expect(h.writes(of: CurrentBatteryV1Request.self) == 1, "nothing behind it is held up")

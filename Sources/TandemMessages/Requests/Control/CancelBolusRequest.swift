@@ -18,19 +18,22 @@ public struct CancelBolusRequest: Message {
 
     public init() { self.cargo = [] }
 
-    public init(bolusId: Int) {
+    /// Nil for a bolus id past 16 bits, rather than wrapping it into another bolus's id. A pump's bolus ids are
+    /// 16-bit, so an id read from the pump always fits.
+    public init?(bolusId: Int) {
+        guard Bytes.fitU16(bolusId) else { return nil }
         self.cargo = Self.buildCargo(bolusId: bolusId)
         self.bolusId = bolusId
     }
 
     public mutating func parse(_ raw: [UInt8]) {
         let raw = removeSignedRequestHmacBytes(raw)
-        precondition(raw.count == Self.props.size)
         self.cargo = raw
+        guard raw.count == Self.props.size else { return }
         self.bolusId = Bytes.readShort(raw, 0)
     }
 
-    public static func buildCargo(bolusId: Int) -> [UInt8] {
+    static func buildCargo(bolusId: Int) -> [UInt8] {
         Bytes.combine(Bytes.firstTwoBytesLittleEndian(bolusId), [0, 0])
     }
 }

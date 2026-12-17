@@ -235,7 +235,7 @@ import TandemMessages
         var h = LinkHarness()
         h.makeReady(present: [.authorization, .currentStatus, .historyLog, .qualifyingEvents])
         #expect(h.phase == .ready)
-        let id = h.submit(DismissNotificationRequest(kind: .alert, notificationId: 1), allowing: .benign)
+        let id = h.submit(DismissNotificationRequest(kind: .alert, notificationId: 1)!, allowing: .benign)
         #expect(h.results[id] == .notSent(.characteristicUnavailable))
     }
 

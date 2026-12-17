@@ -13,7 +13,9 @@ public struct StartDexcomG6SensorSessionRequest: Message {
     public var cargo: [UInt8]
     public private(set) var sensorCode: Int = 0
     public init() { cargo = [] }
-    public init(sensorCode: Int) {
+    /// Nil for a code past 16 bits, rather than wrapping it into another code.
+    public init?(sensorCode: Int) {
+        guard Bytes.fitU16(sensorCode) else { return nil }
         self.sensorCode = sensorCode
         self.cargo = Bytes.firstTwoBytesLittleEndian(sensorCode)
     }
@@ -64,7 +66,9 @@ public struct SetDexcomG7PairingCodeRequest: Message {
     public var cargo: [UInt8]
     public private(set) var pairingCode: Int = 0
     public init() { cargo = [] }
-    public init(pairingCode: Int) {
+    /// Nil for a code past 16 bits, rather than wrapping it into another code (70000 would go as 4464).
+    public init?(pairingCode: Int) {
+        guard Bytes.fitU16(pairingCode) else { return nil }
         self.pairingCode = pairingCode
         self.cargo = Bytes.combine(Bytes.firstTwoBytesLittleEndian(pairingCode), [UInt8](repeating: 0, count: 6))
     }

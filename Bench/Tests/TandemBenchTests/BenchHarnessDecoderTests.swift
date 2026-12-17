@@ -329,7 +329,7 @@ private struct BenchCalcSnapshot {
     /// Re-cut at 18, a control request is exactly what `Packetize` builds at 18.
     @Test func recutMatchesPacketizeAtTheSmallerSize() throws {
         let messages: [any Message] = [
-            DismissNotificationRequest(kind: .reminder, notificationId: 3),
+            DismissNotificationRequest(kind: .reminder, notificationId: 3)!,
             RemoteCarbEntryRequest()
         ]
         for message in messages {
