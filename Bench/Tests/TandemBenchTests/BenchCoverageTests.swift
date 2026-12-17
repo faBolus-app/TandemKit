@@ -278,8 +278,9 @@ import TandemMessages
         } else {
             Issue.record("expected N/A on new t:slim")
         }
-        // On a Mobi it is still never sent: not one of the Mobi's allowed signed writes.
-        if case .notApplicable(let r) = plan("SetTempRateRequest", Self.mobiSaline) {
+        // On a Mobi it is on the table now, so a saline session can cover it; AdditionalBolus is still never sent.
+        #expect(plan("SetTempRateRequest", Self.mobiSaline) == .exercise(.delivery))
+        if case .notApplicable(let r) = plan("AdditionalBolusRequest", Self.mobiSaline) {
             #expect(r.contains("never sent"))
         } else {
             Issue.record("expected never-sent on a Mobi")
@@ -388,7 +389,8 @@ import TandemMessages
         // On a fully-loaded Mobi+CGM session, at least the universal + Mobi delivery commands are exercisable.
         let untested = cells.filter { $0.state == .untested }.map { $0.command }
         #expect(untested.contains("InitiateBolusRequest"))
-        #expect(!untested.contains("SetTempRateRequest"))  // never sent
+        #expect(untested.contains("SetTempRateRequest"))  // on the Mobi's table
+        #expect(!untested.contains("AdditionalBolusRequest"))  // never sent
     }
 }
 

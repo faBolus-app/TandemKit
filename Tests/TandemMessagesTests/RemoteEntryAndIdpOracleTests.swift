@@ -60,11 +60,12 @@ import Testing
     }
 
     /// Full 17-byte segment MODIFY payload: idpStatusId = 31 (all fields changed). Byte 3 = operationId 1.
-    @Test func setIdpSegmentModifyFullByteLock() {
-        let req = SetIDPSegmentRequest(
-            idpId: 1, profileIndex: 0, segmentIndex: 0, operationId: 1,
-            profileStartTime: 0, profileBasalRate: 1000, profileCarbRatio: 3000,
-            profileTargetBG: 100, profileISF: 2, idpStatusId: 31)
+    @Test func setIdpSegmentModifyFullByteLock() throws {
+        let req = try #require(
+            SetIDPSegmentRequest(
+                idpId: 1, profileIndex: 0, segmentIndex: 0, operationId: 1,
+                profileStartTime: 0, profileBasalRate: 1000, profileCarbRatio: 3000,
+                profileTargetBG: 100, profileISF: 2, idpStatusId: 31))
         #expect(req.cargo == [1, 0, 0, 1, 0, 0, 232, 3, 184, 11, 0, 0, 100, 0, 2, 0, 31])
         #expect(req.cargo[3] == 1)  // operationId = modify
         #expect(req.cargo[16] == 31)  // all-fields changed-mask
@@ -72,11 +73,12 @@ import Testing
 
     /// Full 17-byte segment DELETE payload: operationId 2, idpStatusId 0 ("nothing changed" is correct
     /// for a delete — it is the ONE case where 0 is right).
-    @Test func setIdpSegmentDeleteFullByteLock() {
-        let req = SetIDPSegmentRequest(
-            idpId: 1, profileIndex: 0, segmentIndex: 0, operationId: 2,
-            profileStartTime: 0, profileBasalRate: 1000, profileCarbRatio: 3000,
-            profileTargetBG: 100, profileISF: 2, idpStatusId: 0)
+    @Test func setIdpSegmentDeleteFullByteLock() throws {
+        let req = try #require(
+            SetIDPSegmentRequest(
+                idpId: 1, profileIndex: 0, segmentIndex: 0, operationId: 2,
+                profileStartTime: 0, profileBasalRate: 1000, profileCarbRatio: 3000,
+                profileTargetBG: 100, profileISF: 2, idpStatusId: 0))
         #expect(req.cargo == [1, 0, 0, 2, 0, 0, 232, 3, 184, 11, 0, 0, 100, 0, 2, 0, 0])
         #expect(req.cargo[3] == 2)  // operationId = delete
         #expect(req.cargo[16] == 0)  // changed-mask 0
@@ -84,15 +86,17 @@ import Testing
 
     /// One-bit mutation: flipping a single input changes exactly the expected byte(s) and nothing else —
     /// proving the full-byte lock is sensitive (a regression can't slip through an unchecked offset).
-    @Test func idpSegmentOneBitMutationIsDetected() {
-        let base = SetIDPSegmentRequest(
-            idpId: 1, profileIndex: 0, segmentIndex: 0, operationId: 1,
-            profileStartTime: 0, profileBasalRate: 1000, profileCarbRatio: 3000,
-            profileTargetBG: 100, profileISF: 2, idpStatusId: 31)
-        let mutated = SetIDPSegmentRequest(
-            idpId: 1, profileIndex: 0, segmentIndex: 0, operationId: 1,
-            profileStartTime: 0, profileBasalRate: 1000, profileCarbRatio: 3000,
-            profileTargetBG: 100, profileISF: 2, idpStatusId: 30)  // 31→30
+    @Test func idpSegmentOneBitMutationIsDetected() throws {
+        let base = try #require(
+            SetIDPSegmentRequest(
+                idpId: 1, profileIndex: 0, segmentIndex: 0, operationId: 1,
+                profileStartTime: 0, profileBasalRate: 1000, profileCarbRatio: 3000,
+                profileTargetBG: 100, profileISF: 2, idpStatusId: 31))
+        let mutated = try #require(
+            SetIDPSegmentRequest(
+                idpId: 1, profileIndex: 0, segmentIndex: 0, operationId: 1,
+                profileStartTime: 0, profileBasalRate: 1000, profileCarbRatio: 3000,
+                profileTargetBG: 100, profileISF: 2, idpStatusId: 30))  // 31→30
         #expect(base.cargo != mutated.cargo)
         let diffs = zip(base.cargo, mutated.cargo).enumerated().filter { $0.element.0 != $0.element.1 }.map(\.offset)
         #expect(diffs == [16])  // exactly the idpStatusId byte moved

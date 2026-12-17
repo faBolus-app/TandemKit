@@ -3,7 +3,7 @@ import TandemMessages
 
 /// Request constructors must reject out-of-range arguments before any truncating byte-encode helper
 /// can turn them into a different valid command (e.g. percent 65536 silently becoming 0%).
-/// Max-bolus / max-basal floors are 1.0 U (1000 mU), matching pumpX2.
+/// Max-bolus floor is 1.0 U (1000 mU), matching pumpX2; the max-basal floor is 0.2 U/hr, Tandem's Mobi app's.
 @Suite struct RequestArgBoundsTests {
 
     // MARK: - SetTempRateRequest (unconditional — no owner-decision dependency)
@@ -91,8 +91,8 @@ import TandemMessages
     }
 
     @Test func maxBasalLimitRejectsBelowFloor() {
-        #expect(throws: SetMaxBasalLimitRequest.ValidationError.maxHourlyBasalMilliunitsOutOfRange(999)) {
-            _ = try SetMaxBasalLimitRequest(maxHourlyBasalMilliunits: 999)
+        #expect(throws: SetMaxBasalLimitRequest.ValidationError.maxHourlyBasalMilliunitsOutOfRange(199)) {
+            _ = try SetMaxBasalLimitRequest(maxHourlyBasalMilliunits: 199)
         }
     }
 
@@ -104,7 +104,7 @@ import TandemMessages
 
     @Test func maxBasalLimitAcceptsInRangeAndEncodesByteStable() throws {
         let req = try SetMaxBasalLimitRequest(maxHourlyBasalMilliunits: 15000)
-        _ = try SetMaxBasalLimitRequest(maxHourlyBasalMilliunits: 1000)  // floor
+        _ = try SetMaxBasalLimitRequest(maxHourlyBasalMilliunits: 200)  // floor
         #expect(req.cargo == Bytes.toUint32(15000))
     }
 }

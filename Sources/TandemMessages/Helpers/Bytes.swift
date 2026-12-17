@@ -6,6 +6,11 @@ import Foundation
 /// All multi-byte pump cargo values are little-endian. Use these helpers rather than
 /// hand-rolling conversions to avoid endian bugs (matching the upstream guidance).
 public enum Bytes {
+    /// Whether every value fits one unsigned byte (0 to 255), so an encoder can refuse rather than wrap it.
+    static func fitByte(_ values: Int...) -> Bool { values.allSatisfy { (0...0xFF).contains($0) } }
+    /// Whether every value fits an unsigned 16-bit field (0 to 65535).
+    static func fitU16(_ values: Int...) -> Bool { values.allSatisfy { (0...0xFFFF).contains($0) } }
+
 
     // MARK: - Slicing / combining
 

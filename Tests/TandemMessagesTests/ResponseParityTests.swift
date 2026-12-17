@@ -443,7 +443,8 @@ import Testing
         #expect(try #require(try parse(stop, on: .control).message as? StopDexcomCGMSensorSessionResponse).accepted)
         let sensor = try OracleRunner.encode(txId: 37, messageName: "SetSensorTypeResponse", json: "[0, 1]").packets
         let sm = try #require(try parse(sensor, on: .control).message as? SetSensorTypeResponse)
-        #expect(sm.accepted && sm.statusAcknowledgement == 1)
+        // Byte 1 is Tandem's status acknowledgement: 1 is a session active, so the change wasn't made.
+        #expect(sm.status == 0 && sm.statusAcknowledgement == 1 && !sm.accepted)
         let g7 = try OracleRunner.encode(txId: 38, messageName: "SetDexcomG7PairingCodeResponse", json: "[0]").packets
         #expect(try #require(try parse(g7, on: .control).message as? SetDexcomG7PairingCodeResponse).accepted)
     }
