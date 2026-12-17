@@ -69,5 +69,8 @@ import Testing
         var initiate = InitiateBolusRequest()
         initiate.parse([1, 2, 3])
         #expect(initiate.cargo == [1, 2, 3] && initiate.bolusID == 0)
+        var dismiss = DismissNotificationRequest()
+        dismiss.parse([1, 2])
+        #expect(dismiss.notificationId == 0)
     }
 }

@@ -194,9 +194,10 @@ func clearCheck(_ s: BenchSession, kind: NotificationKind, id: Int) async {
     let start = await bitmap()
     say("  before: bit \(id) \(has(start))")
     let before = s.reply(await s.request(HistoryLogStatusRequest()), as: HistoryLogStatusResponse.self)
-    let result = await s.request(
-        DismissNotificationRequest(kind: kind, notificationId: id)!, "DismissNotification(\(kind), \(id))",
-        allowing: .benign, deadline: 30)
+    guard let dismiss = DismissNotificationRequest(kind: kind, notificationId: id) else {
+        return say("  RESULT not sent: notification id \(id) doesn't fit")
+    }
+    let result = await s.request(dismiss, "DismissNotification(\(kind), \(id))", allowing: .benign, deadline: 30)
     if let r = s.reply(result, as: DismissNotificationResponse.self) { say("  dismiss status \(r.status)") }
     var seen: [String] = []
     var waited = 0.0
@@ -272,6 +273,7 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
         let why = s.reply(permitResult, as: BolusPermissionResponse.self).map { "nack reason \($0.nackReasonId)" }
         return say("RESULT permission not granted: \(why ?? verdictText(permitResult))")
     }
+    // The pump's own bolus id, read as 16 bits, so the release and cancel requests below always build (`!`).
     let id = permit.bolusId
     say("  permission granted, bolus id \(id)")
     if case .reply(let reply) = permitResult, reply.unverifiedSignature {
@@ -297,16 +299,21 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     func sendEntries() async -> String? {
         if sendsBg {
             // Never a calibration: that would shift the CGM.
-            let entry = RemoteBgEntryRequest(
-                bg: bg, useForCgmCalibration: false, entryTypeId: 0, sourceId: 1, pumpTimeSecondsSinceBoot: pumpTime,
-                bolusId: id)!
+            guard
+                let entry = RemoteBgEntryRequest(
+                    bg: bg, useForCgmCalibration: false, entryTypeId: 0, sourceId: 1,
+                    pumpTimeSecondsSinceBoot: pumpTime,
+                    bolusId: id)
+            else { return "RemoteBgEntry not built: BG \(bg) or bolus id \(id) doesn't fit" }
             let r = await s.request(entry, allowing: .benign)
             if s.reply(r, as: RemoteBgEntryResponse.self)?.status != 0 { return "RemoteBgEntry \(verdictText(r))" }
         }
         if sendsCarbs {
-            let r = await s.request(
-                RemoteCarbEntryRequest(carbs: carbs, unknown: 1, pumpTimeSecondsSinceBoot: pumpTime, bolusId: id)!,
-                allowing: .benign)
+            guard
+                let entry = RemoteCarbEntryRequest(
+                    carbs: carbs, unknown: 1, pumpTimeSecondsSinceBoot: pumpTime, bolusId: id)
+            else { return "RemoteCarbEntry not built: \(carbs) g or bolus id \(id) doesn't fit" }
+            let r = await s.request(entry, allowing: .benign)
             if s.reply(r, as: RemoteCarbEntryResponse.self)?.status != 0 { return "RemoteCarbEntry \(verdictText(r))" }
         }
         return nil
