@@ -559,7 +559,8 @@ public enum NotSentReason: Sendable, Equatable {
     case signedWriteNotAllowed
     /// The model isn't known, and the message is restricted to some models.
     case identityUnknown
-    /// This pump doesn't support it: per its model, or recorded for this unit and firmware.
+    /// This pump doesn't support it: per its model, or recorded for this unit and firmware. Also a developer
+    /// write that fails Tandem's checks on this pump: its API floor, or FactoryResetB's serial.
     case unsupported
     /// It drew the undefined error code more than the retry budget, so P1's error 0 can't loop: on this
     /// connection with the link up (it sits out the connection), or with the link dropping after it (it

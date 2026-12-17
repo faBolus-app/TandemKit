@@ -34,7 +34,8 @@ import Testing
     /// off; the IBC override's six uint32s (test 1, the percent, the delay); CreateHistoryLog's 322432.
     @Test func eachIsBuiltAsTandemsAppBuildsIt() {
         #expect(
-            FactoryResetBRequest(serialNumber: Self.serial).cargo == [0x3C, 0x55, 0xC3, 0xAA, 0x87, 0xD6, 0x12, 0x00, 0x00])
+            FactoryResetBRequest(serialNumber: Self.serial).cargo
+                == [0x3C, 0x55, 0xC3, 0xAA, 0x87, 0xD6, 0x12, 0x00, 0x00])
         #expect(
             FactoryResetBRequest(serialNumber: Self.serial).cargo
                 == FactoryResetBRequest(key: 0xAAC3553C, serialNumber: Self.serial, enableShelfMode: false).cargo)
@@ -97,7 +98,8 @@ import Testing
     /// FactoryResetB goes only as Tandem's app sends it: its key, shelf mode off.
     @Test func factoryResetBMustBeInTandemsForm() {
         let otherKey = FactoryResetBRequest(key: 12345, serialNumber: Self.serial, enableShelfMode: false)
-        let shelf = FactoryResetBRequest(key: FactoryResetBRequest.tandemKey, serialNumber: Self.serial, enableShelfMode: true)
+        let shelf = FactoryResetBRequest(
+            key: FactoryResetBRequest.tandemKey, serialNumber: Self.serial, enableShelfMode: true)
         for message in [otherKey, shelf, FactoryResetBRequest()] {
             #expect(!SupportMatrix.isAllowedSignedWrite(message, on: .mobi, allowingDeveloperWrites: true))
         }
@@ -161,7 +163,8 @@ struct MobiDeveloperWriteOracleTests {
     }
 
     @Test func theIbcOverrideMatchesTheOracle() throws {
-        let oracle = try oracleSignedPackets("SendTipsControlGenericTestRequest", txId: 92, json: "[1, 50, 10, 0, 0, 0]")
+        let oracle = try oracleSignedPackets(
+            "SendTipsControlGenericTestRequest", txId: 92, json: "[1, 50, 10, 0, 0, 0]")
         let swift = try signedPackets(
             SendTipsControlGenericTestRequest(param1: 1, param2: 50, param3: 10, param4: 0, param5: 0, param6: 0),
             txId: 92)

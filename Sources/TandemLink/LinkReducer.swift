@@ -266,6 +266,12 @@ private final class Step {
         #endif
     }
 
+    /// Whether `message` is a write: signed, or a developer write (CreateHistoryLog is unsigned). A write is
+    /// never a probe, never retried, and its op-77 doesn't end probing.
+    func isWrite(_ message: some Message) -> Bool {
+        message.signed || SupportMatrix.developerWrites.contains(MessageKey(message))
+    }
+
     func submit(_ request: LinkRequest) {
         // Refusals that hold on any link come first, so a call that can never be sent isn't reported
         // as merely not ready.
@@ -313,12 +319,12 @@ private final class Step {
             for: key, unit: identity.unit, model: identity.model, apiVersion: identity.apiVersion)
         if entry.status == .unsupported { return complete(request.id, .notSent(.unsupported)) }
         let untested = entry.status == .untested
-        if untested, !message.signed, connection.probingStopped {
+        if untested, !isWrite(message), connection.probingStopped {
             return complete(request.id, .notSent(.probeStopped))
         }
         let pending = Pending(
             request: request, untested: untested,
-            attemptsLeft: message.signed || SupportMatrix.developerWrites.contains(key) ? 0 : config.readRetries)
+            attemptsLeft: isWrite(message) ? 0 : config.readRetries)
         if jumpsQueue(message) {
             state.connection?.queue.insert(pending, at: 0)
         } else {
@@ -1191,13 +1197,13 @@ private final class Step {
     /// Holds an op-77's verdict for the settle window: nothing else is sent, and a drop inside it is the
     /// pump's answer to this error.
     func settle(after error: ErrorResponse, pending: Pending?, untested: Bool, _ inFlight: InFlight) {
-        if untested && !inFlight.message.signed { stopProbing() }
+        if untested && !isWrite(inFlight.message) { stopProbing() }
         // With a cancel out beside another request, both can draw an op-77 inside one window. The earlier
         // one keeps waiting beside this one, so a drop inside its window still answers it.
         state.connection?.settlingErrors.append(
             ErrorReply(
                 key: MessageKey(inFlight.message), error: error, pending: pending, untested: untested,
-                signed: inFlight.message.signed, settleUntil: now + config.errorSettleWindow,
+                signed: isWrite(inFlight.message), settleUntil: now + config.errorSettleWindow,
                 countsForCommand: !SupportMatrix.isMalfunctionAcknowledgement(inFlight.message)))
         startSettleWindow()
     }
@@ -1212,8 +1218,8 @@ private final class Step {
     func stopProbing() {
         guard let connection = state.connection, !connection.probingStopped else { return }
         state.connection?.probingStopped = true
-        let stopped = connection.queue.filter { $0.untested && !$0.request.message.signed }
-        state.connection?.queue.removeAll { $0.untested && !$0.request.message.signed }
+        let stopped = connection.queue.filter { $0.untested && !isWrite($0.request.message) }
+        state.connection?.queue.removeAll { $0.untested && !isWrite($0.request.message) }
         for pending in stopped { complete(pending.request.id, .notSent(.probeStopped)) }
     }
 
