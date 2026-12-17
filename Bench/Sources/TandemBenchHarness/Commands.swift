@@ -29,6 +29,8 @@ enum Job {
     case bolus(BenchBolusKind, BolusOptions)
     /// A bolus permission held for `seconds` and released, with no bolus: bit 31 (the pump revoking it).
     case permission(seconds: Double)
+    /// SuspendPumping or ResumePumping, on a Mobi (its signed-write table has them; a t:slim's doesn't).
+    case pumping(suspend: Bool)
 }
 
 /// How a bench bolus is sent.
@@ -92,6 +94,8 @@ func runJob(_ s: BenchSession) async {
         await bolus(s, kind: kind, options)
     case .permission(let seconds):
         await permission(s, seconds: seconds)
+    case .pumping(let suspend):
+        await pumping(s, suspend: suspend)
     }
 }
 
@@ -368,19 +372,27 @@ func therapy(_ s: BenchSession, minutes: Double) async {
     repeat {
         if samples > 0 { await s.pause(60) }
         samples += 1
-        // The reads faBolus already sends to a t:slim first: an op-77 on TempRate or an IOB read ends
-        // probing for this connection, and the profile and basal reads would be lost with it.
-        if let p = s.reply(await s.request(CurrentActiveIdpValuesRequest()), as: CurrentActiveIdpValuesResponse.self) {
-            say(
-                "  active profile: carb ratio \(p.currentCarbRatio), target BG \(p.currentTargetBg) (byte 4), "
-                    + "insulin duration \(p.currentInsulinDuration), ISF \(p.currentIsf)")
-        }
+        // On a Mobi every one of these reads is a careful probe, and the first op-77 ends probing for the
+        // connection: the basal and its temp rate first there (what the suspended and temp-rate check reads),
+        // with the temp rate from TempRateStatus, the read Tandem's Mobi app makes, not TempRate. On a t:slim,
+        // the reads faBolus already sends first: an op-77 on TempRate or an IOB read ends probing, and the
+        // profile and basal reads would be lost with it.
+        let mobi = s.model == .mobi
+        if !mobi { await activeProfile(s) }
         if let b = s.reply(await s.request(CurrentBasalStatusRequest()), as: CurrentBasalStatusResponse.self) {
             say(
                 "  basal: profile \(b.profileBasalRate) current \(b.currentBasalRate) (milli-units/h), "
-                    + "modified bitmask \(b.basalModifiedBitmask)")
+                    + "modified bitmask \(b.basalModifiedBitmask) (\(BenchBasalBits.describe(b.basalModifiedBitmask)))")
         }
-        if let t = s.reply(await s.request(TempRateRequest()), as: TempRateResponse.self) {
+        if mobi {
+            if let t = s.reply(await s.request(TempRateStatusRequest()), as: TempRateStatusResponse.self) {
+                say(
+                    "  temp rate status: active \(t.active) id \(t.tempRateId) percent \(t.percentage) "
+                        + "start \(t.startTimeRaw) since reset \(t.secondsSincePumpReset) s duration \(t.durationSeconds) s"
+                )
+            }
+            await activeProfile(s)
+        } else if let t = s.reply(await s.request(TempRateRequest()), as: TempRateResponse.self) {
             say(
                 "  temp rate: active \(t.active) percent \(t.percentage) start \(t.startTimeRaw) duration \(t.duration)"
             )
@@ -393,6 +405,19 @@ func therapy(_ s: BenchSession, minutes: Double) async {
         }
     } while s.link.now < end
     say("RESULT \(samples) sample(s): compare each line with the pump's screens (note them with a NOTE)")
+}
+
+@MainActor
+func activeProfile(_ s: BenchSession) async {
+    profileLine(await s.request(CurrentActiveIdpValuesRequest()))
+}
+
+@MainActor
+func profileLine(_ result: RequestResult) {
+    guard case .reply(let reply) = result, let p = reply.message as? CurrentActiveIdpValuesResponse else { return }
+    say(
+        "  active profile: carb ratio \(p.currentCarbRatio), target BG \(p.currentTargetBg) (byte 4), "
+            + "insulin duration \(p.currentInsulinDuration), ISF \(p.currentIsf)")
 }
 
 enum BenchTherapy {
@@ -459,9 +484,12 @@ func api(_ s: BenchSession) async {
 // MARK: status reads
 
 /// The three status reads the library lists as rejected on P2 from the old app, which recorded a
-/// rejection after any error. Each goes out once; on a pump with no answer of its own recorded, a
-/// class rejection makes it a careful probe, and the first op-77 ends probing for the connection, so a
-/// read after it reports `probeStopped` (run the command again for the rest).
+/// rejection after any error, and CurrentActiveIdpValues beside HomeScreenMirror (Tandem's Mobi app never
+/// sends it, so a Mobi's answer is the question). Each goes out once; on a pump with no answer of its own
+/// recorded, a class rejection makes it a careful probe (on a Mobi, every one of them is), and the first
+/// op-77 ends probing for the connection, so a read after it reports `probeStopped` (run the command again
+/// for the rest). On a Mobi, InsulinStatus is Tandem's InsulinGauge and CurrentBatteryV2 its CurrentBatteryB:
+/// the same opcodes, so the same requests.
 @MainActor
 func statusReads(_ s: BenchSession) async {
     var verdicts: [String] = []
@@ -469,8 +497,9 @@ func statusReads(_ s: BenchSession) async {
     let insulin = await s.request(InsulinStatusRequest())
     if let r = s.reply(insulin, as: InsulinStatusResponse.self) {
         say(
-            "  insulin \(r.currentInsulinAmount) U, fill status \(r.fillStatusId), low threshold \(r.insulinLowAmount) U"
-        )
+            "  insulin \(r.currentInsulinAmount) U, fill status (byte 2) \(r.fillStatusId) "
+                + "(\(r.fillStatus.map { "\($0), as Tandem's Mobi app reads it" } ?? "not a value Tandem's Mobi app names")), "
+                + "low threshold \(r.insulinLowAmount) U")
     }
     verdict("InsulinStatus", insulin)
     let mirror = await s.request(HomeScreenMirrorRequest())
@@ -478,9 +507,14 @@ func statusReads(_ s: BenchSession) async {
         for line in BenchMirror.lines(r.cargo) { say("  mirror \(line)") }
     }
     verdict("HomeScreenMirror", mirror)
+    let idp = await s.request(CurrentActiveIdpValuesRequest())
+    profileLine(idp)
+    verdict("CurrentActiveIdpValues", idp)
     let battery = await s.request(CurrentBatteryV2Request())
     if let r = s.reply(battery, as: CurrentBatteryV2Response.self) {
-        say("  battery \(r.currentBatteryIbc)%, abc \(r.currentBatteryAbc), charging status \(r.chargingStatus)")
+        say(
+            "  battery \(r.currentBatteryIbc)% (byte 1), abc \(r.currentBatteryAbc) (byte 0), "
+                + "charging status \(r.chargingStatus) (byte 2)")
     }
     verdict("CurrentBatteryV2", battery)
     // What's showing, by kind and id: the id `dismiss` and `clearcheck` take.
@@ -528,22 +562,21 @@ func monitor(_ s: BenchSession, poll: Double?, battery: Double, minutes: Double?
         }
         if let poll {
             let reads: [any Message] = [
-                TimeSinceResetRequest(), CurrentBatteryV1Request(), InsulinStatusRequest(),
-                CurrentBasalStatusRequest(), ControlIQIOBRequest(), CurrentEGVGuiDataRequest(), AlertStatusRequest()
+                InsulinStatusRequest(), CurrentBasalStatusRequest(), ControlIQIOBRequest(), CurrentEGVGuiDataRequest(),
+                AlertStatusRequest()
             ]
-            for read in reads {
-                let result = await s.request(read)
-                if let b = s.reply(result, as: CurrentBatteryV1Response.self) {
-                    trend.add(b.batteryPercent, at: s.link.now)
-                }
-            }
+            // TimeSinceReset first: every pump answers it, and on a Mobi the battery and the rest may be careful
+            // probes, where the first op-77 ends probing for the connection.
+            await s.request(TimeSinceResetRequest())
+            if let percent = await batteryPercent(s) { trend.add(percent, at: s.link.now) }
+            for read in reads { await s.request(read) }
             await s.pause(poll)
         } else {
             if now - lastBattery >= battery {
                 lastBattery = now
-                if let b = s.reply(await s.request(CurrentBatteryV1Request()), as: CurrentBatteryV1Response.self) {
-                    trend.add(b.batteryPercent, at: s.link.now)
-                    say("  battery \(b.batteryPercent)%")
+                if let percent = await batteryPercent(s) {
+                    trend.add(percent, at: s.link.now)
+                    say("  battery \(percent)%")
                 }
             }
             await s.pause(5)
@@ -558,4 +591,14 @@ func monitor(_ s: BenchSession, poll: Double?, battery: Double, minutes: Double?
             for line in s.reconnects.summary + s.commsSuspended.summary { say(line) }
         }
     }
+}
+
+/// The battery percent by the read the pump's own app makes: CurrentBatteryV2 (Tandem's CurrentBatteryB) on
+/// a Mobi, CurrentBatteryV1 on a t:slim as before.
+@MainActor
+func batteryPercent(_ s: BenchSession) async -> Int? {
+    if s.model == .mobi {
+        return s.reply(await s.request(CurrentBatteryV2Request()), as: CurrentBatteryV2Response.self)?.batteryPercent
+    }
+    return s.reply(await s.request(CurrentBatteryV1Request()), as: CurrentBatteryV1Response.self)?.batteryPercent
 }

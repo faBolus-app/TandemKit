@@ -1,6 +1,6 @@
 # TandemKit bench command-coverage matrix
 
-_Generated 2026-12-16T00:00:00Z · schema v1 · 642 recorded cells across 3 session config(s)._
+_Generated 2026-12-16T00:00:00Z · schema v1 · 654 recorded cells across 3 session config(s)._
 
 This matrix accumulates ACROSS bench sessions. Each session fills only the cells its hardware config (pump model × firmware × cartridge × CGM) allows; the rest stay `deferred` (coverable later) or `n/a` (another model's matrix). A delivery cell PASSES only when the pump's OWN history-log read-back equals the requested units.
 
@@ -9,18 +9,18 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | state | count |
 |---|---|
 | `pass` | 47 |
-| `gap` | 36 |
-| `notApplicable` | 79 |
+| `gap` | 28 |
+| `notApplicable` | 97 |
 | `deferred` | 73 |
-| `untested` | 153 |
+| `untested` | 149 |
 
 ## Coverage by session config
 
 | model | firmware | command | lane | best | detail |
 |---|---|---|---|---|---|
-| mobi | API 3.8 | `ActivateShelfModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ActivateShelfModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | mobi | API 3.8 | `ActiveAamBitsRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.8 | `AdditionalBolusRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `AdditionalBolusRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | mobi | API 3.8 | `AlarmStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `AlertStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `ApiVersionRequest` | read | • `untested` | exercisable (lane: read) |
@@ -42,20 +42,20 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | mobi | API 3.8 | `CGMStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `CancelBolusRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
 | mobi | API 3.8 | `CentralChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
-| mobi | API 3.8 | `CgmHighLowAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `CgmOutOfRangeAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `CgmRiseFallAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `CgmHighLowAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `CgmOutOfRangeAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `CgmRiseFallAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | mobi | API 3.8 | `CgmStatusV2Request` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `CgmSupportPackageStatusRequest` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
-| mobi | API 3.8 | `ChangeControlIQSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `ChangeTimeDateRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `ChangeControlIQSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `ChangeTimeDateRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
 | mobi | API 3.8 | `CommonSoftwareInfoRequest` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
 | mobi | API 3.8 | `ControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `ControlIQInfoV1Request` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `ControlIQInfoV2Request` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `ControlIQSleepScheduleRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `CreateHistoryLogRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.8 | `CreateIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `CreateIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | mobi | API 3.8 | `CurrentActiveIdpValuesRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `CurrentBasalStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `CurrentBatteryV1Request` | read | • `untested` | exercisable (lane: read) |
@@ -63,18 +63,18 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | mobi | API 3.8 | `CurrentBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `CurrentEGVGuiDataRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `CurrentEgvGuiDataV2Request` | read | ⏳ `deferred` | needs mobi firmware on API ≥ 99.99 |
-| mobi | API 3.8 | `DeleteIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `DisconnectPumpRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `DeleteIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `DisconnectPumpRequest` | signedWrite | 🚫 `gap` | MANUAL — force-disconnects the BLE session — drops the link the sweep needs; owner decides at the bench, never auto-fired |
 | mobi | API 3.8 | `DismissNotificationRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — needs a live notificationId/kind captured from an active alert/CGM-alert/reminder status read first — no safe way to synthesize one without an existing notification |
-| mobi | API 3.8 | `EnterChangeCartridgeModeRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `EnterFillTubingModeRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `ExitChangeCartridgeModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `ExitFillTubingModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `EnterChangeCartridgeModeRequest` | delivery | • `untested` | exercisable (lane: delivery) |
+| mobi | API 3.8 | `EnterFillTubingModeRequest` | delivery | • `untested` | exercisable (lane: delivery) |
+| mobi | API 3.8 | `ExitChangeCartridgeModeRequest` | signedWrite | 🚫 `gap` | restore-half of the EnterChangeCartridgeModeRequest reversible pair — recorded when that pair runs behind the saline gate |
+| mobi | API 3.8 | `ExitFillTubingModeRequest` | signedWrite | 🚫 `gap` | restore-half of the EnterFillTubingModeRequest reversible pair — recorded when that pair runs behind the saline gate |
 | mobi | API 3.8 | `ExtendedBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `ExtendedBolusStatusV2Request` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.8 | `FactoryResetBRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `FactoryResetRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `FillCannulaRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `FactoryResetBRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `FactoryResetRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `FillCannulaRequest` | delivery | • `untested` | exercisable (lane: delivery) |
 | mobi | API 3.8 | `GetG6TransmitterHardwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `GetSavedG7PairingCodeRequest` | read | ➖ `notApplicable` | never sent to a mobi — the link refuses it (the opcode means something else there) |
 | mobi | API 3.8 | `GlobalMaxBolusSettingsRequest` | read | • `untested` | exercisable (lane: read) |
@@ -99,8 +99,8 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | mobi | API 3.8 | `LocalizationRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `MalfunctionStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `NonControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.8 | `PlaySoundRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `PrimeTubingSuspendRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `PlaySoundRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
+| mobi | API 3.8 | `PrimeTubingSuspendRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | mobi | API 3.8 | `ProfileStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `PumpChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
 | mobi | API 3.8 | `PumpFeaturesV1Request` | read | • `untested` | exercisable (lane: read) |
@@ -113,35 +113,36 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | mobi | API 3.8 | `RemindersRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `RemoteBgEntryRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
 | mobi | API 3.8 | `RemoteCarbEntryRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.8 | `RenameIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `ResumePumpingRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `RenameIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `ResumePumpingRequest` | delivery | • `untested` | exercisable (lane: delivery) |
 | mobi | API 3.8 | `SecretMenuRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.8 | `SendTipsControlGenericTestRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetActiveIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetAutoOffAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetBgReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetDexcomG7PairingCodeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetG6TransmitterIdRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetIDPSegmentRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetIDPSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetLowInsulinAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetMaxBasalLimitRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetMaxBolusLimitRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetMissedMealBolusReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetModesRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetPumpAlertSnoozeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetPumpSoundsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetQuickBolusSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetSensorTypeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetSiteChangeReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetSleepScheduleRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `SetTempRateRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `StartDexcomG6SensorSessionRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `StopDexcomCGMSensorSessionRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `StopTempRateRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
-| mobi | API 3.8 | `StreamDataPreflightRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SendTipsControlGenericTestRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetActiveIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetAutoOffAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetBgReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetDexcomG7PairingCodeRequest` | signedWrite | 🚫 `gap` | MANUAL — changes the G7 pairing code — disrupts the sensor pairing; owner decides at the bench, never auto-fired |
+| mobi | API 3.8 | `SetG6TransmitterIdRequest` | signedWrite | 🚫 `gap` | MANUAL — changes the paired CGM transmitter id — disrupts the sensor pairing; owner decides at the bench, never auto-fired |
+| mobi | API 3.8 | `SetIDPSegmentRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetIDPSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetLowInsulinAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetMaxBasalLimitRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetMaxBolusLimitRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetMissedMealBolusReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetModesRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetPumpAlertSnoozeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetPumpSoundsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetQuickBolusSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetSensorTypeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetSiteChangeReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetSleepScheduleRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SetTempRateRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `SnoozeSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| mobi | API 3.8 | `StartDexcomG6SensorSessionRequest` | signedWrite | 🚫 `gap` | MANUAL — starts a CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired |
+| mobi | API 3.8 | `StopDexcomCGMSensorSessionRequest` | signedWrite | 🚫 `gap` | MANUAL — stops the CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired |
+| mobi | API 3.8 | `StopTempRateRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `StreamDataPreflightRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | mobi | API 3.8 | `StreamDataReadinessRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.8 | `SuspendPumpingRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's eight allowed signed writes |
+| mobi | API 3.8 | `SuspendPumpingRequest` | delivery | • `untested` | exercisable (lane: delivery) |
 | mobi | API 3.8 | `TempRateRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `TempRateStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `TimeSinceResetRequest` | read | • `untested` | exercisable (lane: read) |
@@ -281,9 +282,9 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | tslim | API 2.5 | `TimeSinceResetRequest` | read | ✅ `pass` | typed response parsed this session |
 | tslim | API 2.5 | `UnknownMobiOpcode110Request` | read | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
 | tslim | API 2.5 | `UserInteractionRequest` | signedWrite | ⏳ `deferred` | bench-observed op-77 reject on tslim API ≤ 2.5 — deferred pending a firmware that accepts it (op-77 rejects observed on the tslim API 2.5 saline bench, 2026-08-23 (T-1 runs 1–4)) |
-| tslim | API 3.4 | `ActivateShelfModeRequest` | signedWrite | 🚫 `gap` | MANUAL — activates shelf/storage mode — takes the pump offline; owner decides at the bench, never auto-fired |
+| tslim | API 3.4 | `ActivateShelfModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `ActiveAamBitsRequest` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 3.5 |
-| tslim | API 3.4 | `AdditionalBolusRequest` | delivery | • `untested` | exercisable (lane: delivery) |
+| tslim | API 3.4 | `AdditionalBolusRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `AlarmStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `AlertStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `ApiVersionRequest` | read | • `untested` | exercisable (lane: read) |
@@ -296,27 +297,29 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | tslim | API 3.4 | `BolusPermissionChangeReasonRequest` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 99.99 |
 | tslim | API 3.4 | `BolusPermissionReleaseRequest` | signedWrite | 🚫 `gap` | restore-half of the BolusPermissionRequest reversible pair — recorded when that pair runs behind the saline gate |
 | tslim | API 3.4 | `BolusPermissionRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
+| tslim | API 3.4 | `CGMAlertStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CGMGlucoseAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CGMHardwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CGMOORAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CGMRateAlertSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| tslim | API 3.4 | `CGMStatusCRequest` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 3.8 |
 | tslim | API 3.4 | `CGMStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CancelBolusRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
 | tslim | API 3.4 | `CentralChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
-| tslim | API 3.4 | `CgmHighLowAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `CgmOutOfRangeAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `CgmRiseFallAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `CgmStatusV2Request` | read | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
+| tslim | API 3.4 | `CgmHighLowAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `CgmOutOfRangeAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `CgmRiseFallAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `CgmStatusV2Request` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CgmSupportPackageStatusRequest` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 99.99 |
-| tslim | API 3.4 | `ChangeControlIQSettingsRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `ChangeTimeDateRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
+| tslim | API 3.4 | `ChangeControlIQSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `ChangeTimeDateRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `CommonSoftwareInfoRequest` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 99.99 |
 | tslim | API 3.4 | `ControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `ControlIQInfoV1Request` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `ControlIQInfoV2Request` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `ControlIQSleepScheduleRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CreateHistoryLogRequest` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `CreateIDPRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
+| tslim | API 3.4 | `CreateIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `CurrentActiveIdpValuesRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CurrentBasalStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CurrentBatteryV1Request` | read | • `untested` | exercisable (lane: read) |
@@ -324,26 +327,27 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | tslim | API 3.4 | `CurrentBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CurrentEGVGuiDataRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CurrentEgvGuiDataV2Request` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 99.99 |
-| tslim | API 3.4 | `DeleteIDPRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `DisconnectPumpRequest` | signedWrite | ⏳ `deferred` | needs tslim firmware on API ≥ 3.5 |
-| tslim | API 3.4 | `EnterChangeCartridgeModeRequest` | delivery | • `untested` | exercisable (lane: delivery) |
-| tslim | API 3.4 | `EnterFillTubingModeRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `ExitChangeCartridgeModeRequest` | signedWrite | 🚫 `gap` | restore-half of the EnterChangeCartridgeModeRequest reversible pair — recorded when that pair runs behind the saline gate |
-| tslim | API 3.4 | `ExitFillTubingModeRequest` | signedWrite | 🚫 `gap` | restore-half of the EnterFillTubingModeRequest reversible pair — recorded when that pair runs behind the saline gate |
+| tslim | API 3.4 | `DeleteIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `DisconnectPumpRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `DismissNotificationRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — needs a live notificationId/kind captured from an active alert/CGM-alert/reminder status read first — no safe way to synthesize one without an existing notification |
+| tslim | API 3.4 | `EnterChangeCartridgeModeRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `EnterFillTubingModeRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `ExitChangeCartridgeModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `ExitFillTubingModeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `ExtendedBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `ExtendedBolusStatusV2Request` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `FactoryResetBRequest` | signedWrite | 🚫 `gap` | MANUAL — ERASES the pump to factory state (B variant) — irreversible; owner decides at the bench, never auto-fired |
-| tslim | API 3.4 | `FactoryResetRequest` | signedWrite | 🚫 `gap` | MANUAL — ERASES the pump to factory state — irreversible; owner decides at the bench, never auto-fired |
-| tslim | API 3.4 | `FillCannulaRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
+| tslim | API 3.4 | `FactoryResetBRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `FactoryResetRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `FillCannulaRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `GetG6TransmitterHardwareInfoRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `GetSavedG7PairingCodeRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `GlobalMaxBolusSettingsRequest` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `HighestAamRequest` | read | • `untested` | exercisable (lane: read) |
+| tslim | API 3.4 | `HighestAamRequest` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 3.5 |
 | tslim | API 3.4 | `HistoryLogRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `HistoryLogStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `HomeScreenMirrorRequest` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `IDPSegmentRequest` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `IDPSettingsRequest` | read | • `untested` | exercisable (lane: read) |
+| tslim | API 3.4 | `IDPSegmentRequest` | read | ⏳ `deferred` | needs a profile ID from a ProfileStatus reply — the generic sweep can't build it |
+| tslim | API 3.4 | `IDPSettingsRequest` | read | ⏳ `deferred` | needs a profile ID from a ProfileStatus reply — the generic sweep can't build it |
 | tslim | API 3.4 | `InitiateBolusRequest` | delivery | • `untested` | exercisable (lane: delivery) |
 | tslim | API 3.4 | `InsulinStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `Jpake1aRequest` | pairing | • `untested` | exercisable (lane: pairing) |
@@ -354,13 +358,13 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | tslim | API 3.4 | `LastBGRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `LastBolusStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `LastBolusStatusV2Request` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `LastBolusStatusV3Request` | read | ⏳ `deferred` | needs tslim firmware on API ≥ 3.5 |
+| tslim | API 3.4 | `LastBolusStatusV3Request` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `LoadStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `LocalizationRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `MalfunctionStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `NonControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `PlaySoundRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `PrimeTubingSuspendRequest` | signedWrite | 🚫 `gap` | context step inside the EnterFillTubingModeRequest workflow — recorded when that (saline-gated) workflow runs |
+| tslim | API 3.4 | `PlaySoundRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `PrimeTubingSuspendRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `ProfileStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `PumpChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
 | tslim | API 3.4 | `PumpFeaturesV1Request` | read | • `untested` | exercisable (lane: read) |
@@ -369,38 +373,40 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | tslim | API 3.4 | `PumpSettingsRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `PumpVersionBRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `PumpVersionRequest` | read | • `untested` | exercisable (lane: read) |
+| tslim | API 3.4 | `ReminderStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `RemindersRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `RemoteBgEntryRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
 | tslim | API 3.4 | `RemoteCarbEntryRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `RenameIDPRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `ResumePumpingRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
+| tslim | API 3.4 | `RenameIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `ResumePumpingRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `SecretMenuRequest` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `SendTipsControlGenericTestRequest` | signedWrite | 🚫 `gap` | MANUAL — undocumented internal test op — effect unknown; owner decides at the bench, never auto-fired |
-| tslim | API 3.4 | `SetActiveIDPRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `SetAutoOffAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `SetBgReminderRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — Reminders exposes only the high/low BG thresholds, NOT the per-reminder enabled/minutes/type the write sets, so a no-op cannot be verified for the functional fields |
-| tslim | API 3.4 | `SetDexcomG7PairingCodeRequest` | signedWrite | 🚫 `gap` | MANUAL — changes the G7 pairing code — disrupts the sensor pairing; owner decides at the bench, never auto-fired |
-| tslim | API 3.4 | `SetG6TransmitterIdRequest` | signedWrite | ⏳ `deferred` | needs tslim firmware on API ≥ 3.5 |
-| tslim | API 3.4 | `SetIDPSegmentRequest` | signedWrite | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `SetIDPSettingsRequest` | signedWrite | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `SetLowInsulinAlertRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `SetMaxBasalLimitRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `SetMaxBolusLimitRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `SetMissedMealBolusReminderRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — Reminders exposes none of this write's fields (index/enabled/window/days), so a no-op cannot be verified |
-| tslim | API 3.4 | `SetModesRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `SetPumpAlertSnoozeRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — no read-back exposes the snooze enabled/duration setting, so it is genuinely unrecoverable — cannot be made a verifiable no-op |
-| tslim | API 3.4 | `SetPumpSoundsRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| tslim | API 3.4 | `SetQuickBolusSettingsRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — the write's 5-byte increment `magic` must EXACTLY match a known QuickBolusIncrement enum and the modeRaw↔magic mapping is not exposed by PumpGlobals; no change-bitmask to guarantee a no-op — echoing could alter the increment |
-| tslim | API 3.4 | `SetSensorTypeRequest` | signedWrite | 🚫 `gap` | MANUAL — switches the CGM sensor type — disrupts the active sensor; owner decides at the bench, never auto-fired |
-| tslim | API 3.4 | `SetSiteChangeReminderRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — Reminders exposes only siteChangeDays, NOT the write's enable/timeOfDay, so a no-op cannot be verified |
-| tslim | API 3.4 | `SetSleepScheduleRequest` | signedWrite | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `SetTempRateRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `StartDexcomG6SensorSessionRequest` | signedWrite | 🚫 `gap` | MANUAL — starts a CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired |
-| tslim | API 3.4 | `StopDexcomCGMSensorSessionRequest` | signedWrite | 🚫 `gap` | MANUAL — stops the CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired |
-| tslim | API 3.4 | `StopTempRateRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
-| tslim | API 3.4 | `StreamDataPreflightRequest` | signedWrite | ⏳ `deferred` | needs tslim firmware on API ≥ 99.99 |
+| tslim | API 3.4 | `SendTipsControlGenericTestRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetActiveIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetAutoOffAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetBgReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetDexcomG7PairingCodeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetG6TransmitterIdRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetIDPSegmentRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetIDPSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetLowInsulinAlertRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetMaxBasalLimitRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetMaxBolusLimitRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetMissedMealBolusReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetModesRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetPumpAlertSnoozeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetPumpSoundsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetQuickBolusSettingsRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetSensorTypeRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetSiteChangeReminderRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetSleepScheduleRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SetTempRateRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `SnoozeSettingsRequest` | read | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
+| tslim | API 3.4 | `StartDexcomG6SensorSessionRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `StopDexcomCGMSensorSessionRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `StopTempRateRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| tslim | API 3.4 | `StreamDataPreflightRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `StreamDataReadinessRequest` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `SuspendPumpingRequest` | delivery | ➖ `notApplicable` | model-restricted to mobi — covered in a mobi session |
+| tslim | API 3.4 | `SuspendPumpingRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `TempRateRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `TempRateStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `TimeSinceResetRequest` | read | • `untested` | exercisable (lane: read) |
@@ -433,10 +439,13 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `TempRateStatusRequest` (tslim/API 2.5, deferred)
   - `UserInteractionRequest` (tslim/API 2.5, deferred)
 - **exercisable (lane: delivery)**
-  - `AdditionalBolusRequest` (tslim/API 3.4, untested)
-  - `EnterChangeCartridgeModeRequest` (tslim/API 3.4, untested)
+  - `EnterChangeCartridgeModeRequest` (mobi/API 3.8, untested)
+  - `EnterFillTubingModeRequest` (mobi/API 3.8, untested)
+  - `FillCannulaRequest` (mobi/API 3.8, untested)
   - `InitiateBolusRequest` (mobi/API 3.8, untested)
   - `InitiateBolusRequest` (tslim/API 3.4, untested)
+  - `ResumePumpingRequest` (mobi/API 3.8, untested)
+  - `SuspendPumpingRequest` (mobi/API 3.8, untested)
 - **exercisable (lane: pairing)**
   - `Jpake1aRequest` (mobi/API 3.8, untested)
   - `Jpake1aRequest` (tslim/API 3.4, untested)
@@ -469,6 +478,7 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `BolusCalcDataSnapshotRequest` (mobi/API 3.8, untested)
   - `BolusCalcDataSnapshotRequest` (tslim/API 3.4, untested)
   - `CGMAlertStatusRequest` (mobi/API 3.8, untested)
+  - `CGMAlertStatusRequest` (tslim/API 3.4, untested)
   - `CGMGlucoseAlertSettingsRequest` (mobi/API 3.8, untested)
   - `CGMGlucoseAlertSettingsRequest` (tslim/API 3.4, untested)
   - `CGMHardwareInfoRequest` (mobi/API 3.8, untested)
@@ -481,6 +491,7 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `CGMStatusRequest` (mobi/API 3.8, untested)
   - `CGMStatusRequest` (tslim/API 3.4, untested)
   - `CgmStatusV2Request` (mobi/API 3.8, untested)
+  - `CgmStatusV2Request` (tslim/API 3.4, untested)
   - `ControlIQIOBRequest` (mobi/API 3.8, untested)
   - `ControlIQIOBRequest` (tslim/API 3.4, untested)
   - `ControlIQInfoV1Request` (mobi/API 3.8, untested)
@@ -513,15 +524,12 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `GlobalMaxBolusSettingsRequest` (mobi/API 3.8, untested)
   - `GlobalMaxBolusSettingsRequest` (tslim/API 3.4, untested)
   - `HighestAamRequest` (mobi/API 3.8, untested)
-  - `HighestAamRequest` (tslim/API 3.4, untested)
   - `HistoryLogRequest` (mobi/API 3.8, untested)
   - `HistoryLogRequest` (tslim/API 3.4, untested)
   - `HistoryLogStatusRequest` (mobi/API 3.8, untested)
   - `HistoryLogStatusRequest` (tslim/API 3.4, untested)
   - `HomeScreenMirrorRequest` (mobi/API 3.8, untested)
   - `HomeScreenMirrorRequest` (tslim/API 3.4, untested)
-  - `IDPSegmentRequest` (tslim/API 3.4, untested)
-  - `IDPSettingsRequest` (tslim/API 3.4, untested)
   - `InsulinStatusRequest` (mobi/API 3.8, untested)
   - `InsulinStatusRequest` (tslim/API 3.4, untested)
   - `LastBGRequest` (mobi/API 3.8, untested)
@@ -531,6 +539,7 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `LastBolusStatusV2Request` (mobi/API 3.8, untested)
   - `LastBolusStatusV2Request` (tslim/API 3.4, untested)
   - `LastBolusStatusV3Request` (mobi/API 3.8, untested)
+  - `LastBolusStatusV3Request` (tslim/API 3.4, untested)
   - `LoadStatusRequest` (mobi/API 3.8, untested)
   - `LoadStatusRequest` (tslim/API 3.4, untested)
   - `LocalizationRequest` (mobi/API 3.8, untested)
@@ -554,10 +563,12 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `PumpVersionRequest` (mobi/API 3.8, untested)
   - `PumpVersionRequest` (tslim/API 3.4, untested)
   - `ReminderStatusRequest` (mobi/API 3.8, untested)
+  - `ReminderStatusRequest` (tslim/API 3.4, untested)
   - `RemindersRequest` (mobi/API 3.8, untested)
   - `RemindersRequest` (tslim/API 3.4, untested)
   - `SecretMenuRequest` (mobi/API 3.8, untested)
   - `SecretMenuRequest` (tslim/API 3.4, untested)
+  - `SnoozeSettingsRequest` (mobi/API 3.8, untested)
   - `StreamDataReadinessRequest` (mobi/API 3.8, untested)
   - `StreamDataReadinessRequest` (tslim/API 3.4, untested)
   - `TempRateRequest` (mobi/API 3.8, untested)
@@ -572,21 +583,12 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `BolusPermissionRequest` (tslim/API 3.4, untested)
   - `CancelBolusRequest` (mobi/API 3.8, untested)
   - `CancelBolusRequest` (tslim/API 3.4, untested)
-  - `CgmHighLowAlertRequest` (tslim/API 3.4, untested)
-  - `CgmOutOfRangeAlertRequest` (tslim/API 3.4, untested)
-  - `CgmRiseFallAlertRequest` (tslim/API 3.4, untested)
-  - `ChangeControlIQSettingsRequest` (tslim/API 3.4, untested)
-  - `ChangeTimeDateRequest` (tslim/API 3.4, untested)
-  - `PlaySoundRequest` (tslim/API 3.4, untested)
+  - `ChangeTimeDateRequest` (mobi/API 3.8, untested)
+  - `PlaySoundRequest` (mobi/API 3.8, untested)
   - `RemoteBgEntryRequest` (mobi/API 3.8, untested)
   - `RemoteBgEntryRequest` (tslim/API 3.4, untested)
   - `RemoteCarbEntryRequest` (mobi/API 3.8, untested)
   - `RemoteCarbEntryRequest` (tslim/API 3.4, untested)
-  - `SetAutoOffAlertRequest` (tslim/API 3.4, untested)
-  - `SetLowInsulinAlertRequest` (tslim/API 3.4, untested)
-  - `SetMaxBasalLimitRequest` (tslim/API 3.4, untested)
-  - `SetMaxBolusLimitRequest` (tslim/API 3.4, untested)
-  - `SetPumpSoundsRequest` (tslim/API 3.4, untested)
   - `UserInteractionRequest` (mobi/API 3.8, untested)
   - `UserInteractionRequest` (tslim/API 3.4, untested)
 - **needs a CGM-present session (PUMP_CGM_PRESENT=1)**
@@ -612,7 +614,9 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `PumpChallengeRequest` (tslim/API 3.4, deferred)
 - **needs a profile ID from a ProfileStatus reply — the generic sweep can't build it**
   - `IDPSegmentRequest` (mobi/API 3.8, deferred)
+  - `IDPSegmentRequest` (tslim/API 3.4, deferred)
   - `IDPSettingsRequest` (mobi/API 3.8, deferred)
+  - `IDPSettingsRequest` (tslim/API 3.4, deferred)
 - **needs a session on API ≥ 3.2 (JPAKE firmware)**
   - `Jpake1aRequest` (tslim/API 2.5, deferred)
   - `Jpake1bRequest` (tslim/API 2.5, deferred)
@@ -628,11 +632,11 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `ActiveAamBitsRequest` (tslim/API 2.5, deferred)
   - `ActiveAamBitsRequest` (tslim/API 3.4, deferred)
   - `DisconnectPumpRequest` (tslim/API 2.5, deferred)
-  - `DisconnectPumpRequest` (tslim/API 3.4, deferred)
+  - `HighestAamRequest` (tslim/API 3.4, deferred)
   - `LastBolusStatusV3Request` (tslim/API 2.5, deferred)
-  - `LastBolusStatusV3Request` (tslim/API 3.4, deferred)
   - `SetG6TransmitterIdRequest` (tslim/API 2.5, deferred)
-  - `SetG6TransmitterIdRequest` (tslim/API 3.4, deferred)
+- **needs tslim firmware on API ≥ 3.8**
+  - `CGMStatusCRequest` (tslim/API 3.4, deferred)
 - **needs tslim firmware on API ≥ 99.99**
   - `BolusPermissionChangeReasonRequest` (tslim/API 2.5, deferred)
   - `BolusPermissionChangeReasonRequest` (tslim/API 3.4, deferred)
@@ -643,7 +647,6 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `CurrentEgvGuiDataV2Request` (tslim/API 2.5, deferred)
   - `CurrentEgvGuiDataV2Request` (tslim/API 3.4, deferred)
   - `StreamDataPreflightRequest` (tslim/API 2.5, deferred)
-  - `StreamDataPreflightRequest` (tslim/API 3.4, deferred)
 - **no-CGM probe: send rejected/dropped this session (op-77 or link drop) — deferred, not a hard fail**
   - `GetG6TransmitterHardwareInfoRequest·no-cgm-probe` (tslim/API 2.5, deferred)
   - `GetSavedG7PairingCodeRequest·no-cgm-probe` (tslim/API 2.5, deferred)
@@ -656,55 +659,49 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 
 - **MANUAL — ERASES the pump to factory state (B variant) — irreversible; owner decides at the bench, never auto-fired**
   - `FactoryResetBRequest` (tslim/API 2.5)
-  - `FactoryResetBRequest` (tslim/API 3.4)
 - **MANUAL — ERASES the pump to factory state — irreversible; owner decides at the bench, never auto-fired**
   - `FactoryResetRequest` (tslim/API 2.5)
-  - `FactoryResetRequest` (tslim/API 3.4)
 - **MANUAL — activates shelf/storage mode — takes the pump offline; owner decides at the bench, never auto-fired**
   - `ActivateShelfModeRequest` (tslim/API 2.5)
-  - `ActivateShelfModeRequest` (tslim/API 3.4)
 - **MANUAL — changes the G7 pairing code — disrupts the sensor pairing; owner decides at the bench, never auto-fired**
+  - `SetDexcomG7PairingCodeRequest` (mobi/API 3.8)
   - `SetDexcomG7PairingCodeRequest` (tslim/API 2.5)
-  - `SetDexcomG7PairingCodeRequest` (tslim/API 3.4)
+- **MANUAL — changes the paired CGM transmitter id — disrupts the sensor pairing; owner decides at the bench, never auto-fired**
+  - `SetG6TransmitterIdRequest` (mobi/API 3.8)
+- **MANUAL — force-disconnects the BLE session — drops the link the sweep needs; owner decides at the bench, never auto-fired**
+  - `DisconnectPumpRequest` (mobi/API 3.8)
 - **MANUAL — starts a CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired**
+  - `StartDexcomG6SensorSessionRequest` (mobi/API 3.8)
   - `StartDexcomG6SensorSessionRequest` (tslim/API 2.5)
-  - `StartDexcomG6SensorSessionRequest` (tslim/API 3.4)
 - **MANUAL — stops the CGM sensor session — disrupts an in-progress sensor; owner decides at the bench, never auto-fired**
+  - `StopDexcomCGMSensorSessionRequest` (mobi/API 3.8)
   - `StopDexcomCGMSensorSessionRequest` (tslim/API 2.5)
-  - `StopDexcomCGMSensorSessionRequest` (tslim/API 3.4)
 - **MANUAL — switches the CGM sensor type — disrupts the active sensor; owner decides at the bench, never auto-fired**
   - `SetSensorTypeRequest` (tslim/API 2.5)
-  - `SetSensorTypeRequest` (tslim/API 3.4)
 - **MANUAL — undocumented internal test op — effect unknown; owner decides at the bench, never auto-fired**
   - `SendTipsControlGenericTestRequest` (tslim/API 2.5)
-  - `SendTipsControlGenericTestRequest` (tslim/API 3.4)
 - **context step inside the EnterFillTubingModeRequest workflow — recorded when that (saline-gated) workflow runs**
   - `PrimeTubingSuspendRequest` (tslim/API 2.5)
-  - `PrimeTubingSuspendRequest` (tslim/API 3.4)
 - **restore-half of the BolusPermissionRequest reversible pair — recorded when that pair runs behind the saline gate**
   - `BolusPermissionReleaseRequest` (mobi/API 3.8)
   - `BolusPermissionReleaseRequest` (tslim/API 2.5)
   - `BolusPermissionReleaseRequest` (tslim/API 3.4)
 - **restore-half of the EnterChangeCartridgeModeRequest reversible pair — recorded when that pair runs behind the saline gate**
+  - `ExitChangeCartridgeModeRequest` (mobi/API 3.8)
   - `ExitChangeCartridgeModeRequest` (tslim/API 2.5)
-  - `ExitChangeCartridgeModeRequest` (tslim/API 3.4)
 - **restore-half of the EnterFillTubingModeRequest reversible pair — recorded when that pair runs behind the saline gate**
+  - `ExitFillTubingModeRequest` (mobi/API 3.8)
   - `ExitFillTubingModeRequest` (tslim/API 2.5)
-  - `ExitFillTubingModeRequest` (tslim/API 3.4)
 - **reversible affordance pending — Reminders exposes none of this write's fields (index/enabled/window/days), so a no-op cannot be verified**
   - `SetMissedMealBolusReminderRequest` (tslim/API 2.5)
-  - `SetMissedMealBolusReminderRequest` (tslim/API 3.4)
 - **reversible affordance pending — Reminders exposes only siteChangeDays, NOT the write's enable/timeOfDay, so a no-op cannot be verified**
   - `SetSiteChangeReminderRequest` (tslim/API 2.5)
-  - `SetSiteChangeReminderRequest` (tslim/API 3.4)
 - **reversible affordance pending — Reminders exposes only the high/low BG thresholds, NOT the per-reminder enabled/minutes/type the write sets, so a no-op cannot be verified for the functional fields**
   - `SetBgReminderRequest` (tslim/API 2.5)
-  - `SetBgReminderRequest` (tslim/API 3.4)
 - **reversible affordance pending — needs a live notificationId/kind captured from an active alert/CGM-alert/reminder status read first — no safe way to synthesize one without an existing notification**
   - `DismissNotificationRequest` (mobi/API 3.8)
+  - `DismissNotificationRequest` (tslim/API 3.4)
 - **reversible affordance pending — no read-back exposes the snooze enabled/duration setting, so it is genuinely unrecoverable — cannot be made a verifiable no-op**
   - `SetPumpAlertSnoozeRequest` (tslim/API 2.5)
-  - `SetPumpAlertSnoozeRequest` (tslim/API 3.4)
 - **reversible affordance pending — the write's 5-byte increment `magic` must EXACTLY match a known QuickBolusIncrement enum and the modeRaw↔magic mapping is not exposed by PumpGlobals; no change-bitmask to guarantee a no-op — echoing could alter the increment**
   - `SetQuickBolusSettingsRequest` (tslim/API 2.5)
-  - `SetQuickBolusSettingsRequest` (tslim/API 3.4)

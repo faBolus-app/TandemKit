@@ -6,7 +6,7 @@ package's library products and adds:
 | Target | What it is |
 | --- | --- |
 | `TandemBench` | Bench session planning, the command-coverage matrix, the bench-bolus planner and the decoders the harness prints with. |
-| `TandemBenchHarness` | The bench CLI against a real pump, on the app's `PumpConnection`: the read-only diagnostics, `monitor` and `dismiss`. |
+| `TandemBenchHarness` | The bench CLI against a real t:slim X2 or Mobi, on the app's `PumpConnection`: the read-only diagnostics, `monitor`, `dismiss`, and the bench writes. |
 | `TandemBenchTests` | Unit tests for the planner, the matrix and the harness's decoders (no hardware). |
 
 ## Running it
@@ -43,15 +43,15 @@ the pump needn't be in pairing mode again. Delete the file to pair afresh.
 
 | Command | What it reads or does |
 | --- | --- |
-| `scan` | Lists pumps in pairing range. |
+| `scan` | Lists pumps in pairing range, each with Tandem's manufacturer data byte by byte: the authentication byte, the pump-type nibble, the state nibble and, on a Mobi, the pairing step (0x11 on the charging pad, 0x12 after the double-press). |
 | `api` | The API version and the pump's software versions. |
 | `features [all\|legacy\|N..]` | The PumpFeaturesV2 sets by index (main, control and Dexcom by default; `all` adds the rest), every set bit by its pumpX2 name, and main-set bits 28 (`BLE_PUMP_CONTROL_SUPPORTED`) and 10 (`CONTROL_IQ_SUPPORTED`) called out. Below API 2.5, the legacy PumpFeaturesV1. |
 | `history [status\|anchor\|oldest\|cap..]` | The log's oldest and newest sequence numbers, which end of a page `startLog` names, and whether a page of 251-255 records is cut at 250. |
 | `snapshot [samples] [seconds]` | The bolus-calculator snapshot byte by byte, and where the CGM reading and its timestamp sit in the bytes pumpX2 doesn't decode; then ControlIQIOB, to compare with the snapshot's IOB. |
 | `cgm [minutes]` | The home-screen icons byte by byte (CGM alert, basal, bolus, Control-IQ state), the EGV status, the CGM session, and CGM status B (the session's time left and the grace flag). |
-| `therapy [minutes]` | CurrentBasalStatus, TempRate, ControlIQIOB and NonControlIQIOB (with the time left), and the active profile's values (the target BG at byte 4), once a minute. |
-| `statusreads` | InsulinStatus, HomeScreenMirror and CurrentBatteryV2, once each, then the reminders, alerts, alarms and CGM alerts showing, by id (the id `dismiss` and `clearcheck` take). |
-| `lastbolus` | LastBolusStatus forms C (0xBA), B and A. Form C goes through a bench copy without the library's Mobi tag, so the link probes it on a t:slim. |
+| `therapy [minutes]` | CurrentBasalStatus (byte 8 bit by bit), the temp rate, ControlIQIOB and NonControlIQIOB (with the time left), and the active profile's values (the target BG at byte 4), once a minute. On a Mobi the basal and TempRateStatus (percent and time) come first, the read Tandem's Mobi app makes for a temp rate; on a t:slim, TempRate. |
+| `statusreads` | InsulinStatus (byte 2, the fill status, by the names Tandem's Mobi app gives it), HomeScreenMirror, CurrentActiveIdpValues and CurrentBatteryV2 (bytes 0 to 2), once each, then the reminders, alerts, alarms and CGM alerts showing, by id (the id `dismiss` and `clearcheck` take). On a Mobi these are Tandem's InsulinGauge and CurrentBatteryB, on the same opcodes. |
+| `lastbolus` | LastBolusStatus forms C (0xBA), B and A. A Mobi is on record answering C; whether a t:slim does is what the read shows. |
 | `monitor [--poll S\|off] [--battery S] [--minutes M]` | Holds the link and reads status every S seconds, or with `off` only the battery. Logs every drop, every reconnect's timing, every pump notice (and the pump clock after a time-change notice), the battery trend and the request rate. The 24-hour hold check, the range edge and the battery cost of a held link. |
 | `notices [minutes]` | `monitor --poll off`: the pump's notices with nothing else on the link, for notice bit 19. |
 | `dismiss [--chunk 18] <kind> <id>` | Dismisses one pump notification once the link has held. `--chunk` re-cuts the control write's packets at that size in the bench transport, for the chunk-size check. |
@@ -61,7 +61,9 @@ The bench writes and the bench bolus check the pump's serial number before anyth
 | Command | What it sends |
 | --- | --- |
 | `userinteraction` | One UserInteractionRequest (API 3.0 and up), then 60 s of notices. Needs `PUMP_BENCH_WRITES=1`. |
-| `permission [seconds]` | One BolusPermission, held that long (default 120 s) and released, with no carb or BG entry and no InitiateBolus: whether the pump revokes it (notice bit 31) when it lapses or when its own bolus screen opens. Needs `PUMP_BENCH_WRITES=1`. |
+| `permission [seconds]` | One BolusPermission, held that long (default 120 s) and released, with no carb or BG entry and no InitiateBolus: whether the pump revokes it (notice bit 31) when it lapses or when its own bolus screen opens, and on bit 31 why (BolusPermissionChangeReason, op 168/169, a careful probe on a pump that hasn't answered it). Needs `PUMP_BENCH_WRITES=1`. |
+| `suspend` | A Mobi only: one SuspendPumping, with CurrentBasalStatus before and 5 s after. Refused while a bolus is active. Needs `PUMP_BENCH_WRITES=1`. |
+| `resume` | A Mobi only: one ResumePumping, the same. The basal starts again, so it also needs `PUMP_SALINE_ATTESTED=1`. |
 | `settime [--plus5]` | ChangeTimeDate with the pump's own time (a no-op), then with `--plus5` five minutes on and back; reads the clock back and the history. Needs `PUMP_BENCH_WRITES=1`. |
 | `clearcheck <kind> <id>` | One DismissNotification, then the notification's bit at 2, 30 and 120 s, and the history records since. |
 | `bolus <units\|carb\|correction\|cancel>` | One bolus, 0.05 U; `--units` (0.05 to 1 U, in 0.05 U steps) only for one stopped as it starts, `cancel` or `--drop accepted`, with `--bg` 20 to 600, through BolusPermission, the carb or BG entry, InitiateBolus (60 s deadline) and, for `cancel`, CancelBolus; then follows it and reads LastBolusStatus and the history. Saline only (`PUMP_SALINE_ATTESTED=1`: a saline cartridge, tubing into a container, on no one), or `--no-cartridge` for the pump's refusal (`PUMP_NO_CARTRIDGE_ATTESTED=1`, and the pump has to report an empty reservoir). At most 12 an hour; a bolus whose outcome isn't settled blocks the next until `bolus settle`. The log is `~/.tandemkit-bench/bench-boluses.json`. |
@@ -70,18 +72,48 @@ The bench writes and the bench bolus check the pump's serial number before anyth
 | `bolus cancel --once-delivering` | The cancel waits until the pump reports the bolus delivering (status 1). A plain cancel lands in the ~15 s of status 2, before anything moves; this one stops a bolus part way. Up to 40 s, then it cancels anyway. |
 
 ChangeTimeDate is outside the t:slim's allowed signed writes (a Mobi's own table has it). The bench
-builds TandemKit with the `BenchWrites` trait, which adds exactly that one; an app's dependency names
-no trait, so its build has it only for a Mobi. The bolus masks come from `InitiateBolusRequest.typeBitmask`, the
-same rule the app uses, and the units-only and carb cargoes have the layout of pumpX2's t:slim
-captures.
+builds TandemKit with the `BenchWrites` trait, which adds exactly that one, and never a write that changes
+delivery; an app's dependency names no trait, so its build has it only for a Mobi. The bolus masks come from
+`InitiateBolusRequest.typeBitmask`, the same rule the app uses, and the units-only and carb cargoes have the
+layout of pumpX2's t:slim captures.
+
+## Running against a Mobi
+
+The library connects to a t:slim X2 only unless its caller adds the Mobi
+(`LinkConfiguration.supportedModels`); the harness adds it for itself, so the app's default is unchanged.
+The model of each connection is the link's to decide, never the harness's: the advertised name (or the
+model saved with the pairing file), checked against PumpVersion's model number, and a disagreement refuses
+the connection. The pairing file keeps the model the link identified, so a later run checks the pump
+against it. With a Mobi identified, the Mobi's link policy applies: J-PAKE pairing only (a 6-digit code),
+the API window 3.8 up to below 4.0 (a Mobi outside it is refused before the link is ready), and the Mobi's
+signed-write table: the eight it shares with the t:slim, its thirteen management writes (the clock, the
+Dexcom G6 and G7 session, suspend and resume, the cartridge change and fills, unpairing) and Find My Pump
+as an untested write. The harness sends only these of them: `dismiss`, `clearcheck`, `userinteraction`,
+`settime`, `permission`, `bolus`, `suspend` and `resume`.
+
+A Mobi's link takes a signed reply whose HMAC doesn't verify, marked unverified, because nobody has
+verified a Mobi's yet. The harness prints each signed reply's result beside it (`HMAC verified, stamped
+pump time N` or `HMAC NOT verified`) and carries on, so a run shows which a Mobi sends. A reply that didn't
+verify is never taken as the pump's word: a bench bolus refused by one isn't settled as refused, its
+permission isn't released, and it stays open until the pump's status or history settles it (or
+`bolus settle`). `settime` takes the clock as moved on an unverified reply only when the clock read back
+says so.
+
+The bench bolus sends its BG and carb entries before InitiateBolus, the t:slim order, and says so on a
+Mobi: Tandem's Mobi app sends them after, and the harness has no option for that order yet.
 
 `--retest` on any command forgets this pump's recorded result for each command before sending it, so
 the link probes it again.
 
 Every request goes through the link's own gates: the support matrix (kept between runs in
-`~/.tandemkit-bench/support-matrix.json`, or `PUMP_SUPPORT_MATRIX`), careful probing, and the seven
-allowed signed writes (plus the trait's two). The read commands send no signed write.
+`~/.tandemkit-bench/support-matrix.json`, or `PUMP_SUPPORT_MATRIX`), careful probing, and the identified
+model's signed-write table (plus the trait's one on a t:slim). The read commands send no signed write.
 
-The committed `bench-coverage/` matrix is the T-1 run on the old t:slim X2 (API 2.5, legacy pairing,
-no cartridge, no CGM), which `SupportMatrix` cites as evidence. The sweep runner that produced it was
-removed with the old client; `docs/BENCH-COVERAGE.md` records how.
+The committed `bench-coverage/` matrix holds the T-1 run on the old t:slim X2 (API 2.5, legacy pairing,
+no cartridge, no CGM), which `SupportMatrix` cites as evidence, and the planner's view of the t:slim and
+Mobi saline sessions still to run. The sweep runner that produced T-1 was removed with the old client;
+`docs/BENCH-COVERAGE.md` records how, and how the matrix is regenerated now:
+
+```bash
+UPDATE_COVERAGE_MATRIX=1 swift test --package-path Bench --filter BenchCoverageArtifactTests
+```

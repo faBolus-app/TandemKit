@@ -8,19 +8,22 @@ import TandemMessages
 // SAFETY: experimental software in development; not FDA-cleared. Bench pumps only.
 //
 // The read commands send reads only. `dismiss` and `clearcheck` send one DismissNotification;
-// `userinteraction` and `settime` send the bench's two extra signed writes (the BenchWrites trait);
-// `bolus` sends one 0.05 U InitiateBolus, saline only or to a pump with no cartridge. Each write asks
-// for the pump's serial number first, and each is allowed for that one call. Every request goes through the link's gates (the
-// support matrix, careful probing, the eight allowed signed writes), and each run writes a transcript:
-// every line printed, plus every packet in both directions (authorization frames redacted unless
-// PUMP_RECORD_PAIRING=1).
+// `userinteraction` sends UserInteraction and `settime` ChangeTimeDate (on a t:slim the BenchWrites trait's
+// one extra write); `suspend` and `resume` send SuspendPumping or ResumePumping to a Mobi; `bolus` sends one
+// 0.05 U InitiateBolus, saline only or to a pump with no cartridge. Each write asks for the pump's serial
+// number first, and each is allowed for that one call. The link connects to a t:slim X2 or a Mobi and
+// identifies which (the harness turns the Mobi on; the library leaves it off). Every request goes through
+// the link's gates (the support matrix, careful probing, the identified model's signed-write table), and
+// each run writes a transcript: every line printed, plus every packet in both directions (authorization
+// frames redacted unless PUMP_RECORD_PAIRING=1).
 
 setbuf(stdout, nil)  // live output when piped to `tee`
 
 let usage = """
     TandemBenchHarness <command>  (no command: serialization self-check, no Bluetooth)
 
-      scan                      list pumps in pairing range
+      scan                      list pumps in pairing range, each with its manufacturer data (the pump-type
+                                nibble and a Mobi's pairing step)
       api                       the API version and the pump's software versions
       features [all|legacy|N..] the feature sets: main (0), control (2) and Dexcom (4) by default;
                                 `all` adds 5, 6, 3 and 1; N reads only those indices; `legacy` also
@@ -34,11 +37,13 @@ let usage = """
                                 where the CGM reading and its timestamp sit in it; default 1 sample, 300 s
       cgm [minutes]             the home-screen icons (CGM alert, basal, bolus, Control-IQ state), the EGV
                                 status and the CGM session, once a minute (0 = once)
-      therapy [minutes]         CurrentBasalStatus, TempRate, both IOB reads and the active profile's values,
+      therapy [minutes]         CurrentBasalStatus (byte 8 bit by bit), the temp rate (TempRateStatus on a
+                                Mobi, TempRate on a t:slim), both IOB reads and the active profile's values,
                                 once a minute (0 = once)
       lastbolus                 LastBolusStatus forms C (0xBA), B and A
-      statusreads               InsulinStatus, HomeScreenMirror and CurrentBatteryV2, once each, and the
-                                reminders, alerts, alarms and CGM alerts showing (the id dismiss takes)
+      statusreads               InsulinStatus (byte 2, the fill status), HomeScreenMirror, CurrentActiveIdpValues
+                                and CurrentBatteryV2, once each, and the reminders, alerts, alarms and CGM
+                                alerts showing (the id dismiss takes)
       monitor [--poll S|off] [--battery S] [--minutes M]
                                 hold the link (the 24 h hold check, range edge, battery); reads the app's
                                 status set every S seconds (default 60), or with `off` only the battery
@@ -69,7 +74,12 @@ let usage = """
                                 --drop sent|accepted: the bench drops the link once the InitiateBolus write
                                 is out, or once the pump accepts it, then reconnects and follows the bolus
       permission [seconds]      one BolusPermission held for that long (default 120) and released, with no
-                                bolus: whether the pump revokes it (notice bit 31); needs PUMP_BENCH_WRITES=1
+                                bolus: whether the pump revokes it (notice bit 31), and why
+                                (BolusPermissionChangeReason); needs PUMP_BENCH_WRITES=1
+      suspend                   a Mobi: one SuspendPumping, with the basal read before and after; needs
+                                PUMP_BENCH_WRITES=1 and no bolus active
+      resume                    a Mobi: one ResumePumping, the same; needs PUMP_BENCH_WRITES=1 and
+                                PUMP_SALINE_ATTESTED=1 (the basal starts again)
       bolus settle [note]       mark the last unsettled bench bolus settled after checking the pump
 
       --retest                  (any command) forget this pump's recorded result for each command
@@ -181,6 +191,9 @@ func parseJob(_ command: String, _ rest: [String]) -> Job {
         return .monitor(poll: nil, battery: 1800, minutes: rest.first.map { number($0, "minutes") } ?? 60)
     case "userinteraction":
         return .userInteraction
+    case "suspend", "resume":
+        if let extra = rest.first { fail("\(command): unknown argument \(extra)") }
+        return .pumping(suspend: command == "suspend")
     case "settime":
         if let extra = rest.first(where: { $0 != "--plus5" }) { fail("settime: unknown argument \(extra)") }
         return .setTime(plusFive: rest.contains("--plus5"))
