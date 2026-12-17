@@ -98,8 +98,9 @@ public struct ChangeControlIQSettingsRequest: Message {
     public private(set) var enabled = false
     public private(set) var weightLbs = 0, totalDailyInsulinUnits = 0
     public private(set) var changeMask: ChangeMask = []
-    /// Byte 3 (`WeightUnit`); `weightLbs` is the weight in this unit.
+    /// Byte 3 (`WeightUnit`). `weightLbs` (kept for its callers) and `weight` are the weight in this unit.
     public private(set) var weightUnitRaw: UInt8 = 0
+    public var weight: Int { weightLbs }
     public init() { cargo = [] }
     /// `changeMask` defaults to `.enabled`, pumpX2's default, so a change of weight or total daily insulin
     /// names its own bit.

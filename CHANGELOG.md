@@ -27,13 +27,14 @@ reads those screens use.
   - Left out, as Tandem's app reaches them only from its developer menu or not at all: ActivateShelfMode and
     CreateHistoryLog (developer menu), FactoryResetB, AdditionalBolus, EraseHistoryLog, FactoryReset,
     StreamDataPreflight and Unregister.
-- Typed forms where Tandem's code names what pumpX2 leaves raw:
+- Typed forms where Tandem's code names what pumpX2 leaves raw (the quick-bolus and sleep-schedule forms are
+  failable, nil for a value they would otherwise wrap):
   - `SetQuickBolusSettingsRequest(enabled:increment:unitsIncrementMilliunits:carbsIncrementMilligrams:changeBitmask:)`.
   - `SetSleepScheduleRequest(slot:enabled:activeDays:startMinutes:endMinutes:changes:)` with `ChangeMask`
     (pumpX2's bits; the app's own builder is native).
   - `ChangeControlIQSettingsRequest(enabled:weight:weightUnit:totalDailyInsulinUnits:changeMask:)` and
     `.weightUnitRaw`: byte 3 is the weight unit (1 pounds, 2 kilograms) in Tandem's code, which pumpX2 sets to
-    1 always.
+    1 always; `.weight` is the weight in that unit (`weightLbs` keeps its name for callers).
 - Reads the settings screens use that TandemKit decoded only in part:
   - `ControlIQInfoV2Response.weight`, `.weightUnitRaw`, `.totalDailyInsulinUnits`, `.previousUserModeType`,
     `.lastUserModeRequest`, `.suggestedDeliveryStatus` and `.exerciseDurationSeconds`.

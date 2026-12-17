@@ -12,7 +12,8 @@ import Testing
     /// ControlIqInfoB (op 179): the Control-IQ settings screen's weight, unit and total daily insulin, and the
     /// bytes pumpX2 leaves unnamed (pumpX2 `testControlIQInfoV2Response_standard`).
     @Test func controlIQInfoCarriesTheSettings() throws {
-        let info = try #require(try parse("005ab35a13019600014b000102000300000000000000000034ef") as? ControlIQInfoV2Response)
+        let info = try #require(
+            try parse("005ab35a13019600014b000102000300000000000000000034ef") as? ControlIQInfoV2Response)
         #expect(info.closedLoopEnabled && info.weight == 150 && info.weightUnitRaw == 1)
         #expect(info.totalDailyInsulinUnits == 75)
         #expect(info.currentUserModeType == 0 && info.previousUserModeType == 1 && info.lastUserModeRequest == 2)

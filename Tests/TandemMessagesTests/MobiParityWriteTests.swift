@@ -24,7 +24,9 @@ import Testing
             pumpTimeSinceReset: Bytes.readUint32(capturedFrame, 3 + cargoLength),
             actionsAffectingInsulinDeliveryEnabled: true, maxChunkSize: 18
         ).map { $0.build() }
-        #expect(ours.map { Array($0.prefix(2)) } == capturedPackets.map { Array($0.prefix(2)) }, sourceLocation: sourceLocation)
+        #expect(
+            ours.map { Array($0.prefix(2)) } == capturedPackets.map { Array($0.prefix(2)) },
+            sourceLocation: sourceLocation)
         let ourFrame = ours.flatMap { $0.dropFirst(2) }
         #expect(Array(ourFrame.dropLast(22)) == Array(capturedFrame.dropLast(22)), sourceLocation: sourceLocation)
         #expect(Array(capturedFrame[3..<(3 + cargoLength)]) == message.cargo, sourceLocation: sourceLocation)
@@ -49,8 +51,9 @@ import Testing
             SetModesRequest(mode: .exerciseModeOn),
             ["0179cc7919034d978b1e32c70c65d5b530fdf45a", "0079b59d63358bab1b849bb1a4e4"])
         try expectMatchesCapture(
-            SetSleepScheduleRequest(
-                slot: 0, enabled: true, activeDays: 127, startMinutes: 0, endMinutes: 1439, changes: [.enabled]),
+            try #require(
+                SetSleepScheduleRequest(
+                    slot: 0, enabled: true, activeDays: 127, startMinutes: 0, endMinutes: 1439, changes: [.enabled])),
             ["02a2cea22000017f00009f0503ff978b1e828836", "01a222d3b77a25443cc291be989dc841df1a8a75", "00a266"])
         try expectMatchesCapture(
             ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 75),
@@ -60,8 +63,10 @@ import Testing
             ChangeControlIQSettingsRequest(enabled: true, weight: 150, weightUnit: .pounds, totalDailyInsulinUnits: 75)
                 .cargo == [1, 150, 0, 1, 75, 1])
         #expect(
-            ChangeControlIQSettingsRequest(enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 75)
-                .cargo == [1, 68, 0, 2, 75, 1])
+            ChangeControlIQSettingsRequest(
+                enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 75
+            )
+            .cargo == [1, 68, 0, 2, 75, 1])
     }
 
     @Test func profileWritesMatchTheCaptures() throws {
@@ -110,9 +115,10 @@ import Testing
             try SetMaxBasalLimitRequest(maxHourlyBasalMilliunits: 5000),
             ["017588751c881300003ee34920d580d42e829ec9", "00754d9fdc7a1f65f92b9b1f7c227bbb56"])
         try expectMatchesCapture(
-            SetQuickBolusSettingsRequest(
-                enabled: false, increment: .insulinUnits, unitsIncrementMilliunits: 500, carbsIncrementMilligrams: 2000,
-                changeBitmask: 1),
+            try #require(
+                SetQuickBolusSettingsRequest(
+                    enabled: false, increment: .insulinUnits, unitsIncrementMilliunits: 500,
+                    carbsIncrementMilligrams: 2000, changeBitmask: 1)),
             ["0127d2271f0000f401d0070192b3f01f4553dc52", "0027653feef6a3f69bbed8a924ba965729772f31"])
         try expectMatchesCapture(
             SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 10),
@@ -132,7 +138,8 @@ import Testing
         // SetLowInsulinAlert: the threshold as one byte (`Short_ExtKt.toByteArray`).
         #expect(SetLowInsulinAlertRequest(insulinThreshold: 20).cargo == [20])
         // SetAutoOffAlert: enabled, u16 duration, bitmask.
-        #expect(SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 720, bitmask: 3).cargo == [1, 0xD0, 0x02, 3])
+        #expect(
+            SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 720, bitmask: 3).cargo == [1, 0xD0, 0x02, 3])
         // SetSiteChangeReminder: enabled, day count, u32 minutes since midnight, bitmask.
         #expect(
             SetSiteChangeReminderRequest(enable: true, dayCount: 3, timeOfDayMinutes: 480, bitmask: 7).cargo
@@ -149,8 +156,10 @@ import Testing
             ).cargo == [2, 1, 0x94, 0x02, 0x48, 0x03, 62, 15])
         // CGMHighLowAlert: u16 threshold, u16 repeat minutes, type, enabled, bitmask.
         #expect(
-            CgmHighLowAlertRequest(alertType: 1, threshold: 250, repeatDurationMinutes: 60, enableAlert: true, bitmask: 7)
-                .cargo == [250, 0, 60, 0, 1, 1, 7])
+            CgmHighLowAlertRequest(
+                alertType: 1, threshold: 250, repeatDurationMinutes: 60, enableAlert: true, bitmask: 7
+            )
+            .cargo == [250, 0, 60, 0, 1, 1, 7])
         // CGMRiseFallAlert: type, enabled, rate, bitmask.
         #expect(CgmRiseFallAlertRequest(alertType: 0, enable: true, mgPerDl: 3, bitmask: 3).cargo == [0, 1, 3, 3])
         // CGMOutOfRangeAlert: enabled, minutes, bitmask.
@@ -159,8 +168,32 @@ import Testing
         #expect(SetSensorTypeRequest(cgmSensorType: 2).cargo == [2])
         // SetIDPBolusSettings: profile id, index, u16 insulin duration (minutes), carb entry, change mask.
         #expect(
-            SetIDPSettingsRequest(idpId: 1, profileIndex: 1, profileInsulinDuration: 240, profileCarbEntry: 1, changeTypeId: 4)
-                .cargo == [1, 1, 240, 0, 1, 4])
+            SetIDPSettingsRequest(
+                idpId: 1, profileIndex: 1, profileInsulinDuration: 240, profileCarbEntry: 1, changeTypeId: 4
+            )
+            .cargo == [1, 1, 240, 0, 1, 4])
+    }
+
+    /// The typed forms refuse a value they would otherwise wrap.
+    @Test func theTypedFormsRefuseOutOfRangeValues() {
+        #expect(
+            SetSleepScheduleRequest(
+                slot: 0, enabled: true, activeDays: 127, startMinutes: 0, endMinutes: 1440, changes: [])
+                == nil)
+        #expect(
+            SetSleepScheduleRequest(
+                slot: 0, enabled: true, activeDays: 128, startMinutes: 0, endMinutes: 60, changes: [])
+                == nil)
+        #expect(
+            SetQuickBolusSettingsRequest(
+                enabled: true, increment: .insulinUnits, unitsIncrementMilliunits: 70000,
+                carbsIncrementMilligrams: 2000,
+                changeBitmask: 1) == nil)
+        #expect(
+            ChangeControlIQSettingsRequest(
+                enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 40
+            )
+            .weight == 68)
     }
 
     // MARK: Gating
@@ -206,7 +239,10 @@ import Testing
             MessageKey(CgmOutOfRangeAlertRequest.self), MessageKey(SetSensorTypeRequest.self)
         ]
         func status(_ message: some Message) -> (SupportStatus, MessageKey) {
-            (SupportMatrix().entry(for: message, unit: nil, model: .mobi, apiVersion: .mobi_v3_8).status, MessageKey(message))
+            (
+                SupportMatrix().entry(for: message, unit: nil, model: .mobi, apiVersion: .mobi_v3_8).status,
+                MessageKey(message)
+            )
         }
         for message in Self.delivery + Self.settings {
             let (actual, key) = status(message)
@@ -227,16 +263,19 @@ struct MobiParityWriteOracleTests {
             tempRate, StopTempRateRequest(),
             SetModesRequest(mode: .sleepModeOn),
             SetSleepScheduleRequest(
-                slot: 1, enabled: true, activeDays: 62, startMinutes: 1320, endMinutes: 420, changes: [.startTime]),
-            ChangeControlIQSettingsRequest(enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 40),
+                slot: 1, enabled: true, activeDays: 62, startMinutes: 1320, endMinutes: 420, changes: [.startTime])!,
+            ChangeControlIQSettingsRequest(
+                enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 40),
             DeleteIDPRequest(idpId: 3, profileIndex: 2), SetActiveIDPRequest(idpId: 3, profileIndex: 2),
             SetIDPSegmentRequest(
-                idpId: 3, profileIndex: 2, segmentIndex: 1, operationId: 1, profileStartTime: 360, profileBasalRate: 850,
+                idpId: 3, profileIndex: 2, segmentIndex: 1, operationId: 1, profileStartTime: 360,
+                profileBasalRate: 850,
                 profileCarbRatio: 10000, profileTargetBG: 110, profileISF: 45, idpStatusId: 31),
-            SetIDPSettingsRequest(idpId: 3, profileIndex: 2, profileInsulinDuration: 300, profileCarbEntry: 0, changeTypeId: 1),
+            SetIDPSettingsRequest(
+                idpId: 3, profileIndex: 2, profileInsulinDuration: 300, profileCarbEntry: 0, changeTypeId: 1),
             SetQuickBolusSettingsRequest(
                 enabled: true, increment: .carbGrams, unitsIncrementMilliunits: 1000, carbsIncrementMilligrams: 5000,
-                changeBitmask: 3),
+                changeBitmask: 3)!,
             SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 20),
             SetPumpSoundsRequest(
                 quickBolusAnnunRaw: 1, generalAnnunRaw: 2, reminderAnnunRaw: 3, alertAnnunRaw: 0, alarmAnnunRaw: 1,
@@ -248,7 +287,8 @@ struct MobiParityWriteOracleTests {
                 reminderType: 0, enabledBGReminder: true, reminderThreshold: 70, reminderMinutes: 15, bitmask: 7),
             SetMissedMealBolusReminderRequest(
                 reminderIndex: 1, enabledReminder: true, startTime: 420, endTime: 540, selectedDays: 127, bitmask: 15),
-            CgmHighLowAlertRequest(alertType: 0, threshold: 70, repeatDurationMinutes: 30, enableAlert: true, bitmask: 7),
+            CgmHighLowAlertRequest(
+                alertType: 0, threshold: 70, repeatDurationMinutes: 30, enableAlert: true, bitmask: 7),
             CgmRiseFallAlertRequest(alertType: 1, enable: true, mgPerDl: 2, bitmask: 3),
             CgmOutOfRangeAlertRequest(enable: true, alertDelay: 30, bitmask: 3),
             SetSensorTypeRequest(cgmSensorType: 1)

@@ -114,11 +114,15 @@ public struct SetQuickBolusSettingsRequest: Message {
     /// The fields as Tandem's Mobi app builds them (`QuickBolusRequestCargo`, readable Java): enabled, the
     /// increment type, the units step in milliunits and the carbs step in milligrams (its
     /// `BolusUnitsIncrementAmount` / `BolusCarbsIncrementAmount` values), and which settings changed. The change
-    /// mask's bits aren't named in readable code beyond the byte it fills.
-    public init(
+    /// mask's bits aren't named in readable code beyond the byte it fills. Nil for a step outside a u16 or a
+    /// mask outside a byte, rather than a wrapped value.
+    public init?(
         enabled: Bool, increment: Increment, unitsIncrementMilliunits: Int, carbsIncrementMilligrams: Int,
         changeBitmask: Int
     ) {
+        guard (0...0xFFFF).contains(unitsIncrementMilliunits), (0...0xFFFF).contains(carbsIncrementMilligrams),
+            (0...0xFF).contains(changeBitmask)
+        else { return nil }
         self.init(
             enabled: enabled, modeRaw: Int(increment.rawValue),
             magic: Bytes.combine(
@@ -160,8 +164,12 @@ public struct SetSleepScheduleRequest: Message {
     }
 
     /// One slot's schedule: on or off, the active days (127 is every day in the captures), start and end in
-    /// minutes after midnight (u16 LE), and the fields that changed (`base` is always added).
-    public init(slot: Int, enabled: Bool, activeDays: Int, startMinutes: Int, endMinutes: Int, changes: ChangeMask) {
+    /// minutes after midnight (u16 LE), and the fields that changed (`base` is always added). Nil for a time
+    /// outside 0 to 1439, days outside 0 to 127, or a slot outside a byte, rather than a wrapped value.
+    public init?(slot: Int, enabled: Bool, activeDays: Int, startMinutes: Int, endMinutes: Int, changes: ChangeMask) {
+        guard (0...0xFF).contains(slot), (0...127).contains(activeDays), (0...1439).contains(startMinutes),
+            (0...1439).contains(endMinutes)
+        else { return nil }
         self.init(
             slot: slot,
             schedule: Bytes.combine(
