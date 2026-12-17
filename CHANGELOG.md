@@ -15,7 +15,7 @@ git tags (`vX.Y.Z`).
   `DismissNotificationRequest(kind:notificationId:executeExtraAction:)` are failable (`init?`). A G7 code or a carb
   entry of 70000 went as 4464, and a bolus id past 16 bits named another bolus. Bytes are unchanged for every
   value they take. A pump's bolus ids are 16-bit, so an id read from the pump always builds.
-- Parsing a short CancelBolus, BolusPermissionRelease or InitiateBolus request keeps its bytes and reads no field,
+- Parsing a short CancelBolus, BolusPermissionRelease, InitiateBolus or DismissNotification request keeps its bytes and reads no field,
   where a `precondition` stopped the process.
 - `CancelBolusRequest.buildCargo` and `BolusPermissionReleaseRequest.buildCargo` are internal (no callers).
 
