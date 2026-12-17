@@ -77,6 +77,16 @@ public struct AlertStatusResponse: ResponseMessage {
         bitmap = Bytes.readUint64(raw, 0)
     }
     public mutating func parse(_ raw: [UInt8]) { self = AlertStatusResponse(cargo: raw) }
+
+    /// The incomplete-fill-tubing alert's bit (Tandem's `AlertStatusType.INCOMPLETE_TUBING`, pumpX2's
+    /// `INCOMPLETE_FILL_TUBING_ALERT`).
+    public static let incompleteTubingBit = 14
+    /// The prime-limit alert's bit, the "Release the Pump Button" pause in a tubing fill (Tandem's
+    /// `AlertStatusType.PRIME_LIMIT`, firmware `aaAlert_PRIME_LIMIT`).
+    public static let primeLimitBit = 49
+
+    public var isIncompleteTubing: Bool { bitmap & (1 << UInt64(Self.incompleteTubingBit)) != 0 }
+    public var isPrimeLimit: Bool { bitmap & (1 << UInt64(Self.primeLimitBit)) != 0 }
     public var notifications: [PumpNotification] {
         NotificationBitmap.decode(bitmap, kind: .alert, names: Self.names, identifiers: Self.identifiers)
     }
@@ -115,6 +125,7 @@ public struct AlertStatusResponse: ResponseMessage {
         40: ("CGM error", "CGM error reported."),
         44: ("Transmitter expiring", "The CGM transmitter is expiring soon."),
         48: ("CGM unavailable", "The CGM is unavailable due to a problem with the sensor."),
+        49: ("Release the pump button", "The tubing fill paused so you can check for drops."),
         51: ("Control-IQ low", "Control-IQ has reduced basal insulin due to a low or predicted low.")
     ]
 }
@@ -296,6 +307,20 @@ public struct DismissNotificationRequest: Message {
     public init?(acknowledging highest: HighestAamResponse) {
         guard let id = highest.malfunctionToAcknowledge else { return nil }
         self.init(malfunctionId: id)
+    }
+
+    /// Tandem's Mobi app's acknowledgement of the prime-limit alert, the "Release the Pump Button" pause in a
+    /// tubing fill: AAMType ALERT, id `AlertStatusResponse.primeLimitBit` (49), no extra action
+    /// (`LoadSequenceScreenViewModel`, readable; the id is `AlertStatusType.aamID`, the alert's bit, a 64-bit
+    /// shift in its smali). An ordinary alert dismissal, so both models' tables have it.
+    public static func acknowledgingPrimeLimit() -> DismissNotificationRequest {
+        DismissNotificationRequest(kind: .alert, notificationId: AlertStatusResponse.primeLimitBit)
+    }
+
+    /// Tandem's Mobi app's acknowledgement of the incomplete-fill-tubing alert, from its Fill Tubing screen:
+    /// AAMType ALERT, id `AlertStatusResponse.incompleteTubingBit` (14), no extra action.
+    public static func acknowledgingIncompleteTubing() -> DismissNotificationRequest {
+        DismissNotificationRequest(kind: .alert, notificationId: AlertStatusResponse.incompleteTubingBit)
     }
 
     public init(kind: NotificationKind, notificationId: Int, executeExtraAction: Bool = false) {

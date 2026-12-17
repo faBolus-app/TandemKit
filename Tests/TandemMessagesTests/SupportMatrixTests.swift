@@ -41,7 +41,7 @@ import Testing
     @Test func theMobiAddsOnlyItsManagementWrites() {
         let mobi = SupportMatrix.allowedSignedWrites[.mobi] ?? []
         #expect(mobi == Self.remoteBolusFamily.union(Self.mobiManagement).union(Self.mobiUntested))
-        #expect(mobi.count == 22)
+        #expect(mobi.count == 23)
     }
 
     /// Each write the Mobi has beyond the t:slim's is one a real Mobi is on record accepting, except the
@@ -93,7 +93,9 @@ import Testing
     ]
 
     /// Untested on a Mobi: Find My Pump.
-    static let mobiUntested: Set<MessageKey> = [MessageKey(PlaySoundRequest.self)]
+    static let mobiUntested: Set<MessageKey> = [
+        MessageKey(PlaySoundRequest.self), MessageKey(PrimeTubingSuspendRequest.self)
+    ]
 
     /// Find My Pump is a benign write, and an untested one: no Mobi record, so it is still untested there.
     @Test func findMyPumpIsAnUntestedBenignMobiWrite() {

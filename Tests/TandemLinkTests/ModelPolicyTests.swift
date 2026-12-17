@@ -848,6 +848,23 @@ import TandemMessages
         #expect(mobi.results[id] == .notSent(.signedWriteNotAllowed))
     }
 
+    /// PrimeTubingSuspend is an untested Mobi write: it needs a `.delivery` grant, waits for the link to hold,
+    /// and a t:slim never gets it.
+    @Test func primeTubingSuspendGoesToAMobiAtADeliveryGrant() {
+        var mobi = readyMobi()
+        let blocked = mobi.submit(PrimeTubingSuspendRequest(), allowing: .settings)
+        #expect(mobi.results[blocked] == .notSent(.writeBlocked(.delivery)))
+        let id = mobi.submit(PrimeTubingSuspendRequest(), allowing: .delivery)
+        #expect(mobi.writes(of: PrimeTubingSuspendRequest.self) == 0)
+        mobi.advance(by: mobi.state.holdWindow + 1)
+        #expect(mobi.results[id] == nil)
+        #expect(mobi.writes(of: PrimeTubingSuspendRequest.self) == 1)
+
+        var tslim = readyTslim()
+        let refused = tslim.submit(PrimeTubingSuspendRequest(), allowing: .delivery)
+        #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
+    }
+
     // MARK: The clock
 
     func isReply(_ result: RequestResult?) -> Bool {
