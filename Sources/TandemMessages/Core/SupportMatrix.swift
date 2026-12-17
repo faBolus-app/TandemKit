@@ -327,9 +327,53 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         MessageKey(SetSensorTypeRequest.self)
     ]
 
-    /// Whether `message` may be sent to a pump of `model`. An unsigned message always may. For a pump whose
-    /// model isn't known, only a signed write every model allows.
+    /// Tandem's Mobi app's developer-menu writes. Its release build can't reach that menu, and TandemKit sends
+    /// none of these in a release build, to any pump. In a DEBUG build a caller can turn them on for a Mobi
+    /// (`LinkConfiguration.allowsDeveloperWrites`, off by default); they are on no t:slim's table.
+    ///
+    /// - FactoryResetB: Tandem's app sends it with its fixed key, the pump's serial and shelf mode off, only at
+    ///   API 3.3 or later and only with insulin delivery stopped. `.destructive`.
+    /// - ActivateShelfMode: empty cargo, at API 3.0 or later. `.destructive`.
+    /// - SendTipsControlGenericTest (Tandem's TipsControlGenericTest, and its IBC override): six uint32
+    ///   parameters, sent when the pump's control features report the test feature. Tandem's app says it
+    ///   needs Tandem's test pump firmware. Its parameters can reset or corrupt the pump's history log
+    ///   (`.destructive`).
+    /// - CreateHistoryLog: fills the pump's history-log memory with the number of synthetic logs given, which
+    ///   pushes out the real ones (`.destructive`). Tandem's app sends it with 322432 and says it needs test
+    ///   firmware. pumpX2 builds it unsigned on the current-status characteristic, as TandemKit does; how a
+    ///   Mobi expects it framed is set in the app's native code and on no record.
+    ///
+    /// None is on a real Mobi's record, so each goes as an untested write: after the link holds.
+    public static let developerWrites: Set<MessageKey> = [
+        MessageKey(FactoryResetBRequest.self),
+        MessageKey(ActivateShelfModeRequest.self),
+        MessageKey(SendTipsControlGenericTestRequest.self),
+        MessageKey(CreateHistoryLogRequest.self)
+    ]
+
+    /// The API version below which Tandem's app refuses a developer write.
+    static let developerWriteMinimumApi: [MessageKey: ApiVersion] = [
+        MessageKey(FactoryResetBRequest.self): ApiVersion(major: 3, minor: 3),
+        MessageKey(ActivateShelfModeRequest.self): .v3
+    ]
+
+    /// Whether `message` may be sent to a pump of `model`. An unsigned message always may, except a developer
+    /// write (`developerWrites`), which this never allows. For a pump whose model isn't known, only a signed
+    /// write every model allows.
     public static func isAllowedSignedWrite(_ message: some Message, on model: PumpModel?) -> Bool {
+        isAllowedWrite(message, on: model, allowingDeveloperWrites: false)
+    }
+
+    static func isAllowedWrite(
+        _ message: some Message, on model: PumpModel?, allowingDeveloperWrites: Bool
+    ) -> Bool {
+        if developerWrites.contains(MessageKey(message)) {
+            #if DEBUG
+            return allowingDeveloperWrites && model == .mobi && hasDeveloperWriteCargo(message)
+            #else
+            return false
+            #endif
+        }
         guard message.signed else { return true }
         guard let model else { return PumpModel.allCases.allSatisfy { isAllowedSignedWrite(message, on: $0) } }
         // DismissNotification's kind is checked in the bytes that go out, not the message's properties: kinds 0
@@ -366,6 +410,54 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     public static func isAllowedSignedWrite(_ message: some Message, onAnyOf models: [PumpModel]) -> Bool {
         models.contains { isAllowedSignedWrite(message, on: $0) }
     }
+
+    #if DEBUG
+    /// DEBUG builds only: `isAllowedSignedWrite(_:on:)`, and with `allowingDeveloperWrites` a developer write
+    /// (`developerWrites`) to a Mobi too, in the form Tandem's app sends it. A release build has neither this
+    /// nor any way to send one.
+    public static func isAllowedSignedWrite(
+        _ message: some Message, on model: PumpModel?, allowingDeveloperWrites: Bool
+    ) -> Bool {
+        isAllowedWrite(message, on: model, allowingDeveloperWrites: allowingDeveloperWrites)
+    }
+
+    /// DEBUG builds only: `isAllowedSignedWrite(_:onAnyOf:)` with developer writes as above.
+    public static func isAllowedSignedWrite(
+        _ message: some Message, onAnyOf models: [PumpModel], allowingDeveloperWrites: Bool
+    ) -> Bool {
+        models.contains { isAllowedWrite(message, on: $0, allowingDeveloperWrites: allowingDeveloperWrites) }
+    }
+
+    /// DEBUG builds only: whether a developer write passes the checks Tandem's app makes on the connected
+    /// pump: its API floor (`developerWriteMinimumApi`), and for FactoryResetB that the serial is this pump's.
+    /// An unknown API version or serial fails. Whether insulin delivery is stopped, which Tandem's app also
+    /// checks before FactoryResetB, isn't something the link knows: that check is the caller's.
+    public static func meetsDeveloperWriteChecks(
+        _ message: some Message, apiVersion: ApiVersion?, serialNumber: UInt32?
+    ) -> Bool {
+        let key = MessageKey(message)
+        guard developerWrites.contains(key) else { return true }
+        if let floor = developerWriteMinimumApi[key] {
+            guard let apiVersion, apiVersion >= floor else { return false }
+        }
+        if message is FactoryResetBRequest {
+            guard let serialNumber, hasDeveloperWriteCargo(message),
+                Bytes.readUint32(message.cargo, 4) == serialNumber
+            else { return false }
+        }
+        return true
+    }
+
+    /// Whether a developer write's cargo is one Tandem's app sends: FactoryResetB with Tandem's key and shelf
+    /// mode off (the app never sends it on), and each of the others at its full size.
+    static func hasDeveloperWriteCargo(_ message: some Message) -> Bool {
+        guard message.cargo.count == message.props.size else { return false }
+        if message is FactoryResetBRequest {
+            return Bytes.readUint32(message.cargo, 0) == FactoryResetBRequest.tandemKey && message.cargo[8] == 0
+        }
+        return true
+    }
+    #endif
 
     #if BenchWrites
     /// Bench builds only: the signed write the bench tests on a pump, on top of each model's (a Mobi's own

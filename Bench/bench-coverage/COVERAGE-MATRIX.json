@@ -439,10 +439,10 @@
       "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "exercisable (lane: read)",
+      "note" : "never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|CreateIDPRequest" : {
       "cartridge" : true,
@@ -1999,10 +1999,10 @@
       "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "exercisable (lane: read)",
+      "note" : "never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|CreateIDPRequest" : {
       "cartridge" : true,
@@ -5167,10 +5167,10 @@
       "firmware" : "API 3.4",
       "lane" : "read",
       "model" : "tslim",
-      "note" : "exercisable (lane: read)",
+      "note" : "never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on",
       "session" : "tslim · API 3.4 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "tslim|API 3.4|cart:1|cgm:0|CreateIDPRequest" : {
       "cartridge" : true,
@@ -6727,10 +6727,10 @@
       "firmware" : "API 3.4",
       "lane" : "read",
       "model" : "tslim",
-      "note" : "exercisable (lane: read)",
+      "note" : "never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on",
       "session" : "tslim · API 3.4 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "untested",
-      "timestamp" : "2026-08-24T03:06:45Z"
+      "state" : "notApplicable",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "tslim|API 3.4|cart:1|cgm:1|CreateIDPRequest" : {
       "cartridge" : true,

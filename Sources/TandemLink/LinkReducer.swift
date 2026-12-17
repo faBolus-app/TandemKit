@@ -247,6 +247,25 @@ private final class Step {
 
     // MARK: Requests
 
+    /// Whether the signed-write table lets `message` go to a pump of one of `models`, and in a DEBUG build
+    /// with `LinkConfiguration.allowsDeveloperWrites` on, a developer write to a Mobi too.
+    func allowsWrite(_ message: some Message, onAnyOf models: [PumpModel]) -> Bool {
+        #if DEBUG
+        SupportMatrix.isAllowedSignedWrite(
+            message, onAnyOf: models, allowingDeveloperWrites: config.allowsDeveloperWrites)
+        #else
+        SupportMatrix.isAllowedSignedWrite(message, onAnyOf: models)
+        #endif
+    }
+
+    func allowsWrite(_ message: some Message, on model: PumpModel?) -> Bool {
+        #if DEBUG
+        SupportMatrix.isAllowedSignedWrite(message, on: model, allowingDeveloperWrites: config.allowsDeveloperWrites)
+        #else
+        SupportMatrix.isAllowedSignedWrite(message, on: model)
+        #endif
+    }
+
     func submit(_ request: LinkRequest) {
         // Refusals that hold on any link come first, so a call that can never be sent isn't reported
         // as merely not ready.
@@ -254,7 +273,7 @@ private final class Step {
         if message.operationRisk > request.allowing {
             return complete(request.id, .notSent(.writeBlocked(message.operationRisk)))
         }
-        if !SupportMatrix.isAllowedSignedWrite(message, onAnyOf: PumpModel.allCases) {
+        if !allowsWrite(message, onAnyOf: PumpModel.allCases) {
             return complete(request.id, .notSent(.signedWriteNotAllowed))
         }
         if message.props.responseOpCode == nil {
@@ -264,9 +283,16 @@ private final class Step {
             return complete(request.id, .notSent(.notReady))
         }
         let identity = connection.identity
-        if !SupportMatrix.isAllowedSignedWrite(message, on: identity.model) {
+        if !allowsWrite(message, on: identity.model) {
             return complete(request.id, .notSent(.signedWriteNotAllowed))
         }
+        #if DEBUG
+        if !SupportMatrix.meetsDeveloperWriteChecks(
+            message, apiVersion: identity.apiVersion, serialNumber: identity.unit?.serialNumber)
+        {
+            return complete(request.id, .notSent(.unsupported))
+        }
+        #endif
         if let devices = message.props.supportedDevices {
             guard let model = identity.model else { return complete(request.id, .notSent(.identityUnknown)) }
             if !devices.contains(model) { return complete(request.id, .notSent(.unsupported)) }
@@ -292,7 +318,7 @@ private final class Step {
         }
         let pending = Pending(
             request: request, untested: untested,
-            attemptsLeft: message.signed ? 0 : config.readRetries)
+            attemptsLeft: message.signed || SupportMatrix.developerWrites.contains(key) ? 0 : config.readRetries)
         if jumpsQueue(message) {
             state.connection?.queue.insert(pending, at: 0)
         } else {
