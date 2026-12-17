@@ -105,5 +105,23 @@ import TandemMessages
         let pending = h.state.connection?.queue.first { $0.request.message is CreateHistoryLogRequest }
         #expect(pending?.attemptsLeft == 0)
     }
+
+    /// Nor is it a read probe: an op-77 for it doesn't end probing, and probing already ended doesn't stop it.
+    @Test func createHistoryLogIsNotAProbe() {
+        var h = readyMobi()
+        h.advance(by: h.state.holdWindow + 1)
+        _ = h.submit(CreateHistoryLogRequest(numberOfLogs: 322_432), allowing: .destructive)
+        #expect(h.writes(of: CreateHistoryLogRequest.self) == 1)
+        h.replyError(code: 6, request: CreateHistoryLogRequest.props.opCode)
+        h.advance(by: 1)
+        #expect(h.state.connection?.probingStopped == false)
+
+        var stopped = readyMobi()
+        stopped.advance(by: stopped.state.holdWindow + 1)
+        stopped.state.connection?.probingStopped = true
+        let id = stopped.submit(CreateHistoryLogRequest(numberOfLogs: 322_432), allowing: .destructive)
+        #expect(stopped.results[id] == nil)
+        #expect(stopped.writes(of: CreateHistoryLogRequest.self) == 1)
+    }
     #endif
 }
