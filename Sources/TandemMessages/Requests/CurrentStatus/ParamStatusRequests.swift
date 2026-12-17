@@ -62,8 +62,8 @@ public struct CommonSoftwareInfoRequest: Message {
 /// Tandem's Mobi app sends it from its developer menu only, with 322432, to fill the pump's history-log
 /// memory with synthetic logs; it says the pump refuses it except on Tandem's test firmware, and while a CGM
 /// session, insulin delivery or Control-IQ is on, or off the charger. Filling the memory pushes out the real
-/// logs, so it's `.destructive`, and a developer write (`SupportMatrix.developerWrites`). Unsigned on
-/// current status, as pumpX2 builds it; how a Mobi expects it is on no record.
+/// logs, so it's `.destructive`. Unsigned on current status, as pumpX2 builds it; how a Mobi expects it is on
+/// no record, so TandemKit never sends it (`SupportMatrix.unframedWrites`).
 public struct CreateHistoryLogRequest: Message {
     public static let props = MessageProps(
         opCode: 0x7E, size: 4, type: .request, characteristic: .currentStatus, risk: .destructive,

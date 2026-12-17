@@ -246,7 +246,6 @@ struct ErrorReply: Sendable {
     var error: ErrorResponse
     var pending: Pending?
     var untested: Bool
-    /// Whether the request was a write (signed, or a developer write): a write is never retried.
     var signed: Bool
     /// When this op-77's own settle window ends: a drop before it is the pump's answer to it.
     var settleUntil: LinkTime
