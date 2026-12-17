@@ -30,16 +30,20 @@ reads those screens use.
     CreateHistoryLog, FactoryResetB and SendTipsControlGenericTest (developer menu; see the next item),
     AdditionalBolus, EraseHistoryLog, FactoryReset, StreamDataPreflight and Unregister.
 - Tandem's Mobi app's developer-menu writes, for a Mobi, in DEBUG builds only, behind
-  `LinkConfiguration.allowsDeveloperWrites` (off by default): FactoryResetB, ActivateShelfMode,
-  SendTipsControlGenericTest and CreateHistoryLog (`SupportMatrix.developerWrites`).
-  - A release build has no such setting, and refuses all four on every pump.
-  - Each needs a `.destructive` grant and goes as an untested write, after the link holds.
+  `LinkConfiguration.allowsDeveloperWrites` (off by default): FactoryResetB, ActivateShelfMode and
+  SendTipsControlGenericTest (`SupportMatrix.developerWrites`).
+  - A release build has no such setting, and refuses all three on every pump.
+  - Each needs a grant of exactly `.destructive` (the `.delivery` grant a bolus carries, though it ranks higher,
+    sends none) and always waits for the link to hold, whatever the app has recorded about it.
   - The link keeps the app's checks: FactoryResetB only with Tandem's key, the connected pump's serial and
-    shelf mode off, at API 3.3 or later; ActivateShelfMode at API 3.0 or later. Whether insulin delivery is
-    stopped, which the app also checks before FactoryResetB, is the caller's check.
+    shelf mode off, at API 3.3 or later; ActivateShelfMode at API 3.0 or later; the test command for Tandem's
+    test types 1 to 4 only, and the IBC override (1) for a charge of 0 to 101 percent. Each write must be of its
+    own type, not merely its key. Whether insulin delivery is stopped, which the app also checks before
+    FactoryResetB, is the caller's check.
   - `FactoryResetBRequest(serialNumber:)` and `.tandemKey` build it as the app does. The oracle builds the same
-    packets for the three signed ones in that form; CreateHistoryLog isn't in pumpX2's message table, so its
-    bytes are checked against pumpX2's class.
+    packets for all three in that form.
+  - CreateHistoryLog, the menu's fourth write, is never sent (`SupportMatrix.unframedWrites`): Tandem's class
+    sets its characteristic, signing and opcode in native code, so its framing on a Mobi is on no record.
 - Typed forms where Tandem's code names what pumpX2 leaves raw (each failable, nil for a value it would
   otherwise wrap):
   - `SetQuickBolusSettingsRequest(enabled:increment:unitsIncrementMilliunits:carbsIncrementMilligrams:changeBitmask:)`:
@@ -105,10 +109,13 @@ reads those screens use.
 - SetMaxBolusLimit, SetMaxBasalLimit, ChangeControlIQSettings, SetIDPSegment, SetIDPSettings, SetSleepSchedule,
   SetQuickBolusSettings and SetAutoOffAlert need a `.delivery` grant (they were `.settings` by default). None of them reaches a t:slim,
   and their bytes are unchanged.
-- CreateHistoryLog is refused on every pump unless developer writes are on (above). It was unsigned and on no
-  table, so it went to any pump as a read, and a read's op-77 could send it again; on Tandem's test firmware
-  each one fills the history log. It and SendTipsControlGenericTest now need a `.destructive` grant. Bytes
-  unchanged.
+- CreateHistoryLog is refused on every pump (above). It was unsigned and on no table, so it went to any pump as
+  a read, and a read's op-77 could send it again; on Tandem's test firmware each one fills the history log. It
+  and SendTipsControlGenericTest now need a `.destructive` grant. Bytes unchanged.
+- The authenticator's path writes only an unsigned request on the authorization characteristic; anything else
+  ends the authentication, where it was written unchecked.
+- `scripts/check.sh` has a `release` gate, also a CI step: the library builds in the release configuration and
+  the tests outside `#if DEBUG` pass there.
 
 ## [0.21.0] — 2026-12-17
 
