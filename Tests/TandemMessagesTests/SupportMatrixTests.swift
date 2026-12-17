@@ -37,8 +37,8 @@ import Testing
         }
     }
 
-    /// The Mobi's: the t:slim's eight plus its management writes, and nothing else.
-    @Test func theMobiAddsOnlyItsManagementWrites() {
+    /// The Mobi's: the t:slim's eight plus its management, settings and untested writes, and nothing else.
+    @Test func theMobiAddsOnlyItsManagementSettingsAndUntestedWrites() {
         let mobi = SupportMatrix.allowedSignedWrites[.mobi] ?? []
         #expect(
             mobi == Self.remoteBolusFamily.union(Self.mobiManagement).union(Self.mobiSettings).union(Self.mobiUntested))

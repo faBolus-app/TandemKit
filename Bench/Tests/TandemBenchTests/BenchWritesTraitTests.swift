@@ -29,8 +29,11 @@ import Testing
             let ok = allowed(message)
             #expect(!ok, "\(type(of: message))")
         }
-        // The Mobi's delivery writes stay off the t:slim in the bench build too.
+        // The Mobi's delivery and settings writes stay off the t:slim in the bench build too.
         #expect(!SupportMatrix.isAllowedSignedWrite(SuspendPumpingRequest(), on: .tslim))
+        #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), on: .tslim))
+        #expect(!SupportMatrix.isAllowedSignedWrite(SetModesRequest(), on: .tslim))
+        #expect(!SupportMatrix.isAllowedSignedWrite(SetMaxBolusLimitRequest(), on: .tslim))
         #expect(!SupportMatrix.isAllowedSignedWrite(PlaySoundRequest(), on: .tslim))
         for key in SupportMatrix.benchSignedWrites {
             #expect(SupportMatrix.allowedSignedWrites[.tslim]?.contains(key) != true)

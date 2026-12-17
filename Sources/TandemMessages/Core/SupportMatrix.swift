@@ -224,10 +224,11 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// op-77 and a dropped link.
     ///
     /// The Mobi's: the same eight, plus the management writes a Mobi needs because it has no screen of its
-    /// own (`mobiManagement`). A real Mobi is on record taking BolusPermission, InitiateBolus (an extended one
-    /// included), CancelBolus, DismissNotification and RemoteBgEntry (`classEvidence`). RemoteCarbEntry, the
-    /// release and UserInteraction are on no Mobi record; Tandem's Mobi app sends each, and they go as
-    /// untested writes.
+    /// own (`mobiManagement`), the writes Tandem's Mobi app sends from its settings screens that a real Mobi
+    /// is on record accepting (`mobiSettings`), and the app's writes on no Mobi record (`mobiUntested`). A real
+    /// Mobi is on record taking BolusPermission, InitiateBolus (an extended one included), CancelBolus,
+    /// DismissNotification and RemoteBgEntry (`classEvidence`). RemoteCarbEntry, the release and
+    /// UserInteraction are on no Mobi record; Tandem's Mobi app sends each, and they go as untested writes.
     ///
     /// The table is keyed by message, not by cargo: an extended InitiateBolus is the same write as a normal
     /// one, so whether to offer it is the caller's decision. One cargo is checked: a DismissNotification of kind
@@ -308,8 +309,9 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// The rest of the app's settings screens, each built as its readable cargo class builds it, which matches
     /// pumpX2's bytes (`MobiParityWriteTests`): the profile's insulin duration and carb entry (`SetIDPSettings`,
     /// `.delivery`), the low-insulin and Auto-Off alerts, the site-change, BG and missed-meal reminders, the CGM
-    /// high/low, rise/fall and out-of-range alerts, and the CGM sensor type (`.settings`). `SetIDPSettings` has
-    /// pumpX2 captures but no reply on record.
+    /// high/low, rise/fall and out-of-range alerts, and the CGM sensor type (`.settings`; Auto-Off `.delivery`,
+    /// as the pump stops delivery when it fires). `SetIDPSettings` has pumpX2 captures of the request and two
+    /// status-0 replies in pumpX2's tests, but nothing ties those to a Mobi.
     private static let mobiUntested: Set<MessageKey> = [
         MessageKey(PlaySoundRequest.self),
         MessageKey(PrimeTubingSuspendRequest.self),
@@ -530,7 +532,7 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
                 SetIDPSegmentRequest.self, ChangeControlIQSettingsRequest.self, SetSleepScheduleRequest.self,
                 SetQuickBolusSettingsRequest.self, SetPumpAlertSnoozeRequest.self, SetPumpSoundsRequest.self
             ], .supported, .record, mobi,
-            "status 0 captured from a real Mobi answering Tandem's app; not a signed write TandemKit sends")
+            "status 0 captured from a real Mobi answering Tandem's app")
         return e
     }()
 }

@@ -1,12 +1,10 @@
 import Foundation
 
-/// Delivery-limit settings (A2). Signed CONTROL writes. Upstream does not flag these
-/// `modifiesInsulinDelivery` (they set bounds, they don't dispense), but they gate future delivery,
-/// so the app still exposes them behind the advanced-control + Mobi gate. Pair with the
-/// `GlobalMaxBolusSettings` / `BasalLimitSettings` reads. Ports of
-/// They need a `.delivery` grant: a limit bounds every later bolus or basal (Tandem's GlobalMaxBolus and
-/// BasalLimit, `u16` and `u32` milliunits, readable Java; the bytes are pumpX2's).
-/// `request/control/{SetMaxBolusLimit,SetMaxBasalLimit}Request`.
+/// Delivery-limit settings (A2). Signed CONTROL writes. Ports of
+/// `request/control/{SetMaxBolusLimit,SetMaxBasalLimit}Request`. Upstream does not flag these
+/// `modifiesInsulinDelivery` (they set bounds, they don't dispense), but they need a `.delivery` grant: a limit
+/// bounds every later bolus or basal (Tandem's GlobalMaxBolus and BasalLimit, `u16` and `u32` milliunits,
+/// readable Java; the bytes are pumpX2's). Pair with the `GlobalMaxBolusSettings` / `BasalLimitSettings` reads.
 
 /// Sets the max-bolus limit in milliunits (opcode 0x86 → 0x87). 2-byte LE cargo.
 public struct SetMaxBolusLimitRequest: Message {
@@ -55,8 +53,8 @@ public struct SetMaxBasalLimitRequest: Message {
         opCode: 0x88, size: 4, signed: true, type: .request,
         characteristic: .control, risk: .delivery, responseOpCode: 0x89)
 
-    /// Matches pumpX2's own unconditionally-enforced floor/ceiling (`SetMaxBasalLimitRequest.java`
-    /// MIN/MAX_BASAL_LIMIT_MILLIUNITS), CONSERVATIVE/UNVERIFIED pending bench.
+    /// The floor is Tandem's Mobi app's, below pumpX2's 1.0 U/hr (`SetMaxBasalLimitRequest.java`
+    /// MIN_BASAL_LIMIT_MILLIUNITS); the ceiling is pumpX2's. Neither is confirmed on a pump.
     public static let minMaxHourlyBasalMilliunits: UInt32 = 200  // 0.2 U/hr, Tandem's Mobi app's floor (pumpX2: 1.0)
     public static let maxMaxHourlyBasalMilliunits: UInt32 = 15_000  // 15.0 U/hr
 

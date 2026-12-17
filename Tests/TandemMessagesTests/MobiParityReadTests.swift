@@ -54,11 +54,16 @@ import Testing
         #expect(record.enabled && record.validity == 7)
     }
 
-    /// CGMHardwareInfo's byte 16 is the CGM sound profile (pumpX2's capture: 0, vibrate).
+    /// CGMHardwareInfo's byte 16 is the CGM sound profile (pumpX2's capture: 0, vibrate); a reply too short to
+    /// hold it has none.
     @Test func cgmHardwareInfoNamesTheSoundProfile() throws {
         let info = try #require(
             try parse("00036103113852523233390000000000000000000000a2a3") as? CGMHardwareInfoResponse)
-        #expect(info.cgmAnnunciationProfile == info.lastByte)
+        #expect(info.cgmAnnunciationProfile == 0)
+        var cargo = info.cargo
+        cargo[16] = 3
+        #expect(CGMHardwareInfoResponse(cargo: cargo).cgmAnnunciationProfile == 3)
+        #expect(CGMHardwareInfoResponse(cargo: Array(cargo.prefix(16))).cgmAnnunciationProfile == nil)
     }
 }
 
@@ -102,16 +107,45 @@ import Testing
         #expect(SetQuickBolusSettingsResponse(cargo: [0]).status == 0)
     }
 
-    /// The pump-sounds form with Tandem's names: the button and fill-tubing sounds it leaves unchanged go as 4
-    /// with their bits clear, and the CGM bit is 0x80, as pumpX2's captures of the app show (`… 00 02 90`: the
-    /// CGM and alert bits).
+    /// The alert, reminder and snooze replies: an empty reply is refused, `[0]` accepted.
+    @Test func emptyAlertReminderAndSnoozeRepliesFailClosed() {
+        let empty = [
+            SetPumpAlertSnoozeResponse(cargo: []).status, SetSiteChangeReminderResponse(cargo: []).status,
+            SetBgReminderResponse(cargo: []).status, SetMissedMealBolusReminderResponse(cargo: []).status,
+            CgmHighLowAlertResponse(cargo: []).status, CgmOutOfRangeAlertResponse(cargo: []).status,
+            CgmRiseFallAlertResponse(cargo: []).status
+        ]
+        #expect(empty.allSatisfy { $0 != 0 })
+        let ok = [
+            SetPumpAlertSnoozeResponse(cargo: [0]).status, SetSiteChangeReminderResponse(cargo: [0]).status,
+            SetBgReminderResponse(cargo: [0]).status, SetMissedMealBolusReminderResponse(cargo: [0]).status,
+            CgmHighLowAlertResponse(cargo: [0]).status, CgmOutOfRangeAlertResponse(cargo: [0]).status,
+            CgmRiseFallAlertResponse(cargo: [0]).status
+        ]
+        #expect(ok.allSatisfy { $0 == 0 })
+    }
+
+    /// A sensor-type change is accepted only when byte 1, Tandem's status acknowledgement, is 0 too: `00 02` is
+    /// an invalid type, `00 01` a session active.
+    @Test func aSensorTypeChangeIsAcceptedOnlyWithASuccessAcknowledgement() {
+        #expect(SetSensorTypeResponse(cargo: [0, 0]).accepted)
+        #expect(!SetSensorTypeResponse(cargo: [0, 2]).accepted)
+        #expect(!SetSensorTypeResponse(cargo: [0, 1]).accepted)
+        #expect(!SetSensorTypeResponse(cargo: [1, 0]).accepted)
+        #expect(!SetSensorTypeResponse(cargo: [0]).accepted)
+    }
+
+    /// The pump-sounds form with Tandem's names: the button and fill-tubing sounds default to 0, as in pumpX2's
+    /// captures of the app (the one with a status-0 reply among them), with their bits clear; this app version
+    /// sends 4 there (`unchangedOption`), which no record shows a Mobi taking. The CGM bit is 0x80, as the
+    /// captures show (`… 00 02 90`: the CGM and alert bits).
     @Test func thePumpSoundsFormFollowsTandemsBuilder() {
         let mobi = SetPumpSoundsRequest(
             quickBolus: 3, bolus: 3, reminder: 3, alert: 3, alarm: 3, cgmProfile: 2, changes: [.alerts, .cgm])
-        #expect(mobi.cargo == [4, 3, 3, 3, 3, 3, 4, 2, 0x90])
-        let captureForm = SetPumpSoundsRequest(
-            button: 0, quickBolus: 3, bolus: 3, reminder: 3, alert: 3, alarm: 3, fillTubing: 0, cgmProfile: 2,
-            changes: [.alerts, .cgm])
-        #expect(captureForm.cargo == [0, 3, 3, 3, 3, 3, 0, 2, 0x90])
+        #expect(mobi?.cargo == [0, 3, 3, 3, 3, 3, 0, 2, 0x90])
+        let appForm = SetPumpSoundsRequest(
+            button: SetPumpSoundsRequest.unchangedOption, quickBolus: 3, bolus: 3, reminder: 3, alert: 3, alarm: 3,
+            fillTubing: SetPumpSoundsRequest.unchangedOption, cgmProfile: 2, changes: [.alerts, .cgm])
+        #expect(appForm?.cargo == [4, 3, 3, 3, 3, 3, 4, 2, 0x90])
     }
 }

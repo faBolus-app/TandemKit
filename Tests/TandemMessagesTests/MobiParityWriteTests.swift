@@ -56,16 +56,16 @@ import Testing
                     slot: 0, enabled: true, activeDays: 127, startMinutes: 0, endMinutes: 1439, changes: [.enabled])),
             ["02a2cea22000017f00009f0503ff978b1e828836", "01a222d3b77a25443cc291be989dc841df1a8a75", "00a266"])
         try expectMatchesCapture(
-            ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 75),
+            try #require(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 75)),
             ["0157ca571e019600014b0127eaee1fe2a83a5338", "00578298cbe960ee83e35b3d3fde85b38d7eba"])
         // The same bytes through the weight-unit form: 1 is pounds.
         #expect(
-            ChangeControlIQSettingsRequest(enabled: true, weight: 150, weightUnit: .pounds, totalDailyInsulinUnits: 75)
+            ChangeControlIQSettingsRequest(enabled: true, weight: 150, weightUnit: .pounds, totalDailyInsulinUnits: 75)?
                 .cargo == [1, 150, 0, 1, 75, 1])
         #expect(
             ChangeControlIQSettingsRequest(
                 enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 75
-            )
+            )?
             .cargo == [1, 68, 0, 2, 75, 1])
     }
 
@@ -121,12 +121,13 @@ import Testing
                     carbsIncrementMilligrams: 2000, changeBitmask: 1)),
             ["0127d2271f0000f401d0070192b3f01f4553dc52", "0027653feef6a3f69bbed8a924ba965729772f31"])
         try expectMatchesCapture(
-            SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 10),
+            try #require(SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 10)),
             ["0116d4161a010a0db76820eabe11bbaf518d5a06", "0016ef31958dafac47f38327cad7f7"])
         try expectMatchesCapture(
-            SetPumpSoundsRequest(
-                quickBolusAnnunRaw: 0, generalAnnunRaw: 0, reminderAnnunRaw: 0, alertAnnunRaw: 0, alarmAnnunRaw: 0,
-                cgmAlertAnnunA: 0, cgmAlertAnnunB: 2, changeBitmaskRaw: 182),
+            try #require(
+                SetPumpSoundsRequest(
+                    quickBolusAnnunRaw: 0, generalAnnunRaw: 0, reminderAnnunRaw: 0, alertAnnunRaw: 0, alarmAnnunRaw: 0,
+                    cgmAlertAnnunA: 0, cgmAlertAnnunB: 2, changeBitmaskRaw: 182)),
             ["0282e482210000000000000002b68abd68206095", "0182305a4bf21a40e5554d391ed6f3eaa0d63126", "00829bd3"])
     }
 
@@ -136,34 +137,34 @@ import Testing
     /// bitmasks.
     @Test func unrecordedWritesFollowTandemsCargoClasses() {
         // SetLowInsulinAlert: the threshold as one byte (`Short_ExtKt.toByteArray`).
-        #expect(SetLowInsulinAlertRequest(insulinThreshold: 20).cargo == [20])
-        // SetAutoOffAlert: enabled, u16 duration, bitmask.
-        #expect(
-            SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 720, bitmask: 3).cargo == [1, 0xD0, 0x02, 3])
+        #expect(SetLowInsulinAlertRequest(insulinThreshold: 20)?.cargo == [20])
+        // SetAutoOffAlert: enabled, u16 duration in hours, bitmask 0x03, as the app sends it.
+        #expect(SetAutoOffAlertRequest(enabled: true, hours: 12)?.cargo == [1, 12, 0, 3])
+        #expect(SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 24, bitmask: 3)?.cargo == [1, 24, 0, 3])
         // SetSiteChangeReminder: enabled, day count, u32 minutes since midnight, bitmask.
         #expect(
-            SetSiteChangeReminderRequest(enable: true, dayCount: 3, timeOfDayMinutes: 480, bitmask: 7).cargo
+            SetSiteChangeReminderRequest(enable: true, dayCount: 3, timeOfDayMinutes: 480, bitmask: 7)?.cargo
                 == [1, 3, 0xE0, 0x01, 0, 0, 7])
         // SetBGReminder: type, enabled, u16 threshold, u32 minutes, bitmask.
         #expect(
             SetBgReminderRequest(
                 reminderType: 1, enabledBGReminder: true, reminderThreshold: 200, reminderMinutes: 90, bitmask: 3
-            ).cargo == [1, 1, 200, 0, 90, 0, 0, 0, 3])
+            )?.cargo == [1, 1, 200, 0, 90, 0, 0, 0, 3])
         // SetMissedMealBolusReminder: index, enabled, u16 start, u16 end, days, bitmask.
         #expect(
             SetMissedMealBolusReminderRequest(
                 reminderIndex: 2, enabledReminder: true, startTime: 660, endTime: 840, selectedDays: 62, bitmask: 15
-            ).cargo == [2, 1, 0x94, 0x02, 0x48, 0x03, 62, 15])
+            )?.cargo == [2, 1, 0x94, 0x02, 0x48, 0x03, 62, 15])
         // CGMHighLowAlert: u16 threshold, u16 repeat minutes, type, enabled, bitmask.
         #expect(
             CgmHighLowAlertRequest(
                 alertType: 1, threshold: 250, repeatDurationMinutes: 60, enableAlert: true, bitmask: 7
-            )
+            )?
             .cargo == [250, 0, 60, 0, 1, 1, 7])
         // CGMRiseFallAlert: type, enabled, rate, bitmask.
-        #expect(CgmRiseFallAlertRequest(alertType: 0, enable: true, mgPerDl: 3, bitmask: 3).cargo == [0, 1, 3, 3])
+        #expect(CgmRiseFallAlertRequest(alertType: 0, enable: true, mgPerDl: 3, bitmask: 3)?.cargo == [0, 1, 3, 3])
         // CGMOutOfRangeAlert: enabled, minutes, bitmask.
-        #expect(CgmOutOfRangeAlertRequest(enable: true, alertDelay: 20, bitmask: 3).cargo == [1, 20, 3])
+        #expect(CgmOutOfRangeAlertRequest(enable: true, alertDelay: 20, bitmask: 3)?.cargo == [1, 20, 3])
         // SetCGMSensorType: the sensor type's ordinal.
         #expect(SetSensorTypeRequest(cgmSensorType: 2).cargo == [2])
         // SetIDPBolusSettings: profile id, index, u16 insulin duration (minutes), carb entry, change mask.
@@ -192,8 +193,74 @@ import Testing
         #expect(
             ChangeControlIQSettingsRequest(
                 enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 40
-            )
+            )?
             .weight == 68)
+    }
+
+    /// The pumpX2-form settings writes refuse what they used to wrap, and Auto-Off refuses pumpX2's minutes.
+    @Test func theSettingsWritesRefuseWhatTheyWouldWrap() {
+        // Auto-Off in hours, 5 to 24: pumpX2's 720 "minutes" for 12 h would be about 30 days.
+        #expect(SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 720, bitmask: 3) == nil)
+        #expect(SetAutoOffAlertRequest(enabled: true, hours: 4) == nil)
+        #expect(SetAutoOffAlertRequest(enabled: true, hours: 25) == nil)
+        #expect(SetAutoOffAlertRequest(enabled: true, hours: 5) != nil)
+        // Control-IQ: a total daily insulin of 300 was sent as 44 (300 & 0xFF); weight 70000 lb wrapped too.
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 300) == nil)
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 70000, totalDailyInsulinUnits: 40) == nil)
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 19, totalDailyInsulinUnits: 40) == nil)
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 441, totalDailyInsulinUnits: 40) == nil)
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 4) == nil)
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 440, totalDailyInsulinUnits: 200) != nil)
+        #expect(
+            ChangeControlIQSettingsRequest(
+                enabled: true, weight: 200, weightUnit: .kilograms, totalDailyInsulinUnits: 40)
+                == nil)
+        // Each field past its width, or an enum past Tandem's values.
+        #expect(SetLowInsulinAlertRequest(insulinThreshold: 256) == nil)
+        #expect(SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 256) == nil)
+        #expect(CgmOutOfRangeAlertRequest(enable: true, alertDelay: 300, bitmask: 3) == nil)
+        #expect(CgmRiseFallAlertRequest(alertType: 2, enable: true, mgPerDl: 3, bitmask: 3) == nil)
+        #expect(CgmRiseFallAlertRequest(alertType: 0, enable: true, mgPerDl: 256, bitmask: 3) == nil)
+        #expect(
+            CgmHighLowAlertRequest(
+                alertType: 0, threshold: 70000, repeatDurationMinutes: 30, enableAlert: true, bitmask: 7)
+                == nil)
+        #expect(
+            CgmHighLowAlertRequest(
+                alertType: 2, threshold: 250, repeatDurationMinutes: 30, enableAlert: true, bitmask: 7)
+                == nil)
+        #expect(
+            SetBgReminderRequest(
+                reminderType: 3, enabledBGReminder: true, reminderThreshold: 200, reminderMinutes: 90, bitmask: 3)
+                == nil)
+        #expect(
+            SetBgReminderRequest(
+                reminderType: 0, enabledBGReminder: true, reminderThreshold: 70000, reminderMinutes: 90, bitmask: 3)
+                == nil)
+        #expect(SetSiteChangeReminderRequest(enable: true, dayCount: 3, timeOfDayMinutes: 1440, bitmask: 7) == nil)
+        #expect(SetSiteChangeReminderRequest(enable: true, dayCount: 256, timeOfDayMinutes: 480, bitmask: 7) == nil)
+        #expect(
+            SetMissedMealBolusReminderRequest(
+                reminderIndex: 4, enabledReminder: true, startTime: 660, endTime: 840, selectedDays: 62, bitmask: 15)
+                == nil)
+        #expect(
+            SetMissedMealBolusReminderRequest(
+                reminderIndex: 0, enabledReminder: true, startTime: 660, endTime: 1440, selectedDays: 62, bitmask: 15)
+                == nil)
+        #expect(
+            SetMissedMealBolusReminderRequest(
+                reminderIndex: 0, enabledReminder: true, startTime: 660, endTime: 840, selectedDays: 128, bitmask: 15)
+                == nil)
+        #expect(
+            SetPumpSoundsRequest(quickBolus: 5, bolus: 3, reminder: 3, alert: 3, alarm: 3, cgmProfile: 2, changes: [])
+                == nil)
+        #expect(
+            SetPumpSoundsRequest(quickBolus: 3, bolus: 3, reminder: 3, alert: 3, alarm: 3, cgmProfile: 4, changes: [])
+                == nil)
+        #expect(
+            SetPumpSoundsRequest(
+                quickBolusAnnunRaw: 9, generalAnnunRaw: 0, reminderAnnunRaw: 0, alertAnnunRaw: 0, alarmAnnunRaw: 0,
+                cgmAlertAnnunA: 0, cgmAlertAnnunB: 2, changeBitmaskRaw: 182) == nil)
     }
 
     // MARK: Gating
@@ -202,11 +269,11 @@ import Testing
         SetTempRateRequest(), StopTempRateRequest(), SetModesRequest(), SetSleepScheduleRequest(),
         ChangeControlIQSettingsRequest(), CreateIDPRequest(), DeleteIDPRequest(), SetActiveIDPRequest(),
         RenameIDPRequest(), SetIDPSegmentRequest(), SetIDPSettingsRequest(), SetMaxBolusLimitRequest(),
-        SetMaxBasalLimitRequest()
+        SetMaxBasalLimitRequest(), SetQuickBolusSettingsRequest(), SetAutoOffAlertRequest()
     ]
     static let settings: [any Message] = [
-        SetQuickBolusSettingsRequest(), SetPumpAlertSnoozeRequest(), SetPumpSoundsRequest(),
-        SetLowInsulinAlertRequest(), SetAutoOffAlertRequest(), SetSiteChangeReminderRequest(),
+        SetPumpAlertSnoozeRequest(), SetPumpSoundsRequest(), SetLowInsulinAlertRequest(),
+        SetSiteChangeReminderRequest(),
         SetBgReminderRequest(), SetMissedMealBolusReminderRequest(), CgmHighLowAlertRequest(),
         CgmRiseFallAlertRequest(), CgmOutOfRangeAlertRequest(), SetSensorTypeRequest()
     ]
@@ -265,7 +332,7 @@ struct MobiParityWriteOracleTests {
             SetSleepScheduleRequest(
                 slot: 1, enabled: true, activeDays: 62, startMinutes: 1320, endMinutes: 420, changes: [.startTime])!,
             ChangeControlIQSettingsRequest(
-                enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 40),
+                enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 40)!,
             DeleteIDPRequest(idpId: 3, profileIndex: 2), SetActiveIDPRequest(idpId: 3, profileIndex: 2),
             SetIDPSegmentRequest(
                 idpId: 3, profileIndex: 2, segmentIndex: 1, operationId: 1, profileStartTime: 360,
@@ -276,21 +343,21 @@ struct MobiParityWriteOracleTests {
             SetQuickBolusSettingsRequest(
                 enabled: true, increment: .carbGrams, unitsIncrementMilliunits: 1000, carbsIncrementMilligrams: 5000,
                 changeBitmask: 3)!,
-            SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 20),
+            SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 20)!,
             SetPumpSoundsRequest(
                 quickBolusAnnunRaw: 1, generalAnnunRaw: 2, reminderAnnunRaw: 3, alertAnnunRaw: 0, alarmAnnunRaw: 1,
-                cgmAlertAnnunA: 2, cgmAlertAnnunB: 1, changeBitmaskRaw: 255),
-            SetLowInsulinAlertRequest(insulinThreshold: 25),
-            SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 600, bitmask: 3),
-            SetSiteChangeReminderRequest(enable: true, dayCount: 2, timeOfDayMinutes: 540, bitmask: 7),
+                cgmAlertAnnunA: 2, cgmAlertAnnunB: 1, changeBitmaskRaw: 255)!,
+            SetLowInsulinAlertRequest(insulinThreshold: 25)!,
+            SetAutoOffAlertRequest(enabled: true, hours: 12)!,
+            SetSiteChangeReminderRequest(enable: true, dayCount: 2, timeOfDayMinutes: 540, bitmask: 7)!,
             SetBgReminderRequest(
-                reminderType: 0, enabledBGReminder: true, reminderThreshold: 70, reminderMinutes: 15, bitmask: 7),
+                reminderType: 0, enabledBGReminder: true, reminderThreshold: 70, reminderMinutes: 15, bitmask: 7)!,
             SetMissedMealBolusReminderRequest(
-                reminderIndex: 1, enabledReminder: true, startTime: 420, endTime: 540, selectedDays: 127, bitmask: 15),
+                reminderIndex: 1, enabledReminder: true, startTime: 420, endTime: 540, selectedDays: 127, bitmask: 15)!,
             CgmHighLowAlertRequest(
-                alertType: 0, threshold: 70, repeatDurationMinutes: 30, enableAlert: true, bitmask: 7),
-            CgmRiseFallAlertRequest(alertType: 1, enable: true, mgPerDl: 2, bitmask: 3),
-            CgmOutOfRangeAlertRequest(enable: true, alertDelay: 30, bitmask: 3),
+                alertType: 0, threshold: 70, repeatDurationMinutes: 30, enableAlert: true, bitmask: 7)!,
+            CgmRiseFallAlertRequest(alertType: 1, enable: true, mgPerDl: 2, bitmask: 3)!,
+            CgmOutOfRangeAlertRequest(enable: true, alertDelay: 30, bitmask: 3)!,
             SetSensorTypeRequest(cgmSensorType: 1)
         ]
         var all = fixed

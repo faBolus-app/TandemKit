@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reminder / quick-bolus / sleep-schedule settings (A2). Signed CONTROL, non-insulin. Ports of the
+/// Reminder / quick-bolus / sleep-schedule settings (A2). Signed CONTROL. Ports of the
 /// `request/control/Set{BgReminder,SiteChangeReminder,MissedMealBolusReminder,PumpAlertSnooze,
 /// QuickBolusSettings,SleepSchedule}Request` classes.
 
@@ -14,9 +14,13 @@ public struct SetBgReminderRequest: Message {
     public private(set) var enabledBGReminder = false
     public private(set) var reminderMinutes: UInt32 = 0
     public init() { cargo = [] }
-    public init(
+    /// Nil for a field that doesn't fit its width, rather than wrapping it, or a type other than Tandem's high 0,
+    /// low 1 and after-bolus 2.
+    public init?(
         reminderType: Int, enabledBGReminder: Bool, reminderThreshold: Int, reminderMinutes: UInt32, bitmask: Int
     ) {
+        guard (0...2).contains(reminderType), (0...0xFFFF).contains(reminderThreshold), (0...0xFF).contains(bitmask)
+        else { return nil }
         self.reminderType = reminderType
         self.enabledBGReminder = enabledBGReminder
         self.reminderThreshold = reminderThreshold
@@ -40,7 +44,10 @@ public struct SetSiteChangeReminderRequest: Message {
     public private(set) var dayCount = 0, bitmask = 0
     public private(set) var timeOfDayMinutes: UInt32 = 0
     public init() { cargo = [] }
-    public init(enable: Bool, dayCount: Int, timeOfDayMinutes: UInt32, bitmask: Int) {
+    /// Nil for a day count or bitmask that doesn't fit its byte, rather than wrapping it, or a time of day past
+    /// 23:59 (minutes since midnight).
+    public init?(enable: Bool, dayCount: Int, timeOfDayMinutes: UInt32, bitmask: Int) {
+        guard (0...0xFF).contains(dayCount), timeOfDayMinutes < 1440, (0...0xFF).contains(bitmask) else { return nil }
         self.enable = enable
         self.dayCount = dayCount
         self.timeOfDayMinutes = timeOfDayMinutes
@@ -61,9 +68,14 @@ public struct SetMissedMealBolusReminderRequest: Message {
     public private(set) var reminderIndex = 0, startTime = 0, endTime = 0, selectedDays = 0, bitmask = 0
     public private(set) var enabledReminder = false
     public init() { cargo = [] }
-    public init(
+    /// Nil for a field that doesn't fit, rather than wrapping it: Tandem's four slots (0 to 3), times as minutes
+    /// since midnight (0 to 1439), seven day bits (0 to 127), a bitmask within a byte.
+    public init?(
         reminderIndex: Int, enabledReminder: Bool, startTime: Int, endTime: Int, selectedDays: Int, bitmask: Int
     ) {
+        guard (0...3).contains(reminderIndex), (0..<1440).contains(startTime), (0..<1440).contains(endTime),
+            (0...127).contains(selectedDays), (0...0xFF).contains(bitmask)
+        else { return nil }
         self.reminderIndex = reminderIndex
         self.enabledReminder = enabledReminder
         self.startTime = startTime
@@ -87,19 +99,25 @@ public struct SetPumpAlertSnoozeRequest: Message {
     public private(set) var snoozeEnabled = false
     public private(set) var snoozeDurationMins = 0
     public init() { cargo = [] }
-    public init(snoozeEnabled: Bool, snoozeDurationMins: Int) {
+    /// Nil for a duration that doesn't fit its byte, rather than wrapping it. Tandem's Mobi app offers off
+    /// (sent as `[0, 0]`), 10, 20 and 30 minutes.
+    public init?(snoozeEnabled: Bool, snoozeDurationMins: Int) {
+        guard (0...0xFF).contains(snoozeDurationMins) else { return nil }
         self.snoozeEnabled = snoozeEnabled
         self.snoozeDurationMins = snoozeDurationMins
-        self.cargo = [snoozeEnabled ? 1 : 0, UInt8(snoozeDurationMins & 0xFF)]
+        self.cargo = [snoozeEnabled ? 1 : 0, UInt8(snoozeDurationMins)]
     }
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }
 
 /// Sets quick-bolus settings (opcode 0xD2 → 0xD3). 7-byte cargo: enabled + modeRaw + 5-byte `magic`
 /// (opaque, echoed from a prior read). Cargo-asserted directly (opaque byte array).
+///
+/// `.delivery`: it turns the pump's quick-bolus button on and sets the size of every bolus given with it.
 public struct SetQuickBolusSettingsRequest: Message {
     public static let props = MessageProps(
-        opCode: 0xD2, size: 7, signed: true, type: .request, characteristic: .control, responseOpCode: 0xD3)
+        opCode: 0xD2, size: 7, signed: true, type: .request, characteristic: .control, risk: .delivery,
+        responseOpCode: 0xD3)
     public var cargo: [UInt8]
     public private(set) var enabled = false
     public private(set) var modeRaw = 0

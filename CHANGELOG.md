@@ -17,30 +17,34 @@ reads those screens use.
     CreateIDP, DeleteIDP, SetActiveIDP, RenameIDP, SetIDPSegment, SetMaxBolusLimit, SetMaxBasalLimit,
     SetQuickBolusSettings, SetPumpAlertSnooze, SetPumpSounds.
   - **Untested** (no real-Mobi record; the layout of the app's readable cargo class, which matches pumpX2's
-    bytes): SetIDPSettings (captured by pumpX2, but no Mobi reply on record), SetLowInsulinAlert,
+    bytes): SetIDPSettings (pumpX2 has captures of the request and two status-0 replies in its tests, but nothing
+    ties them to a Mobi), SetLowInsulinAlert,
     SetAutoOffAlert, SetSiteChangeReminder, SetBgReminder, SetMissedMealBolusReminder, CgmHighLowAlert,
     CgmRiseFallAlert, CgmOutOfRangeAlert, SetSensorType.
   - Every one is Mobi-only and goes through its per-call grant: `.delivery` for temp rate, the Control-IQ
-    modes, sleep schedule and settings, the profiles and the limits; `.settings` for quick bolus, snooze,
-    sounds, the alert and reminder settings, the CGM alerts and the sensor type. The oracle decodes each one's
+    modes, sleep schedule and settings, the profiles, the limits, quick bolus (it turns on the pump's
+    quick-bolus button and sets each such bolus's size) and Auto-Off (the pump stops delivery when it fires);
+    `.settings` for snooze, sounds, the low-insulin alert, the reminders, the CGM alerts and the sensor type. The oracle decodes each one's
     signed bytes (CRC and HMAC checked) as itself, with our cargo.
   - Left out, as Tandem's app reaches them only from its developer menu or not at all: ActivateShelfMode and
     CreateHistoryLog (developer menu), FactoryResetB, AdditionalBolus, EraseHistoryLog, FactoryReset,
     StreamDataPreflight and Unregister.
-- Typed forms where Tandem's code names what pumpX2 leaves raw (the quick-bolus and sleep-schedule forms are
-  failable, nil for a value they would otherwise wrap):
+- Typed forms where Tandem's code names what pumpX2 leaves raw (each failable, nil for a value it would
+  otherwise wrap):
   - `SetQuickBolusSettingsRequest(enabled:increment:unitsIncrementMilliunits:carbsIncrementMilligrams:changeBitmask:)`.
   - `SetSleepScheduleRequest(slot:enabled:activeDays:startMinutes:endMinutes:changes:)` with `ChangeMask`
     (pumpX2's bits; the app's own builder is native).
   - `ChangeControlIQSettingsRequest(enabled:weight:weightUnit:totalDailyInsulinUnits:changeMask:)` and
     `.weightUnitRaw`: byte 3 is the weight unit (1 pounds, 2 kilograms) in Tandem's code, which pumpX2 sets to
-    1 always; `.weight` is the weight in that unit (`weightLbs` keeps its name for callers).
+    1 always; `.weight` is the weight in that unit (`weightLbs` keeps its name for callers). Nil outside the
+    app's ranges: weight 20 to 440 lb (10 to 199 kg), total daily insulin 5 to 200 units.
+  - `SetAutoOffAlertRequest(enabled:hours:)`: 5 to 24 hours, bitmask 0x03, as the app sends it.
 - Reads the settings screens use that TandemKit decoded only in part:
   - `ControlIQInfoV2Response.weight`, `.weightUnitRaw`, `.totalDailyInsulinUnits`, `.previousUserModeType`,
     `.lastUserModeRequest`, `.suggestedDeliveryStatus` and `.exerciseDurationSeconds`.
   - `RemindersResponse.reminders`, the nine 11-byte reminder records (low and high BG, site change, four
     missed-meal, after-bolus, additional-bolus), each with frequency, start, end, days, enabled and validity.
-  - `CGMHardwareInfoResponse.cgmAnnunciationProfile` (byte 16).
+  - `CGMHardwareInfoResponse.cgmAnnunciationProfile` (byte 16; nil for a reply too short to hold it).
   - The rest of the reads those screens use already decode every field the app reads, at the same offsets.
 
 - Write replies as Tandem's Mobi app reads them:
@@ -54,17 +58,27 @@ reads those screens use.
   - `ChangeControlIQSettingsResponse.refusal`, the u16 mask of why Control-IQ can't be enabled.
   - `SetPumpSoundsRequest(button:quickBolus:bolus:reminder:alert:alarm:fillTubing:cgmProfile:changes:)` with
     Tandem's byte names and `ChangeMask`. The CGM bit is 0x80, as pumpX2's captures of the app show (pumpX2's
-    enum says 64, which is fill tubing); the button and fill-tubing sounds default to 4, as the app sends them.
+    enum says 64, which is fill tubing). The button and fill-tubing sounds default to 0, as in those captures
+    (one has a status-0 reply); this app version sends 4 there (`unchangedOption`), which no record shows a
+    Mobi taking.
 
 ### Changed
 
-- Fail closed: an empty or short reply to SetIDPSegment, SetIDPSettings, SetSleepSchedule, ChangeControlIQSettings
-  or SetQuickBolusSettings no longer reads as accepted (status defaulted to 0 before).
+- Fail closed: an empty or short reply to SetIDPSegment, SetIDPSettings, SetSleepSchedule, ChangeControlIQSettings,
+  SetQuickBolusSettings, SetPumpAlertSnooze, SetSiteChangeReminder, SetBgReminder, SetMissedMealBolusReminder,
+  CgmHighLowAlert, CgmOutOfRangeAlert or CgmRiseFallAlert no longer reads as accepted (status defaulted to 0
+  before).
+- `SetSensorTypeResponse.accepted` needs byte 1 to be 0 as well: Tandem's Mobi app reads it as a status
+  acknowledgement (0 success, 1 session active, 2 invalid type, 3 malfunction, 4 missing support package,
+  5 invalid screen state), so `00 02` no longer reads as accepted.
+- The pumpX2-form inits of SetLowInsulinAlert, SetAutoOffAlert, the three CGM alerts, the three reminders,
+  SetPumpAlertSnooze, SetPumpSounds and ChangeControlIQSettings are failable: nil for a value past its field's
+  width or an enum past Tandem's values, where they wrapped before. SetAutoOffAlert takes 5 to 24 hours only, so
+  pumpX2's 720 "minutes" for 12 h (about 30 days) is refused. Bytes are unchanged for every value they take.
 - SetMaxBasalLimit's floor is 0.2 U/hr, Tandem's Mobi app's (it was pumpX2's 1.0). It only goes to a Mobi.
-- SetAutoOffAlert's duration is documented as hours on a Mobi, as Tandem's Mobi app writes and reads it (pumpX2
-  says minutes).
-- SetMaxBolusLimit, SetMaxBasalLimit, ChangeControlIQSettings, SetIDPSegment, SetIDPSettings and
-  SetSleepSchedule need a `.delivery` grant (they were `.settings` by default). None of them reaches a t:slim,
+- SetAutoOffAlert's duration is hours on a Mobi, as Tandem's Mobi app writes and reads it (pumpX2 says minutes).
+- SetMaxBolusLimit, SetMaxBasalLimit, ChangeControlIQSettings, SetIDPSegment, SetIDPSettings, SetSleepSchedule,
+  SetQuickBolusSettings and SetAutoOffAlert need a `.delivery` grant (they were `.settings` by default). None of them reaches a t:slim,
   and their bytes are unchanged.
 
 ## [0.21.0] — 2026-12-17

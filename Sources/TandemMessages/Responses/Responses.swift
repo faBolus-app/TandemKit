@@ -595,7 +595,9 @@ public struct SetSensorTypeResponse: ResponseMessage {
         statusAcknowledgement = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = SetSensorTypeResponse(cargo: raw) }
-    public var accepted: Bool { status == 0 }
+    /// Status 0 and byte 1 0. Tandem's Mobi app reads byte 1 as a status acknowledgement: 0 success, 1 session
+    /// active, 2 invalid type, 3 malfunction, 4 missing support package, 5 invalid screen state.
+    public var accepted: Bool { status == 0 && statusAcknowledgement == 0 }
 }
 
 /// Ack for set-G7-pairing-code (signed CONTROL). `SetDexcomG7PairingCodeResponse` (op 0xFD, 2B). Byte 0 is
@@ -985,8 +987,8 @@ public struct CGMHardwareInfoResponse: ResponseMessage {
     }
     public mutating func parse(_ raw: [UInt8]) { self = CGMHardwareInfoResponse(cargo: raw) }
     /// Byte 16, the CGM alerts' sound profile as Tandem's Mobi app names it (`annunciationProfile`: 0 vibrate,
-    /// 1 soft, 2 normal, 3 hypo-repeat).
-    public var cgmAnnunciationProfile: Int { lastByte }
+    /// 1 soft, 2 normal, 3 hypo-repeat). Nil for a reply too short to hold it, rather than a valid-looking 0.
+    public var cgmAnnunciationProfile: Int? { cargo.count >= Self.props.size ? lastByte : nil }
 }
 
 /// Settings for one insulin-delivery profile. `response/currentStatus/IDPSettingsResponse`
@@ -1923,7 +1925,8 @@ public struct CgmHighLowAlertResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 195, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    /// 1 (refused) until a reply says otherwise: an empty or short reply never reads as accepted.
+    public private(set) var status: Int = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -1938,7 +1941,8 @@ public struct CgmOutOfRangeAlertResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 199, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    /// 1 (refused) until a reply says otherwise: an empty or short reply never reads as accepted.
+    public private(set) var status: Int = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -1953,7 +1957,8 @@ public struct CgmRiseFallAlertResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 197, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    /// 1 (refused) until a reply says otherwise: an empty or short reply never reads as accepted.
+    public private(set) var status: Int = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -2152,7 +2157,8 @@ public struct SetBgReminderResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 217, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    /// 1 (refused) until a reply says otherwise: an empty or short reply never reads as accepted.
+    public private(set) var status: Int = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -2237,7 +2243,8 @@ public struct SetMissedMealBolusReminderResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 219, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    /// 1 (refused) until a reply says otherwise: an empty or short reply never reads as accepted.
+    public private(set) var status: Int = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -2252,7 +2259,8 @@ public struct SetPumpAlertSnoozeResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 213, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    /// 1 (refused) until a reply says otherwise: an empty or short reply never reads as accepted.
+    public private(set) var status: Int = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -2282,7 +2290,8 @@ public struct SetSiteChangeReminderResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 221, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    /// 1 (refused) until a reply says otherwise: an empty or short reply never reads as accepted.
+    public private(set) var status: Int = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw

@@ -299,10 +299,11 @@ struct OracleParityTests {
         // 8-arg: quickBolus, general, reminder, alert, alarm, cgmA, cgmB, changeBitmask
         let oracle = try oracleSignedPackets("SetPumpSoundsRequest", txId: 16, json: "[0, 1, 2, 3, 0, 1, 2, 4]")
         let swift = try swiftSignedPackets(
-            SetPumpSoundsRequest(
-                quickBolusAnnunRaw: 0, generalAnnunRaw: 1, reminderAnnunRaw: 2,
-                alertAnnunRaw: 3, alarmAnnunRaw: 0, cgmAlertAnnunA: 1,
-                cgmAlertAnnunB: 2, changeBitmaskRaw: 4), txId: 16)
+            try #require(
+                SetPumpSoundsRequest(
+                    quickBolusAnnunRaw: 0, generalAnnunRaw: 1, reminderAnnunRaw: 2,
+                    alertAnnunRaw: 3, alarmAnnunRaw: 0, cgmAlertAnnunA: 1,
+                    cgmAlertAnnunB: 2, changeBitmaskRaw: 4)), txId: 16)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -315,14 +316,15 @@ struct OracleParityTests {
 
     @Test func setLowInsulinAlertRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("SetLowInsulinAlertRequest", txId: 18, json: "[20]")
-        let swift = try swiftSignedPackets(SetLowInsulinAlertRequest(insulinThreshold: 20), txId: 18)
+        let swift = try swiftSignedPackets(try #require(SetLowInsulinAlertRequest(insulinThreshold: 20)), txId: 18)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
     @Test func setAutoOffAlertRequestMatchesOracle() throws {
-        let oracle = try oracleSignedPackets("SetAutoOffAlertRequest", txId: 19, json: "[true, 720, 0]")
+        // In hours, 5 to 24, as Tandem's Mobi app sends it (pumpX2 says minutes; the bytes are the same).
+        let oracle = try oracleSignedPackets("SetAutoOffAlertRequest", txId: 19, json: "[true, 12, 0]")
         let swift = try swiftSignedPackets(
-            SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 720, bitmask: 0), txId: 19)
+            try #require(SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 12, bitmask: 0)), txId: 19)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -388,21 +390,22 @@ struct OracleParityTests {
     @Test func cgmOutOfRangeAlertRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("CgmOutOfRangeAlertRequest", txId: 26, json: "[true, 20, 0]")
         let swift = try swiftSignedPackets(
-            CgmOutOfRangeAlertRequest(enable: true, alertDelay: 20, bitmask: 0), txId: 26)
+            try #require(CgmOutOfRangeAlertRequest(enable: true, alertDelay: 20, bitmask: 0)), txId: 26)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
     @Test func cgmRiseFallAlertRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("CgmRiseFallAlertRequest", txId: 27, json: "[1, true, 3, 0]")
         let swift = try swiftSignedPackets(
-            CgmRiseFallAlertRequest(alertType: 1, enable: true, mgPerDl: 3, bitmask: 0), txId: 27)
+            try #require(CgmRiseFallAlertRequest(alertType: 1, enable: true, mgPerDl: 3, bitmask: 0)), txId: 27)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
     @Test func changeControlIQSettingsRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("ChangeControlIQSettingsRequest", txId: 28, json: "[true, 150, 40]")
         let swift = try swiftSignedPackets(
-            ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 40), txId: 28)
+            try #require(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 40)),
+            txId: 28)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -415,14 +418,15 @@ struct OracleParityTests {
     @Test func setSiteChangeReminderRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("SetSiteChangeReminderRequest", txId: 30, json: "[true, 3, 480, 0]")
         let swift = try swiftSignedPackets(
-            SetSiteChangeReminderRequest(enable: true, dayCount: 3, timeOfDayMinutes: 480, bitmask: 0), txId: 30)
+            try #require(SetSiteChangeReminderRequest(enable: true, dayCount: 3, timeOfDayMinutes: 480, bitmask: 0)),
+            txId: 30)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
     @Test func setPumpAlertSnoozeRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("SetPumpAlertSnoozeRequest", txId: 31, json: "[true, 30]")
         let swift = try swiftSignedPackets(
-            SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 30), txId: 31)
+            try #require(SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 30)), txId: 31)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -463,9 +467,10 @@ struct OracleParityTests {
         // ctor: alertType, threshold, repeatDurationMinutes, enableAlert, bitmask
         let oracle = try oracleSignedPackets("CgmHighLowAlertRequest", txId: 40, json: "[1, 200, 30, true, 0]")
         let swift = try swiftSignedPackets(
-            CgmHighLowAlertRequest(
-                alertType: 1, threshold: 200, repeatDurationMinutes: 30,
-                enableAlert: true, bitmask: 0), txId: 40)
+            try #require(
+                CgmHighLowAlertRequest(
+                    alertType: 1, threshold: 200, repeatDurationMinutes: 30,
+                    enableAlert: true, bitmask: 0)), txId: 40)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 

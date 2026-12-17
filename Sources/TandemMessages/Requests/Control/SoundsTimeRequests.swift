@@ -57,17 +57,27 @@ public struct SetPumpSoundsRequest: Message {
         public static let cgm = ChangeMask(rawValue: 1 << 7)
     }
 
-    /// Tandem's Mobi app's `UNKNOWN` option (4), which it sends for the button and fill-tubing sounds it doesn't
-    /// change, with their bits clear.
+    /// Tandem's Mobi app's `UNKNOWN` option (4), which this app version sends for the button and fill-tubing
+    /// sounds it doesn't change, with their bits clear. pumpX2's captures of the app, the one with a status-0
+    /// reply among them, send 0 there; whether a Mobi takes 4 is on no record, so the typed form defaults to 0.
     public static let unchangedOption = 4
 
-    /// The nine bytes as Tandem's Mobi app builds them (`AnnunciationSettingsRequestCargo`): the button,
-    /// quick-bolus, bolus, reminder, alert, alarm and fill-tubing sounds (0 audio high, 1 medium, 2 low,
-    /// 3 vibrate, 4 unknown), the CGM profile (0 vibrate, 1 soft, 2 normal, 3 hypo-repeat) and what changed.
-    public init(
-        button: Int = SetPumpSoundsRequest.unchangedOption, quickBolus: Int, bolus: Int, reminder: Int, alert: Int,
-        alarm: Int, fillTubing: Int = SetPumpSoundsRequest.unchangedOption, cgmProfile: Int, changes: ChangeMask
+    /// The sounds' range: 0 audio high, 1 medium, 2 low, 3 vibrate, 4 unknown.
+    static let sounds = 0...4
+    /// The CGM profile's range: 0 vibrate, 1 soft, 2 normal, 3 hypo-repeat.
+    static let cgmProfiles = 0...3
+
+    /// The nine bytes in the order Tandem's Mobi app builds them (`AnnunciationSettingsRequestCargo`): the
+    /// button, quick-bolus, bolus, reminder, alert, alarm and fill-tubing sounds (`sounds`), the CGM profile
+    /// (`cgmProfiles`) and what changed. The button and fill-tubing sounds default to 0, as in the captures with
+    /// a status-0 reply (`unchangedOption`). Nil for a value outside its range, rather than wrapping it.
+    public init?(
+        button: Int = 0, quickBolus: Int, bolus: Int, reminder: Int, alert: Int,
+        alarm: Int, fillTubing: Int = 0, cgmProfile: Int, changes: ChangeMask
     ) {
+        guard [button, quickBolus, bolus, reminder, alert, alarm, fillTubing].allSatisfy(Self.sounds.contains),
+            Self.cgmProfiles.contains(cgmProfile)
+        else { return nil }
         self.quickBolusAnnunRaw = quickBolus
         self.generalAnnunRaw = bolus
         self.reminderAnnunRaw = reminder
@@ -77,16 +87,22 @@ public struct SetPumpSoundsRequest: Message {
         self.cgmAlertAnnunB = cgmProfile
         self.changeBitmaskRaw = Int(changes.rawValue)
         self.cargo =
-            [button, quickBolus, bolus, reminder, alert, alarm, fillTubing, cgmProfile].map {
-                UInt8($0 & 0xFF)
-            } + [changes.rawValue]
+            [button, quickBolus, bolus, reminder, alert, alarm, fillTubing, cgmProfile].map { UInt8($0) }
+            + [changes.rawValue]
     }
 
-    public init(
+    /// pumpX2's form (byte 0 always 0). Nil for a value outside its range (`sounds`, `cgmProfiles`, a bitmask
+    /// within a byte), rather than wrapping it.
+    public init?(
         quickBolusAnnunRaw: Int, generalAnnunRaw: Int, reminderAnnunRaw: Int,
         alertAnnunRaw: Int, alarmAnnunRaw: Int, cgmAlertAnnunA: Int, cgmAlertAnnunB: Int,
         changeBitmaskRaw: Int
     ) {
+        guard
+            [quickBolusAnnunRaw, generalAnnunRaw, reminderAnnunRaw, alertAnnunRaw, alarmAnnunRaw, cgmAlertAnnunA]
+                .allSatisfy(Self.sounds.contains), Self.cgmProfiles.contains(cgmAlertAnnunB),
+            (0...0xFF).contains(changeBitmaskRaw)
+        else { return nil }
         self.quickBolusAnnunRaw = quickBolusAnnunRaw
         self.generalAnnunRaw = generalAnnunRaw
         self.reminderAnnunRaw = reminderAnnunRaw

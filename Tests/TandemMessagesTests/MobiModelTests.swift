@@ -154,15 +154,18 @@ import Testing
     /// the oracle (`changeControlIQSettingsRequestMatchesOracle`); pumpX2's mask constructors take an int or a
     /// set with four arguments each, which the oracle's reflection can't tell apart, so the other masks are
     /// checked against pumpX2's `buildCargo` layout: enabled, weight (u16), 1, total daily insulin, mask.
-    @Test func controlIQChangeMaskFollowsPumpX2sLayout() {
-        let weight = ChangeControlIQSettingsRequest(
-            enabled: true, weightLbs: 160, totalDailyInsulinUnits: 42, changeMask: .weight)
+    @Test func controlIQChangeMaskFollowsPumpX2sLayout() throws {
+        let weight = try #require(
+            ChangeControlIQSettingsRequest(
+                enabled: true, weightLbs: 160, totalDailyInsulinUnits: 42, changeMask: .weight))
         #expect(weight.cargo == [1, 160, 0, 1, 42, 2])
-        let all = ChangeControlIQSettingsRequest(
-            enabled: false, weightLbs: 300, totalDailyInsulinUnits: 80,
-            changeMask: [.enabled, .weight, .totalDailyInsulin])
+        let all = try #require(
+            ChangeControlIQSettingsRequest(
+                enabled: false, weightLbs: 300, totalDailyInsulinUnits: 80,
+                changeMask: [.enabled, .weight, .totalDailyInsulin]))
         #expect(all.cargo == [0, 0x2C, 0x01, 1, 80, 7])
-        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 1, totalDailyInsulinUnits: 1).cargo.last == 1)
+        #expect(
+            ChangeControlIQSettingsRequest(enabled: true, weightLbs: 20, totalDailyInsulinUnits: 5)?.cargo.last == 1)
         var parsed = ChangeControlIQSettingsRequest()
         parsed.parse(weight.cargo)
         #expect(parsed.changeMask == .weight && parsed.weightLbs == 160 && parsed.totalDailyInsulinUnits == 42)

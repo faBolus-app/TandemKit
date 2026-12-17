@@ -15,10 +15,12 @@ public struct CgmHighLowAlertRequest: Message {
     public private(set) var alertType = 0, threshold = 0, repeatDurationMinutes = 0, bitmask = 0
     public private(set) var enableAlert = false
     public init() { cargo = [] }
-    // Throwing bounds-validation covers ONLY the 4 delivery/limit request
-    // types by design; this settings encoder still truncates silently via `Bytes.firstTwoBytesLittleEndian`
-    // (an out-of-range field wraps rather than rejecting) — callers MUST pre-bound the arguments.
-    public init(alertType: Int, threshold: Int, repeatDurationMinutes: Int, enableAlert: Bool, bitmask: Int) {
+    /// Nil for a field that doesn't fit its width, rather than wrapping it, or an alert type other than Tandem's
+    /// high 0 and low 1.
+    public init?(alertType: Int, threshold: Int, repeatDurationMinutes: Int, enableAlert: Bool, bitmask: Int) {
+        guard (0...1).contains(alertType), (0...0xFFFF).contains(threshold),
+            (0...0xFFFF).contains(repeatDurationMinutes), (0...0xFF).contains(bitmask)
+        else { return nil }
         self.alertType = alertType
         self.threshold = threshold
         self.repeatDurationMinutes = repeatDurationMinutes
@@ -40,7 +42,9 @@ public struct CgmOutOfRangeAlertRequest: Message {
     public private(set) var enable = false
     public private(set) var alertDelay = 0, bitmask = 0
     public init() { cargo = [] }
-    public init(enable: Bool, alertDelay: Int, bitmask: Int) {
+    /// Nil for a delay or bitmask that doesn't fit its byte, rather than wrapping it.
+    public init?(enable: Bool, alertDelay: Int, bitmask: Int) {
+        guard (0...0xFF).contains(alertDelay), (0...0xFF).contains(bitmask) else { return nil }
         self.enable = enable
         self.alertDelay = alertDelay
         self.bitmask = bitmask
@@ -57,7 +61,12 @@ public struct CgmRiseFallAlertRequest: Message {
     public private(set) var alertType = 0, mgPerDl = 0, bitmask = 0
     public private(set) var enable = false
     public init() { cargo = [] }
-    public init(alertType: Int, enable: Bool, mgPerDl: Int, bitmask: Int) {
+    /// Nil for a rate or bitmask that doesn't fit its byte, rather than wrapping it, or an alert type other than
+    /// Tandem's rise 0 and fall 1.
+    public init?(alertType: Int, enable: Bool, mgPerDl: Int, bitmask: Int) {
+        guard (0...1).contains(alertType), (0...0xFF).contains(mgPerDl), (0...0xFF).contains(bitmask) else {
+            return nil
+        }
         self.alertType = alertType
         self.enable = enable
         self.mgPerDl = mgPerDl
@@ -94,6 +103,12 @@ public struct ChangeControlIQSettingsRequest: Message {
         public static let totalDailyInsulin = ChangeMask(rawValue: 4)
     }
 
+    /// Tandem's Mobi app's ranges (its Control-IQ screen): weight in pounds, total daily insulin in units.
+    public static let weightPounds = 20...440
+    public static let totalDailyInsulin = 5...200
+    /// `weightPounds` in kilograms, rounded inward.
+    public static let weightKilograms = 10...199
+
     public var cargo: [UInt8]
     public private(set) var enabled = false
     public private(set) var weightLbs = 0, totalDailyInsulinUnits = 0
@@ -104,17 +119,21 @@ public struct ChangeControlIQSettingsRequest: Message {
     public init() { cargo = [] }
     /// `changeMask` defaults to `.enabled`, pumpX2's default, so a change of weight or total daily insulin
     /// names its own bit.
-    public init(enabled: Bool, weightLbs: Int, totalDailyInsulinUnits: Int, changeMask: ChangeMask = .enabled) {
+    public init?(enabled: Bool, weightLbs: Int, totalDailyInsulinUnits: Int, changeMask: ChangeMask = .enabled) {
         self.init(
             enabled: enabled, weight: weightLbs, weightUnit: .pounds, totalDailyInsulinUnits: totalDailyInsulinUnits,
             changeMask: changeMask)
     }
 
-    /// The weight in `weightUnit`, as Tandem's Mobi app sends it (it offers pounds and kilograms).
-    public init(
+    /// The weight in `weightUnit`. Nil outside Tandem's Mobi app's ranges, rather than wrapping a value into
+    /// the byte or two it's sent in: weight 20 to 440 lb, total daily insulin 5 to 200 units. The app sends
+    /// pounds only; a weight in kilograms is held to the same range converted, 10 to 199 kg.
+    public init?(
         enabled: Bool, weight: Int, weightUnit: WeightUnit, totalDailyInsulinUnits: Int,
         changeMask: ChangeMask = .enabled
     ) {
+        let weights = weightUnit == .pounds ? Self.weightPounds : Self.weightKilograms
+        guard weights.contains(weight), Self.totalDailyInsulin.contains(totalDailyInsulinUnits) else { return nil }
         self.enabled = enabled
         self.weightLbs = weight
         self.weightUnitRaw = weightUnit.rawValue
@@ -122,7 +141,7 @@ public struct ChangeControlIQSettingsRequest: Message {
         self.changeMask = changeMask
         self.cargo = Bytes.combine(
             [enabled ? 1 : 0], Bytes.firstTwoBytesLittleEndian(weight),
-            [weightUnit.rawValue, UInt8(totalDailyInsulinUnits & 0xFF), changeMask.rawValue])
+            [weightUnit.rawValue, UInt8(totalDailyInsulinUnits), changeMask.rawValue])
     }
     public mutating func parse(_ raw: [UInt8]) {
         cargo = removeSignedRequestHmacBytes(raw)
