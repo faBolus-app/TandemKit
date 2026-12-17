@@ -13,14 +13,17 @@ The writes Tandem's Mobi app sends in its cartridge and tubing-fill flow beyond 
 - PrimeTubingSuspend (op 238) on the Mobi's signed-write table, as an untested write. Tandem's Mobi app sends
   it before ChangeCartridge when its LoadStatus read shows a tubing fill under way and not suspended (its load
   sequence, readable Java; empty cargo, the bytes pumpX2 builds, oracle-checked). No real Mobi is on record
-  taking it, so it waits for the link to hold. A t:slim never gets it.
+  taking it, so it waits for the link to hold. A t:slim never gets it. `LoadStatusResponse.needsPrimeTubingSuspend`
+  is the app's rule for when: byte 1 PRIME_TUBING (2) and byte 2 not SUSPENDED (4).
 - The tubing fill's alert acknowledgements, as Tandem's Mobi app sends them from its Fill Tubing screen:
   `DismissNotificationRequest.acknowledgingPrimeLimit()` (the "Release the Pump Button" pause; AAMType ALERT,
   id 49, cargo `31 00 00 00 01 00`) and `.acknowledgingIncompleteTubing()` (id 14). Both are alert-kind
   dismissals with no extra action. Tandem's app maps the alert to its bit (`AlertStatusType.aamID`, a 64-bit
   shift in its smali), so these aren't new kinds. `AlertStatusResponse.primeLimitBit` /
   `.incompleteTubingBit` and `isPrimeLimit` / `isIncompleteTubing` say which to acknowledge, and bit 49 now
-  has a name in the alert list. The oracle builds the same signed packets from the raw cargo.
+  has a name in the alert list, for both models (the same firmware alert, `aaAlert_PRIME_LIMIT`). These are
+  ordinary alert dismissals, which both models' tables already allow, so they aren't limited to the Mobi.
+  The oracle builds the same signed packets from the raw cargo.
 
 ### Changed
 

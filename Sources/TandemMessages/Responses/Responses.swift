@@ -1087,6 +1087,20 @@ public struct LoadStatusResponse: ResponseMessage {
     }
     public mutating func parse(_ raw: [UInt8]) { self = LoadStatusResponse(cargo: raw) }
     public var isLoadingActive: Bool { isLoadingActiveId != 0 }
+
+    /// Byte 1's PRIME_TUBING and byte 2's SUSPENDED, in Tandem's Mobi app's `LoadState` and
+    /// `PrimeTubingStatus` (readable Java; byte 2 is read only while byte 1 is PRIME_TUBING).
+    public static let primeTubingLoadState = 2
+    public static let primeTubingSuspendedStatus = 4
+
+    /// Whether Tandem's Mobi app would send PrimeTubingSuspend before ChangeCartridge: a tubing fill is under
+    /// way (PRIME_TUBING) and not already suspended. Its load sequence then sends PrimeTubingSuspend,
+    /// SuspendPumping and ChangeCartridge; with the fill suspended, SuspendPumping and ChangeCartridge; with no
+    /// fill, ChangeCartridge alone. False for a short reply.
+    public var needsPrimeTubingSuspend: Bool {
+        cargo.count >= Self.props.size && loadStateId == Self.primeTubingLoadState
+            && primeStatusId != Self.primeTubingSuspendedStatus
+    }
 }
 
 /// Insulin-delivery-profile (IDP) slot overview. `response/currentStatus/ProfileStatusResponse`

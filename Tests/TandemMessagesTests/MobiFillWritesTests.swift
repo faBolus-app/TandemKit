@@ -32,6 +32,18 @@ import Testing
         }
     }
 
+    /// LoadStatus says when Tandem's app sends PrimeTubingSuspend: a tubing fill under way and not suspended.
+    @Test func loadStatusSaysWhenToSuspendTheFill() {
+        for status in [0, 1, 2, 3, 6] {
+            #expect(LoadStatusResponse(cargo: [1, 2, UInt8(status)]).needsPrimeTubingSuspend, "status \(status)")
+        }
+        #expect(!LoadStatusResponse(cargo: [1, 2, 4]).needsPrimeTubingSuspend, "already suspended")
+        for state in [0, 1, 3, 4, 5] {
+            #expect(!LoadStatusResponse(cargo: [1, UInt8(state), 1]).needsPrimeTubingSuspend, "state \(state)")
+        }
+        #expect(!LoadStatusResponse(cargo: [1, 2]).needsPrimeTubingSuspend, "short")
+    }
+
     /// The AlertStatus bits that say which to acknowledge.
     @Test func alertStatusNamesTheFillAlerts() {
         let both = AlertStatusResponse(cargo: Bytes.toUint64(1 << 49 | 1 << 14))
@@ -61,12 +73,15 @@ struct MobiFillWritesOracleTests {
     }
 
     @Test func primeTubingSuspendMatchesTheOracle() throws {
-        #expect(try swiftSigned(PrimeTubingSuspendRequest(), txId: 49) == oracleSigned("PrimeTubingSuspendRequest", txId: 49, json: "{}"))
+        #expect(
+            try swiftSigned(PrimeTubingSuspendRequest(), txId: 49)
+                == oracleSigned("PrimeTubingSuspendRequest", txId: 49, json: "{}"))
     }
 
     @Test func theFillAlertAcknowledgementsMatchTheOracle() throws {
         for ack in [DismissNotificationRequest.acknowledgingPrimeLimit(), .acknowledgingIncompleteTubing()] {
-            let oracle = try oracleSigned("DismissNotificationRequest", txId: 50, json: "[\"\(Hex.encode(ack.cargo))\"]")
+            let oracle = try oracleSigned(
+                "DismissNotificationRequest", txId: 50, json: "[\"\(Hex.encode(ack.cargo))\"]")
             #expect(try swiftSigned(ack, txId: 50) == oracle, "\(ack.notificationId)")
         }
     }
