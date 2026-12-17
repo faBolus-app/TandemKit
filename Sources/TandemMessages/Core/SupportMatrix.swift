@@ -230,7 +230,8 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// untested writes.
     ///
     /// The table is keyed by message, not by cargo: an extended InitiateBolus is the same write as a normal
-    /// one, so whether to offer it is the caller's decision.
+    /// one, so whether to offer it is the caller's decision. One cargo is checked: a DismissNotification of kind
+    /// `.malfunction` goes to a Mobi only (`isAllowedSignedWrite`).
     public static let allowedSignedWrites: [PumpModel: Set<MessageKey>] = [
         .tslim: remoteBolusFamily,
         .mobi: remoteBolusFamily.union(mobiManagement).union(mobiUntested)
@@ -287,6 +288,11 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     public static func isAllowedSignedWrite(_ message: some Message, on model: PumpModel?) -> Bool {
         guard message.signed else { return true }
         guard let model else { return PumpModel.allCases.allSatisfy { isAllowedSignedWrite(message, on: $0) } }
+        // A malfunction acknowledgement goes to a Mobi only: a t:slim's malfunctions aren't acknowledged
+        // remotely, though its table has DismissNotification for the other kinds.
+        if let dismiss = message as? DismissNotificationRequest, dismiss.kind == .malfunction, model != .mobi {
+            return false
+        }
         if allowedSignedWrites[model]?.contains(MessageKey(message)) == true { return true }
         #if BenchWrites
         return benchSignedWrites.contains(MessageKey(message)) && !message.props.modifiesInsulinDelivery

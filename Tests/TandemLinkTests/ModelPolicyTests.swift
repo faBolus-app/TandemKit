@@ -783,6 +783,26 @@ import TandemMessages
         #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
     }
 
+    /// A malfunction acknowledgement goes to a Mobi at a benign grant, at once (DismissNotification is on a
+    /// Mobi's record); a t:slim never gets one, whatever the grant.
+    @Test func aMalfunctionAcknowledgementGoesToAMobiOnly() throws {
+        let ack = try #require(DismissNotificationRequest(malfunctionId: 9))
+        var mobi = readyMobi()
+        let blocked = mobi.submit(ack, allowing: .read)
+        #expect(mobi.results[blocked] == .notSent(.writeBlocked(.benign)))
+        let sent = mobi.submit(ack, allowing: .benign)
+        #expect(mobi.results[sent] == nil)
+        #expect(mobi.writes(of: DismissNotificationRequest.self) == 1)
+
+        var tslim = readyTslim()
+        let refused = tslim.submit(ack, allowing: .delivery)
+        #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
+        #expect(tslim.writes(of: DismissNotificationRequest.self) == 0)
+        _ = tslim.submit(DismissNotificationRequest(kind: .alarm, notificationId: 9), allowing: .benign)
+        tslim.advance(by: tslim.state.holdWindow + 1)  // untested on this t:slim, so it waits for the hold
+        #expect(tslim.writes(of: DismissNotificationRequest.self) == 1, "the other kinds still go to a t:slim")
+    }
+
     // MARK: The clock
 
     func isReply(_ result: RequestResult?) -> Bool {

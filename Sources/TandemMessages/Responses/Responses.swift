@@ -2726,14 +2726,33 @@ public struct HighestAamResponse: ResponseMessage {
     public var cargo: [UInt8]
     public private(set) var aamId: Int = 0
     public private(set) var faultId: Int = 0
+    /// Byte 8, the AAMType (Tandem's Mobi app: 0 reminder, 1 alert, 2 alarm, 3 CGM alert, 4 malfunction).
+    public private(set) var aamTypeRaw: Int?
+    /// Byte 9 and byte 10, when the reply carries them.
+    public private(set) var priority: Int?
+    public private(set) var ranking: Int?
     public init() { cargo = [] }
+    /// pumpX2 takes 10 or 11 bytes; anything shorter decodes nothing, so `malfunctionToAcknowledge` is nil.
     public init(cargo raw: [UInt8]) {
         cargo = raw
-        guard raw.count >= 11 else { return }
+        guard raw.count >= 10 else { return }
         aamId = Int(Bytes.readUint32(raw, 0))
         faultId = Int(Bytes.readUint32(raw, 4))
+        aamTypeRaw = Int(raw[8])
+        priority = Int(raw[9])
+        ranking = raw.count >= 11 ? Int(raw[10]) : nil
     }
     public mutating func parse(_ raw: [UInt8]) { self = HighestAamResponse(cargo: raw) }
+
+    /// The malfunction to acknowledge: `aamId`, the malfunction's bit, when byte 8 says the highest is a
+    /// malfunction and the id is one Tandem's Mobi app acknowledges (0 to 25). Tandem's app doesn't check byte
+    /// 8; checking it is a deliberate fail-closed choice, so an alarm's id is never sent as a malfunction's.
+    public var malfunctionToAcknowledge: Int? {
+        guard aamTypeRaw == NotificationKind.malfunction.rawValue,
+            DismissNotificationRequest.malfunctionIds.contains(aamId)
+        else { return nil }
+        return aamId
+    }
 }
 
 /// Read response. Ported from LastBolusStatusResponse.java.

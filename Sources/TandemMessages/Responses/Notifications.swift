@@ -10,6 +10,11 @@ import Foundation
 /// Notification category. Raw value is the `notificationTypeId` in DismissNotificationRequest.
 public enum NotificationKind: Int, Sendable {
     case reminder = 0, alert = 1, alarm = 2, cgmAlert = 3
+    /// A malfunction, as Tandem's Mobi app acknowledges one (AAMType MALFUNCTION, ordinal 4; pumpX2's
+    /// ActiveAamBitsResponse numbers it the same). Only a DismissNotification to a Mobi carries it: the link
+    /// refuses it to any other pump. Malfunction notifications are still listed with kind `.alarm` and
+    /// `dismissable: false`, as before.
+    case malfunction = 4
 }
 
 /// A single active pump notification.
@@ -241,7 +246,8 @@ public struct ReminderStatusRequest: EmptyCurrentStatusRequest {
     public init(emptyCargo: Void = ()) { self.cargo = [] }
 }
 
-/// Active malfunctions (opcode 119) — hardware faults; view-only (not remotely dismissable).
+/// Active malfunctions (opcode 119) — hardware faults. Listed as `dismissable: false`: a t:slim's aren't
+/// cleared remotely, and a Mobi's is acknowledged with its own write (`DismissNotificationRequest(acknowledging:)`).
 public struct MalfunctionBitmaskStatusResponse: ResponseMessage {
     public static let props = MessageProps(opCode: 119, size: 8, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
@@ -271,6 +277,25 @@ public struct DismissNotificationRequest: Message {
     public private(set) var notificationId: Int = 0
     public private(set) var kind: NotificationKind = .alert
     public init() { cargo = [] }
+    /// The malfunction ids Tandem's Mobi app acknowledges: a malfunction's bit, 0 to 25. It sends nothing for
+    /// a HighestAAM id of 26 or more.
+    public static let malfunctionIds = 0...25
+
+    /// A Mobi's malfunction acknowledgement, as Tandem's Mobi app sends it from the malfunction screen's
+    /// Dismiss: the malfunction's bit, kind 4, no extra action (`AcknowledgeAAMRequestCargo`, readable Java).
+    /// Nil for an id outside `malfunctionIds`. No real Mobi is on record accepting it; the bytes are the app's.
+    public init?(malfunctionId: Int) {
+        guard Self.malfunctionIds.contains(malfunctionId) else { return nil }
+        self.init(kind: .malfunction, notificationId: malfunctionId)
+    }
+
+    /// The acknowledgement for the malfunction `highest` names, or nil when it names none
+    /// (`HighestAamResponse.malfunctionToAcknowledge`).
+    public init?(acknowledging highest: HighestAamResponse) {
+        guard let id = highest.malfunctionToAcknowledge else { return nil }
+        self.init(malfunctionId: id)
+    }
+
     public init(kind: NotificationKind, notificationId: Int, executeExtraAction: Bool = false) {
         self.kind = kind
         self.notificationId = notificationId
