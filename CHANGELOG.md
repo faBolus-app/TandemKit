@@ -6,6 +6,8 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [0.21.0] — 2026-12-17
+
 The writes Tandem's Mobi app sends in its cartridge and tubing-fill flow beyond the management writes.
 
 ### Added
@@ -642,7 +644,8 @@ firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatical
   `TandemBLE` (the CoreBluetooth central), with every outgoing message byte-exact against pumpx2's
   `cliparser` oracle. A signed 0.10 U saline bolus was delivered on a pump.
 
-[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/faBolus-app/TandemKit/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/faBolus-app/TandemKit/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/faBolus-app/TandemKit/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/faBolus-app/TandemKit/compare/v0.17.0...v0.18.0
