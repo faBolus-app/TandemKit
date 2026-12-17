@@ -61,3 +61,57 @@ import Testing
         #expect(info.cgmAnnunciationProfile == info.lastByte)
     }
 }
+
+/// The write replies as Tandem's Mobi app reads them: what counts as accepted, and fail-closed short replies.
+@Suite struct MobiParityReplyTests {
+    /// An IDP write is done only on ACK with status type 2, as pumpX2's captured replies read (`00 02`).
+    @Test func anIDPWriteIsAcceptedOnlyOnStatusTypeTwo() {
+        let ok: [UInt8] = [0, 2]
+        #expect(CreateIDPResponse(cargo: ok).accepted && DeleteIDPResponse(cargo: ok).accepted)
+        #expect(RenameIDPResponse(cargo: ok).accepted && SetIDPSegmentResponse(cargo: ok).accepted)
+        #expect(SetIDPSettingsResponse(cargo: ok).accepted)
+        for refused: [UInt8] in [[0, 1], [0, 0], [1, 2], []] {
+            #expect(!CreateIDPResponse(cargo: refused).accepted, "\(refused)")
+            #expect(!DeleteIDPResponse(cargo: refused).accepted, "\(refused)")
+            #expect(!RenameIDPResponse(cargo: refused).accepted, "\(refused)")
+            #expect(!SetIDPSegmentResponse(cargo: refused).accepted, "\(refused)")
+            #expect(!SetIDPSettingsResponse(cargo: refused).accepted, "\(refused)")
+        }
+        // "Data not in range" is ACK in byte 0, so a caller checking status alone would take it as done.
+        #expect(CreateIDPResponse(cargo: [0, 1]).status == 0 && CreateIDPResponse(cargo: [0, 1]).statusType == 1)
+        #expect(SetIDPSegmentResponse(cargo: []).status != 0 && SetIDPSettingsResponse(cargo: []).status != 0)
+    }
+
+    @Test func theTempRateReplyCarriesItsResultType() {
+        let ok = SetTempRateResponse(cargo: [0, 7, 0, 0])
+        #expect(ok.status == 0 && ok.tempRateId == 7 && ok.temporaryBasalType == 0)
+        #expect(SetTempRateResponse(cargo: [1, 0, 0, 3]).temporaryBasalType == 3)
+    }
+
+    @Test func theControlIQSettingsReplyNamesWhatIsMissing() {
+        let refused = ChangeControlIQSettingsResponse(cargo: [1, 0x60, 0x01])
+        #expect(refused.status == 1)
+        #expect(refused.refusal == [.bodyWeightMissing, .totalDailyInsulinMissing, .extendedBolusActive])
+        #expect(ChangeControlIQSettingsResponse(cargo: [0, 0, 0]).refusal.isEmpty)
+        #expect(ChangeControlIQSettingsResponse(cargo: [0]).status != 0)
+    }
+
+    @Test func emptySleepAndQuickBolusRepliesFailClosed() {
+        #expect(SetSleepScheduleResponse(cargo: []).status != 0 && SetSleepScheduleResponse(cargo: [0]).status == 0)
+        #expect(SetQuickBolusSettingsResponse(cargo: []).status != 0)
+        #expect(SetQuickBolusSettingsResponse(cargo: [0]).status == 0)
+    }
+
+    /// The pump-sounds form with Tandem's names: the button and fill-tubing sounds it leaves unchanged go as 4
+    /// with their bits clear, and the CGM bit is 0x80, as pumpX2's captures of the app show (`… 00 02 90`: the
+    /// CGM and alert bits).
+    @Test func thePumpSoundsFormFollowsTandemsBuilder() {
+        let mobi = SetPumpSoundsRequest(
+            quickBolus: 3, bolus: 3, reminder: 3, alert: 3, alarm: 3, cgmProfile: 2, changes: [.alerts, .cgm])
+        #expect(mobi.cargo == [4, 3, 3, 3, 3, 3, 4, 2, 0x90])
+        let captureForm = SetPumpSoundsRequest(
+            button: 0, quickBolus: 3, bolus: 3, reminder: 3, alert: 3, alarm: 3, fillTubing: 0, cgmProfile: 2,
+            changes: [.alerts, .cgm])
+        #expect(captureForm.cargo == [0, 3, 3, 3, 3, 3, 0, 2, 0x90])
+    }
+}

@@ -23,7 +23,9 @@ public struct SetLowInsulinAlertRequest: Message {
 }
 
 /// Sets the auto-off (no-activity shutoff) alert (opcode 0xE0 → 0xE1). 4-byte cargo:
-/// enable byte + LE uint16 duration (minutes) + bitmask byte.
+/// enable byte + LE uint16 duration + bitmask byte. pumpX2 calls the duration minutes; Tandem's Mobi app
+/// writes and reads it in **hours** (its Auto-Off picker offers 5 to 24 h, and PumpSettings' auto-shutdown
+/// duration is read as hours), and always sends the bitmask 0x03 (enabled and duration changed).
 public struct SetAutoOffAlertRequest: Message {
     public static let props = MessageProps(
         opCode: 0xE0, size: 4, signed: true, type: .request,

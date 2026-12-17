@@ -57,7 +57,7 @@ public struct SetMaxBasalLimitRequest: Message {
 
     /// Matches pumpX2's own unconditionally-enforced floor/ceiling (`SetMaxBasalLimitRequest.java`
     /// MIN/MAX_BASAL_LIMIT_MILLIUNITS), CONSERVATIVE/UNVERIFIED pending bench.
-    public static let minMaxHourlyBasalMilliunits: UInt32 = 1_000  // 1.0 U/hr — CONSERVATIVE/UNVERIFIED (T-1)
+    public static let minMaxHourlyBasalMilliunits: UInt32 = 200  // 0.2 U/hr, Tandem's Mobi app's floor (pumpX2: 1.0)
     public static let maxMaxHourlyBasalMilliunits: UInt32 = 15_000  // 15.0 U/hr
 
     /// Reject out-of-range args by throwing BEFORE the byte-encode.
@@ -67,7 +67,7 @@ public struct SetMaxBasalLimitRequest: Message {
         public var errorDescription: String? {
             switch self {
             case .maxHourlyBasalMilliunitsOutOfRange(let mu):
-                return "Max basal limit \(Double(mu) / 1000) U/hr is out of range — must be 1.0 to 15.0 U/hr."
+                return "Max basal limit \(Double(mu) / 1000) U/hr is out of range — must be 0.2 to 15.0 U/hr."
             }
         }
     }

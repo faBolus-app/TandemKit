@@ -43,8 +43,26 @@ reads those screens use.
   - `CGMHardwareInfoResponse.cgmAnnunciationProfile` (byte 16).
   - The rest of the reads those screens use already decode every field the app reads, at the same offsets.
 
+- Write replies as Tandem's Mobi app reads them:
+  - The IDP replies (CreateIDP, DeleteIDP, RenameIDP, SetIDPSegment, SetIDPSettings): byte 1 is a status type
+    (0 invalid operation, 1 data not in range, 2 success, `IDPStatusType`), and `accepted` is ACK with type 2,
+    as the app counts success. pumpX2 named byte 1 an id or a count (`newIdpId`, `deletedIdpId`,
+    `numberOfProfiles`, `unknown`); those names are kept, read the same byte and are deprecated. pumpX2's captured
+    replies all read `00 02`.
+  - `SetTempRateResponse.temporaryBasalType` (byte 3: 0 set, 1 bad parameter, 2 invalid pump state, 3 already
+    active).
+  - `ChangeControlIQSettingsResponse.refusal`, the u16 mask of why Control-IQ can't be enabled.
+  - `SetPumpSoundsRequest(button:quickBolus:bolus:reminder:alert:alarm:fillTubing:cgmProfile:changes:)` with
+    Tandem's byte names and `ChangeMask`. The CGM bit is 0x80, as pumpX2's captures of the app show (pumpX2's
+    enum says 64, which is fill tubing); the button and fill-tubing sounds default to 4, as the app sends them.
+
 ### Changed
 
+- Fail closed: an empty or short reply to SetIDPSegment, SetIDPSettings, SetSleepSchedule, ChangeControlIQSettings
+  or SetQuickBolusSettings no longer reads as accepted (status defaulted to 0 before).
+- SetMaxBasalLimit's floor is 0.2 U/hr, Tandem's Mobi app's (it was pumpX2's 1.0). It only goes to a Mobi.
+- SetAutoOffAlert's duration is documented as hours on a Mobi, as Tandem's Mobi app writes and reads it (pumpX2
+  says minutes).
 - SetMaxBolusLimit, SetMaxBasalLimit, ChangeControlIQSettings, SetIDPSegment, SetIDPSettings and
   SetSleepSchedule need a `.delivery` grant (they were `.settings` by default). None of them reaches a t:slim,
   and their bytes are unchanged.

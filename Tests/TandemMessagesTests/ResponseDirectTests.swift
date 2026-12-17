@@ -277,10 +277,11 @@ import Testing
     @Test func a2ControlResponseOffsets() throws {
         #expect(AdditionalBolusResponse(cargo: [0, 0x9A, 0x29, 0, 0]).status == 0)  // bolusId short@1
         #expect(AdditionalBolusResponse(cargo: [0, 0x9A, 0x29, 0, 0]).bolusId == 10650)
-        #expect(CreateIDPResponse(cargo: [0, 5]).newIdpId == 5)
-        #expect(DeleteIDPResponse(cargo: [0, 4]).deletedIdpId == 4)
-        #expect(RenameIDPResponse(cargo: [0, 3]).numberOfProfiles == 3)
-        #expect(SetIDPSegmentResponse(cargo: [0, 1]).unknown == 1)
+        // Byte 1 of the IDP replies is the status type (see MobiParityReplyTests).
+        #expect(CreateIDPResponse(cargo: [0, 5]).statusType == 5)
+        #expect(DeleteIDPResponse(cargo: [0, 4]).statusType == 4)
+        #expect(RenameIDPResponse(cargo: [0, 3]).statusType == 3)
+        #expect(SetIDPSegmentResponse(cargo: [0, 1]).statusType == 1)
         #expect(StreamDataPreflightResponse(cargo: [0, 2, 3]).streamTypeId == 3)
         #expect(ChangeControlIQSettingsResponse(cargo: [0, 0, 0]).status == 0)
         #expect(CgmHighLowAlertResponse(cargo: [0]).status == 0)

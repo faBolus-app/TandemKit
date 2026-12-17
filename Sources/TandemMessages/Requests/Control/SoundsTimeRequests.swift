@@ -41,6 +41,47 @@ public struct SetPumpSoundsRequest: Message {
     public private(set) var cgmAlertAnnunB = 0
     public private(set) var changeBitmaskRaw = 0
     public init() { cargo = [] }
+    /// Which settings changed, as Tandem's Mobi app numbers them (`AnnunciationSettingsModifiedBitmask`,
+    /// readable Java): bit 0 button through bit 7 CGM. pumpX2's enum gives the CGM bit as 64, but its own
+    /// captures of Tandem's app use 0x80, as the app does; 0x40 is fill tubing.
+    public struct ChangeMask: OptionSet, Sendable, Hashable {
+        public let rawValue: UInt8
+        public init(rawValue: UInt8) { self.rawValue = rawValue }
+        public static let button = ChangeMask(rawValue: 1 << 0)
+        public static let quickBolus = ChangeMask(rawValue: 1 << 1)
+        public static let bolus = ChangeMask(rawValue: 1 << 2)
+        public static let reminders = ChangeMask(rawValue: 1 << 3)
+        public static let alerts = ChangeMask(rawValue: 1 << 4)
+        public static let alarms = ChangeMask(rawValue: 1 << 5)
+        public static let fillTubing = ChangeMask(rawValue: 1 << 6)
+        public static let cgm = ChangeMask(rawValue: 1 << 7)
+    }
+
+    /// Tandem's Mobi app's `UNKNOWN` option (4), which it sends for the button and fill-tubing sounds it doesn't
+    /// change, with their bits clear.
+    public static let unchangedOption = 4
+
+    /// The nine bytes as Tandem's Mobi app builds them (`AnnunciationSettingsRequestCargo`): the button,
+    /// quick-bolus, bolus, reminder, alert, alarm and fill-tubing sounds (0 audio high, 1 medium, 2 low,
+    /// 3 vibrate, 4 unknown), the CGM profile (0 vibrate, 1 soft, 2 normal, 3 hypo-repeat) and what changed.
+    public init(
+        button: Int = SetPumpSoundsRequest.unchangedOption, quickBolus: Int, bolus: Int, reminder: Int, alert: Int,
+        alarm: Int, fillTubing: Int = SetPumpSoundsRequest.unchangedOption, cgmProfile: Int, changes: ChangeMask
+    ) {
+        self.quickBolusAnnunRaw = quickBolus
+        self.generalAnnunRaw = bolus
+        self.reminderAnnunRaw = reminder
+        self.alertAnnunRaw = alert
+        self.alarmAnnunRaw = alarm
+        self.cgmAlertAnnunA = fillTubing
+        self.cgmAlertAnnunB = cgmProfile
+        self.changeBitmaskRaw = Int(changes.rawValue)
+        self.cargo =
+            [button, quickBolus, bolus, reminder, alert, alarm, fillTubing, cgmProfile].map {
+                UInt8($0 & 0xFF)
+            } + [changes.rawValue]
+    }
+
     public init(
         quickBolusAnnunRaw: Int, generalAnnunRaw: Int, reminderAnnunRaw: Int,
         alertAnnunRaw: Int, alarmAnnunRaw: Int, cgmAlertAnnunA: Int, cgmAlertAnnunB: Int,

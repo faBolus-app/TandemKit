@@ -165,6 +165,10 @@ public struct SetTempRateResponse: ResponseMessage {
     public var cargo: [UInt8]
     public private(set) var status = 0
     public private(set) var tempRateId = 0
+    /// Byte 3, Tandem's Mobi app's `TemporaryBasalType`: 0 successfully set, 1 a request parameter invalid,
+    /// 2 invalid pump state, 3 a temp rate already active (`TemporaryBasalCargo`, readable Java). The app looks
+    /// only at the ACK; -1 for a short reply. pumpX2's captured success reads 0.
+    public private(set) var temporaryBasalType = -1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -178,6 +182,7 @@ public struct SetTempRateResponse: ResponseMessage {
         }
         status = Int(raw[0])
         tempRateId = Bytes.readShort(raw, 1)
+        if raw.count >= 4 { temporaryBasalType = Int(raw[3]) }
     }
     public mutating func parse(_ raw: [UInt8]) { self = SetTempRateResponse(cargo: raw) }
     /// status 0 = accepted.
@@ -1958,65 +1963,105 @@ public struct CgmRiseFallAlertResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = CgmRiseFallAlertResponse(cargo: raw) }
 }
 
-/// Control response. Ported from ChangeControlIQSettingsResponse.java (opcode raw -53).
+/// Control response. Ported from ChangeControlIQSettingsResponse.java. Byte 0 is the ACK; bytes 1-2 a u16 mask
+/// of why Control-IQ can't be enabled, as Tandem's Mobi app reads it (`ControlIqEnableBitmask`, readable Java).
+/// pumpX2 decodes only the status.
 public struct ChangeControlIQSettingsResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 203, size: 3, signed: true, type: .response, characteristic: .control)
+
+    /// What the pump says is missing or in the way.
+    public struct EnableRefusal: OptionSet, Sendable, Hashable {
+        public let rawValue: UInt16
+        public init(rawValue: UInt16) { self.rawValue = rawValue }
+        public static let basalRateMissing = EnableRefusal(rawValue: 1 << 0)
+        public static let carbRatioMissing = EnableRefusal(rawValue: 1 << 1)
+        public static let targetBloodGlucoseMissing = EnableRefusal(rawValue: 1 << 2)
+        public static let isfMissing = EnableRefusal(rawValue: 1 << 3)
+        public static let invalidBolusEntryType = EnableRefusal(rawValue: 1 << 4)
+        public static let bodyWeightMissing = EnableRefusal(rawValue: 1 << 5)
+        public static let totalDailyInsulinMissing = EnableRefusal(rawValue: 1 << 6)
+        public static let tempRateActive = EnableRefusal(rawValue: 1 << 7)
+        public static let extendedBolusActive = EnableRefusal(rawValue: 1 << 8)
+    }
+
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    public private(set) var status: Int = 1
+    public private(set) var refusal: EnableRefusal = []
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
+        // fail CLOSED on a short buffer: status stays non-zero.
         guard raw.count >= 3 else { return }
         status = Int(raw[0])
+        refusal = EnableRefusal(rawValue: UInt16(Bytes.readShort(raw, 1)))
     }
     public mutating func parse(_ raw: [UInt8]) { self = ChangeControlIQSettingsResponse(cargo: raw) }
 }
 
-/// Control response. Ported from CreateIDPResponse.java (opcode raw -25).
+/// The IDP write replies' byte 1 (Tandem's `SetIDPGenericStatusType`).
+public enum IDPStatusType {
+    public static let invalidOperation = 0
+    public static let dataNotInRange = 1
+    public static let success = 2
+}
+
+/// Control response. Ported from CreateIDPResponse.java.
+/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
+/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
+/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
+/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
+/// caller checks `accepted`, not `status` alone.
 public struct CreateIDPResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 231, size: 2, signed: true, type: .response, characteristic: .control, modifiesInsulinDelivery: true)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
-    public private(set) var newIdpId: Int = 0
+    public private(set) var status: Int = 1
+    /// Byte 1, the status type (2 is success).
+    public private(set) var statusType: Int = -1
+    /// pumpX2 calls byte 1 the new id, but it is the status type; the reply carries no id (Tandem's app finds the new profile by reading the list).
+    @available(*, deprecated, message: "byte 1 is the status type, not an id or a count; use statusType or accepted")
+    public var newIdpId: Int { statusType }
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
-        // fail CLOSED on a short buffer — never default to status 0 (== accepted) for a
-        // delivery-affecting IDP create. Unreachable via ResponseParser (length-guarded +
-        // HMAC-verified first), but a direct caller must not decode an empty/truncated frame as accepted.
-        guard raw.count >= Self.props.size else {
-            status = 1
-            return
-        }
+        // fail CLOSED on a short buffer: neither field reads as success.
+        guard raw.count >= Self.props.size else { return }
         status = Int(raw[0])
-        newIdpId = Int(raw[1])
+        statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = CreateIDPResponse(cargo: raw) }
+    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
-/// Control response. Ported from DeleteIDPResponse.java (opcode raw -81).
+/// Control response. Ported from DeleteIDPResponse.java.
+/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
+/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
+/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
+/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
+/// caller checks `accepted`, not `status` alone.
 public struct DeleteIDPResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 175, size: 2, signed: true, type: .response, characteristic: .control, modifiesInsulinDelivery: true)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
-    public private(set) var deletedIdpId: Int = 0
+    public private(set) var status: Int = 1
+    /// Byte 1, the status type (2 is success).
+    public private(set) var statusType: Int = -1
+    /// pumpX2 calls byte 1 the deleted id; it is the status type.
+    @available(*, deprecated, message: "byte 1 is the status type, not an id or a count; use statusType or accepted")
+    public var deletedIdpId: Int { statusType }
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
-        // fail CLOSED on a short buffer — never default to status 0 (== accepted) for a
-        // delivery-affecting IDP delete. Unreachable via ResponseParser (length-guarded +
-        // HMAC-verified first), but a direct caller must not decode an empty/truncated frame as accepted.
-        guard raw.count >= Self.props.size else {
-            status = 1
-            return
-        }
+        // fail CLOSED on a short buffer: neither field reads as success.
+        guard raw.count >= Self.props.size else { return }
         status = Int(raw[0])
-        deletedIdpId = Int(raw[1])
+        statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = DeleteIDPResponse(cargo: raw) }
+    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
 /// Control response. Ported from DisconnectPumpResponse.java (opcode raw -65).
@@ -2058,27 +2103,33 @@ public struct FactoryResetResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = FactoryResetResponse(cargo: raw) }
 }
 
-/// Control response. Ported from RenameIDPResponse.java (opcode raw -87).
+/// Control response. Ported from RenameIDPResponse.java.
+/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
+/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
+/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
+/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
+/// caller checks `accepted`, not `status` alone.
 public struct RenameIDPResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 169, size: 2, signed: true, type: .response, characteristic: .control, modifiesInsulinDelivery: true)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
-    public private(set) var numberOfProfiles: Int = 0
+    public private(set) var status: Int = 1
+    /// Byte 1, the status type (2 is success).
+    public private(set) var statusType: Int = -1
+    /// pumpX2 calls byte 1 the number of profiles; it is the status type.
+    @available(*, deprecated, message: "byte 1 is the status type, not an id or a count; use statusType or accepted")
+    public var numberOfProfiles: Int { statusType }
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
-        // fail CLOSED on a short buffer — never default to status 0 (== accepted) for a
-        // delivery-affecting IDP rename. Unreachable via ResponseParser (length-guarded +
-        // HMAC-verified first), but a direct caller must not decode an empty/truncated frame as accepted.
-        guard raw.count >= Self.props.size else {
-            status = 1
-            return
-        }
+        // fail CLOSED on a short buffer: neither field reads as success.
+        guard raw.count >= Self.props.size else { return }
         status = Int(raw[0])
-        numberOfProfiles = Int(raw[1])
+        statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = RenameIDPResponse(cargo: raw) }
+    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
 /// Control response. Ported from SendTipsControlGenericTestResponse.java.
@@ -2126,36 +2177,59 @@ public struct SetG6TransmitterIdResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = SetG6TransmitterIdResponse(cargo: raw) }
 }
 
-/// Control response. Ported from SetIDPSegmentResponse.java (opcode raw -85).
+/// Control response. Ported from SetIDPSegmentResponse.java.
+/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
+/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
+/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
+/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
+/// caller checks `accepted`, not `status` alone.
 public struct SetIDPSegmentResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 171, size: 2, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
-    public private(set) var unknown: Int = 0
+    public private(set) var status: Int = 1
+    /// Byte 1, the status type (2 is success).
+    public private(set) var statusType: Int = -1
+    /// pumpX2 leaves byte 1 unnamed; it is the status type.
+    @available(*, deprecated, message: "byte 1 is the status type, not an id or a count; use statusType or accepted")
+    public var unknown: Int { statusType }
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
-        guard raw.count >= 2 else { return }
+        // fail CLOSED on a short buffer: neither field reads as success.
+        guard raw.count >= Self.props.size else { return }
         status = Int(raw[0])
-        unknown = Int(raw[1])
+        statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = SetIDPSegmentResponse(cargo: raw) }
+    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
-/// Control response. Ported from SetIDPSettingsResponse.java (opcode raw -83).
+/// Control response. Ported from SetIDPSettingsResponse.java.
+/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
+/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
+/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
+/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
+/// caller checks `accepted`, not `status` alone.
 public struct SetIDPSettingsResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 173, size: 2, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    public private(set) var status: Int = 1
+    /// Byte 1, the status type (2 is success).
+    public private(set) var statusType: Int = -1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
-        guard raw.count >= 2 else { return }
+        // fail CLOSED on a short buffer: neither field reads as success.
+        guard raw.count >= Self.props.size else { return }
         status = Int(raw[0])
+        statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = SetIDPSettingsResponse(cargo: raw) }
+    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
 /// Control response. Ported from SetMissedMealBolusReminderResponse.java (opcode raw -37).
@@ -2193,7 +2267,7 @@ public struct SetQuickBolusSettingsResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 211, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    public private(set) var status: Int = 1  // fail closed: an empty reply never reads as accepted
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -2223,7 +2297,7 @@ public struct SetSleepScheduleResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 207, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status: Int = 0
+    public private(set) var status: Int = 1  // fail closed: an empty reply never reads as accepted
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -2981,7 +3055,8 @@ public struct RemindersResponse: ResponseMessage {
     public private(set) var status: Int = 0
 
     /// One reminder's settings, 11 bytes, as Tandem's Mobi app and pumpX2 read them: frequency (u32), start and
-    /// end in minutes after midnight (u16 each), the active days (bit 0 Sunday), enabled, and a validity byte.
+    /// end in minutes after midnight (u16 each), the active days (a bitmask; its day order isn't stated in
+    /// readable code), enabled, and a validity byte.
     public struct Reminder: Sendable, Equatable {
         public let frequency: UInt32
         public let startMinutes: Int
