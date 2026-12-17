@@ -105,6 +105,27 @@ public struct SetQuickBolusSettingsRequest: Message {
     public private(set) var modeRaw = 0
     public private(set) var magic: [UInt8] = []
     public init() { cargo = [] }
+    /// Tandem's Mobi app's increment the pump button steps by (`BolusIncrement`, readable Java).
+    public enum Increment: UInt8, Sendable {
+        case insulinUnits = 0
+        case carbGrams = 1
+    }
+
+    /// The fields as Tandem's Mobi app builds them (`QuickBolusRequestCargo`, readable Java): enabled, the
+    /// increment type, the units step in milliunits and the carbs step in milligrams (its
+    /// `BolusUnitsIncrementAmount` / `BolusCarbsIncrementAmount` values), and which settings changed. The change
+    /// mask's bits aren't named in readable code beyond the byte it fills.
+    public init(
+        enabled: Bool, increment: Increment, unitsIncrementMilliunits: Int, carbsIncrementMilligrams: Int,
+        changeBitmask: Int
+    ) {
+        self.init(
+            enabled: enabled, modeRaw: Int(increment.rawValue),
+            magic: Bytes.combine(
+                Bytes.firstTwoBytesLittleEndian(unitsIncrementMilliunits),
+                Bytes.firstTwoBytesLittleEndian(carbsIncrementMilligrams), [UInt8(changeBitmask & 0xFF)]))
+    }
+
     public init(enabled: Bool, modeRaw: Int, magic: [UInt8]) {
         precondition(magic.count == 5, "magic must be 5 bytes")
         self.enabled = enabled
@@ -119,12 +140,36 @@ public struct SetQuickBolusSettingsRequest: Message {
 public struct SetSleepScheduleRequest: Message {
     // Device/API gating: upstream @MessageProps tags this MOBI_ONLY + minApi MOBI_API_V3_5.
     public static let props = MessageProps(
-        opCode: 0xCE, size: 8, signed: true, type: .request, characteristic: .control, responseOpCode: 0xCF,
+        opCode: 0xCE, size: 8, signed: true, type: .request, characteristic: .control, risk: .delivery,
+        responseOpCode: 0xCF,
         supportedDevices: [.mobi], minApi: .mobi_v3_5)
     public var cargo: [UInt8]
     public private(set) var slot = 0, flag = 0
     public private(set) var schedule: [UInt8] = []
     public init() { cargo = [] }
+    /// Which fields of the schedule the pump applies (pumpX2's `ChangeBitmask`, from Tandem's Mobi app's
+    /// captured requests; the app's own builder is native). `base` goes with every request.
+    public struct ChangeMask: OptionSet, Sendable, Hashable {
+        public let rawValue: UInt8
+        public init(rawValue: UInt8) { self.rawValue = rawValue }
+        public static let base = ChangeMask(rawValue: 1)
+        public static let enabled = ChangeMask(rawValue: 2)
+        public static let activeDays = ChangeMask(rawValue: 4)
+        public static let startTime = ChangeMask(rawValue: 8)
+        public static let endTime = ChangeMask(rawValue: 16)
+    }
+
+    /// One slot's schedule: on or off, the active days (127 is every day in the captures), start and end in
+    /// minutes after midnight (u16 LE), and the fields that changed (`base` is always added).
+    public init(slot: Int, enabled: Bool, activeDays: Int, startMinutes: Int, endMinutes: Int, changes: ChangeMask) {
+        self.init(
+            slot: slot,
+            schedule: Bytes.combine(
+                [enabled ? 1 : 0, UInt8(activeDays & 0xFF)], Bytes.firstTwoBytesLittleEndian(startMinutes),
+                Bytes.firstTwoBytesLittleEndian(endMinutes)),
+            flag: Int(changes.union(.base).rawValue))
+    }
+
     public init(slot: Int, schedule: [UInt8], flag: Int) {
         precondition(schedule.count == 6, "schedule must be 6 bytes")
         self.slot = slot

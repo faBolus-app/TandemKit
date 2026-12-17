@@ -102,7 +102,8 @@ public struct SetIDPSegmentRequest: Message {
     // no MOBI_ONLY tag). It fails SAFE (no-send). Metadata-only: no wire bytes change,
     // OracleParity unaffected.
     public static let props = MessageProps(
-        opCode: 0xAA, size: 17, signed: true, type: .request, characteristic: .control, responseOpCode: 0xAB,
+        opCode: 0xAA, size: 17, signed: true, type: .request, characteristic: .control, risk: .delivery,
+        responseOpCode: 0xAB,
         supportedDevices: [.mobi])
     public var cargo: [UInt8]
     public init() { cargo = [] }
@@ -132,7 +133,8 @@ public struct SetIDPSettingsRequest: Message {
     // no MOBI_ONLY tag). It fails SAFE (no-send). Metadata-only: no wire bytes change,
     // OracleParity unaffected.
     public static let props = MessageProps(
-        opCode: 0xAC, size: 6, signed: true, type: .request, characteristic: .control, responseOpCode: 0xAD,
+        opCode: 0xAC, size: 6, signed: true, type: .request, characteristic: .control, risk: .delivery,
+        responseOpCode: 0xAD,
         supportedDevices: [.mobi])
     public var cargo: [UInt8]
     public init() { cargo = [] }

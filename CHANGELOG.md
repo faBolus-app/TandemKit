@@ -6,6 +6,48 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+Parity with Tandem's Mobi app's settings screens: every write it sends from a screen, for the Mobi, and the
+reads those screens use.
+
+### Added
+
+- The Mobi's settings writes, on its signed-write table, each as Tandem's Mobi app builds it from a screen.
+  - **Recorded** (pumpX2's captures of the app sending each, with a status-0 reply; our bytes match each
+    captured request): SetTempRate, StopTempRate, SetModes, SetSleepSchedule, ChangeControlIQSettings,
+    CreateIDP, DeleteIDP, SetActiveIDP, RenameIDP, SetIDPSegment, SetMaxBolusLimit, SetMaxBasalLimit,
+    SetQuickBolusSettings, SetPumpAlertSnooze, SetPumpSounds.
+  - **Untested** (no real-Mobi record; the layout of the app's readable cargo class, which matches pumpX2's
+    bytes): SetIDPSettings (captured by pumpX2, but no Mobi reply on record), SetLowInsulinAlert,
+    SetAutoOffAlert, SetSiteChangeReminder, SetBgReminder, SetMissedMealBolusReminder, CgmHighLowAlert,
+    CgmRiseFallAlert, CgmOutOfRangeAlert, SetSensorType.
+  - Every one is Mobi-only and goes through its per-call grant: `.delivery` for temp rate, the Control-IQ
+    modes, sleep schedule and settings, the profiles and the limits; `.settings` for quick bolus, snooze,
+    sounds, the alert and reminder settings, the CGM alerts and the sensor type. The oracle decodes each one's
+    signed bytes (CRC and HMAC checked) as itself, with our cargo.
+  - Left out, as Tandem's app reaches them only from its developer menu or not at all: ActivateShelfMode and
+    CreateHistoryLog (developer menu), FactoryResetB, AdditionalBolus, EraseHistoryLog, FactoryReset,
+    StreamDataPreflight and Unregister.
+- Typed forms where Tandem's code names what pumpX2 leaves raw:
+  - `SetQuickBolusSettingsRequest(enabled:increment:unitsIncrementMilliunits:carbsIncrementMilligrams:changeBitmask:)`.
+  - `SetSleepScheduleRequest(slot:enabled:activeDays:startMinutes:endMinutes:changes:)` with `ChangeMask`
+    (pumpX2's bits; the app's own builder is native).
+  - `ChangeControlIQSettingsRequest(enabled:weight:weightUnit:totalDailyInsulinUnits:changeMask:)` and
+    `.weightUnitRaw`: byte 3 is the weight unit (1 pounds, 2 kilograms) in Tandem's code, which pumpX2 sets to
+    1 always.
+- Reads the settings screens use that TandemKit decoded only in part:
+  - `ControlIQInfoV2Response.weight`, `.weightUnitRaw`, `.totalDailyInsulinUnits`, `.previousUserModeType`,
+    `.lastUserModeRequest`, `.suggestedDeliveryStatus` and `.exerciseDurationSeconds`.
+  - `RemindersResponse.reminders`, the nine 11-byte reminder records (low and high BG, site change, four
+    missed-meal, after-bolus, additional-bolus), each with frequency, start, end, days, enabled and validity.
+  - `CGMHardwareInfoResponse.cgmAnnunciationProfile` (byte 16).
+  - The rest of the reads those screens use already decode every field the app reads, at the same offsets.
+
+### Changed
+
+- SetMaxBolusLimit, SetMaxBasalLimit, ChangeControlIQSettings, SetIDPSegment, SetIDPSettings and
+  SetSleepSchedule need a `.delivery` grant (they were `.settings` by default). None of them reaches a t:slim,
+  and their bytes are unchanged.
+
 ## [0.21.0] — 2026-12-17
 
 The writes Tandem's Mobi app sends in its cartridge and tubing-fill flow beyond the management writes.

@@ -57,14 +57,35 @@ public struct ControlIQInfoV2Response: ResponseMessage {
     public private(set) var controlStateType = 0
     public private(set) var exerciseChoice = 0
     public private(set) var exerciseTimeRemainingSeconds: UInt32 = 0
+    /// The Control-IQ settings Tandem's Mobi app shows and edits (its `ControlIqInfoB`, readable Java; pumpX2
+    /// reads the same bytes): the weight (u16) in `weightUnitRaw` (1 pounds, 2 kilograms, 0 not set; as
+    /// `ChangeControlIQSettingsRequest.WeightUnit`), and the total daily insulin in whole units.
+    public private(set) var weight = 0
+    public private(set) var weightUnitRaw = 0
+    public private(set) var totalDailyInsulinUnits = 0
+    /// Bytes 6 to 8, as Tandem's app names them: the previous user mode (as `currentUserModeType`), the last
+    /// user-mode request (`SetModesRequest.ModeCommand`'s numbers), and the suggested delivery status (0 normal,
+    /// 1 increase, 2 decrease, 3 hypo light). pumpX2 leaves them unnamed.
+    public private(set) var previousUserModeType = 0
+    public private(set) var lastUserModeRequest = 0
+    public private(set) var suggestedDeliveryStatus = 0
+    /// The exercise duration chosen, in seconds (u32 at 11).
+    public private(set) var exerciseDurationSeconds: UInt32 = 0
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
         if raw.count >= 19 {
             closedLoopEnabled = raw[0] != 0
+            weight = Bytes.readShort(raw, 1)
+            weightUnitRaw = Int(raw[3])
+            totalDailyInsulinUnits = Int(raw[4])
             currentUserModeType = Int(raw[5])
+            previousUserModeType = Int(raw[6])
+            lastUserModeRequest = Int(raw[7])
+            suggestedDeliveryStatus = Int(raw[8])
             controlStateType = Int(raw[9])
             exerciseChoice = Int(raw[10])
+            exerciseDurationSeconds = Bytes.readUint32(raw, 11)
             exerciseTimeRemainingSeconds = Bytes.readUint32(raw, 15)
         }
     }
@@ -958,6 +979,9 @@ public struct CGMHardwareInfoResponse: ResponseMessage {
         lastByte = Int(raw[16])
     }
     public mutating func parse(_ raw: [UInt8]) { self = CGMHardwareInfoResponse(cargo: raw) }
+    /// Byte 16, the CGM alerts' sound profile as Tandem's Mobi app names it (`annunciationProfile`: 0 vibrate,
+    /// 1 soft, 2 normal, 3 hypo-repeat).
+    public var cgmAnnunciationProfile: Int { lastByte }
 }
 
 /// Settings for one insulin-delivery profile. `response/currentStatus/IDPSettingsResponse`
@@ -2955,10 +2979,43 @@ public struct RemindersResponse: ResponseMessage {
     public private(set) var highBGThreshold: Int = 0
     public private(set) var siteChangeDays: Int = 0
     public private(set) var status: Int = 0
+
+    /// One reminder's settings, 11 bytes, as Tandem's Mobi app and pumpX2 read them: frequency (u32), start and
+    /// end in minutes after midnight (u16 each), the active days (bit 0 Sunday), enabled, and a validity byte.
+    public struct Reminder: Sendable, Equatable {
+        public let frequency: UInt32
+        public let startMinutes: Int
+        public let endMinutes: Int
+        public let activeDays: Int
+        public let enabled: Bool
+        public let validity: Int
+
+        init(_ raw: [UInt8], at i: Int) {
+            frequency = Bytes.readUint32(raw, i)
+            startMinutes = Bytes.readShort(raw, i + 4)
+            endMinutes = Bytes.readShort(raw, i + 6)
+            activeDays = Int(raw[i + 8])
+            enabled = raw[i + 9] != 0
+            validity = Int(raw[i + 10])
+        }
+    }
+
+    /// The nine reminders, in the reply's order: low BG, high BG, site change, the four missed-meal (missed
+    /// bolus) reminders, after-bolus and additional-bolus. Empty when the reply is short.
+    public private(set) var reminders: [Reminder] = []
+    public var lowBGReminder: Reminder? { reminders.count == 9 ? reminders[0] : nil }
+    public var highBGReminder: Reminder? { reminders.count == 9 ? reminders[1] : nil }
+    public var siteChangeReminder: Reminder? { reminders.count == 9 ? reminders[2] : nil }
+    /// The missed-meal reminders, 0 to 3 (`SetMissedMealBolusReminderRequest.reminderIndex`).
+    public var missedMealReminders: [Reminder] { reminders.count == 9 ? Array(reminders[3...6]) : [] }
+    public var afterBolusReminder: Reminder? { reminders.count == 9 ? reminders[7] : nil }
+    public var additionalBolusReminder: Reminder? { reminders.count == 9 ? reminders[8] : nil }
+
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
         guard raw.count >= 105 else { return }
+        reminders = (0..<9).map { Reminder(raw, at: $0 * 11) }
         lowBGThreshold = Bytes.readShort(raw, 99)
         highBGThreshold = Bytes.readShort(raw, 101)
         siteChangeDays = Int(raw[103])

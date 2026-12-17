@@ -715,7 +715,7 @@ import TandemMessages
 
     @Test func aMobiGetsOnlyItsSignedWrites() {
         var h = readyMobi()
-        let temp = h.submit(SetTempRateRequest(), allowing: .delivery)
+        let temp = h.submit(AdditionalBolusRequest(), allowing: .delivery)
         #expect(h.results[temp] == .notSent(.signedWriteNotAllowed))
         _ = h.submit(InitiateBolusRequest(), allowing: .delivery)
         #expect(h.writes(of: InitiateBolusRequest.self) == 1)

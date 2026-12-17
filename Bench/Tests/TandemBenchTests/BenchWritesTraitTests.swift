@@ -20,7 +20,7 @@ import Testing
     /// bench's extra write is in no t:slim table (a Mobi's own table has it).
     @Test func everyOtherSignedWriteStaysRefused() {
         let others: [any Message] = [
-            SetMaxBolusLimitRequest(), SetModesRequest(), SetTempRateRequest(), FactoryResetRequest()
+            AdditionalBolusRequest(), FactoryResetRequest(), FactoryResetBRequest(), ActivateShelfModeRequest()
         ]
         func allowed(_ message: some Message) -> Bool {
             SupportMatrix.isAllowedSignedWrite(message, onAnyOf: PumpModel.allCases)

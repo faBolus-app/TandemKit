@@ -23,6 +23,9 @@ public typealias FindMyPumpResponse = PlaySoundResponse
 
 /// Sets per-category annunciation (audio/vibrate) modes (opcode 0xE4 → 0xE5). 9-byte cargo:
 /// firstByteUnknown(0) + quickBolus + general + reminder + alert + alarm + cgmA + cgmB + changeBitmask.
+/// Tandem's Mobi app names the same nine bytes button, quick bolus, bolus, reminder, alert, alarm, fill tubing,
+/// CGM annunciation profile and change mask (`AnnunciationSettingsRequestCargo`, readable Java); the bytes are
+/// the same, and pumpX2's names are kept.
 /// Annunciation values per PumpGlobalsResponse.AnnunciationEnum (0=audioHigh…3=vibrate).
 public struct SetPumpSoundsRequest: Message {
     public static let props = MessageProps(

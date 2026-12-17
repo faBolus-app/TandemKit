@@ -4,13 +4,15 @@ import Foundation
 /// `modifiesInsulinDelivery` (they set bounds, they don't dispense), but they gate future delivery,
 /// so the app still exposes them behind the advanced-control + Mobi gate. Pair with the
 /// `GlobalMaxBolusSettings` / `BasalLimitSettings` reads. Ports of
+/// They need a `.delivery` grant: a limit bounds every later bolus or basal (Tandem's GlobalMaxBolus and
+/// BasalLimit, `u16` and `u32` milliunits, readable Java; the bytes are pumpX2's).
 /// `request/control/{SetMaxBolusLimit,SetMaxBasalLimit}Request`.
 
 /// Sets the max-bolus limit in milliunits (opcode 0x86 → 0x87). 2-byte LE cargo.
 public struct SetMaxBolusLimitRequest: Message {
     public static let props = MessageProps(
         opCode: 0x86, size: 2, signed: true, type: .request,
-        characteristic: .control, responseOpCode: 0x87)
+        characteristic: .control, risk: .delivery, responseOpCode: 0x87)
 
     /// Matches pumpX2's own unconditionally-enforced floor/ceiling (`SetMaxBolusLimitRequest.java`
     /// MIN/MAX_BOLUS_LIMIT_MILLIUNITS), but the app team has not independently bench-confirmed it, so it is
@@ -51,7 +53,7 @@ public struct SetMaxBolusLimitRequest: Message {
 public struct SetMaxBasalLimitRequest: Message {
     public static let props = MessageProps(
         opCode: 0x88, size: 4, signed: true, type: .request,
-        characteristic: .control, responseOpCode: 0x89)
+        characteristic: .control, risk: .delivery, responseOpCode: 0x89)
 
     /// Matches pumpX2's own unconditionally-enforced floor/ceiling (`SetMaxBasalLimitRequest.java`
     /// MIN/MAX_BASAL_LIMIT_MILLIUNITS), CONSERVATIVE/UNVERIFIED pending bench.

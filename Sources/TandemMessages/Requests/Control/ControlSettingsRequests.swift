@@ -75,7 +75,15 @@ public struct CgmRiseFallAlertRequest: Message {
 /// daily insulin 4. Whether a pump honours a mask other than "enabled" alone is unverified.
 public struct ChangeControlIQSettingsRequest: Message {
     public static let props = MessageProps(
-        opCode: 0xCA, size: 6, signed: true, type: .request, characteristic: .control, responseOpCode: 0xCB)
+        opCode: 0xCA, size: 6, signed: true, type: .request, characteristic: .control, risk: .delivery,
+        responseOpCode: 0xCB)
+
+    /// Byte 3, the weight's unit, as Tandem's Mobi app's `WeightUnit` numbers it (`ControlIqSettingsRequestCargo`,
+    /// readable Java): pumpX2 writes 1 there always.
+    public enum WeightUnit: UInt8, Sendable {
+        case pounds = 1
+        case kilograms = 2
+    }
 
     /// Which settings in the request the pump applies.
     public struct ChangeMask: OptionSet, Sendable, Hashable {
@@ -90,23 +98,37 @@ public struct ChangeControlIQSettingsRequest: Message {
     public private(set) var enabled = false
     public private(set) var weightLbs = 0, totalDailyInsulinUnits = 0
     public private(set) var changeMask: ChangeMask = []
+    /// Byte 3 (`WeightUnit`); `weightLbs` is the weight in this unit.
+    public private(set) var weightUnitRaw: UInt8 = 0
     public init() { cargo = [] }
     /// `changeMask` defaults to `.enabled`, pumpX2's default, so a change of weight or total daily insulin
     /// names its own bit.
     public init(enabled: Bool, weightLbs: Int, totalDailyInsulinUnits: Int, changeMask: ChangeMask = .enabled) {
+        self.init(
+            enabled: enabled, weight: weightLbs, weightUnit: .pounds, totalDailyInsulinUnits: totalDailyInsulinUnits,
+            changeMask: changeMask)
+    }
+
+    /// The weight in `weightUnit`, as Tandem's Mobi app sends it (it offers pounds and kilograms).
+    public init(
+        enabled: Bool, weight: Int, weightUnit: WeightUnit, totalDailyInsulinUnits: Int,
+        changeMask: ChangeMask = .enabled
+    ) {
         self.enabled = enabled
-        self.weightLbs = weightLbs
+        self.weightLbs = weight
+        self.weightUnitRaw = weightUnit.rawValue
         self.totalDailyInsulinUnits = totalDailyInsulinUnits
         self.changeMask = changeMask
         self.cargo = Bytes.combine(
-            [enabled ? 1 : 0], Bytes.firstTwoBytesLittleEndian(weightLbs),
-            [1, UInt8(totalDailyInsulinUnits & 0xFF), changeMask.rawValue])
+            [enabled ? 1 : 0], Bytes.firstTwoBytesLittleEndian(weight),
+            [weightUnit.rawValue, UInt8(totalDailyInsulinUnits & 0xFF), changeMask.rawValue])
     }
     public mutating func parse(_ raw: [UInt8]) {
         cargo = removeSignedRequestHmacBytes(raw)
         guard cargo.count >= Self.props.size else { return }
         enabled = cargo[0] == 1
         weightLbs = Bytes.readShort(cargo, 1)
+        weightUnitRaw = cargo[3]
         totalDailyInsulinUnits = Int(cargo[4])
         changeMask = ChangeMask(rawValue: cargo[5])
     }

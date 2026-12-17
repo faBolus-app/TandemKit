@@ -29,7 +29,7 @@ import Testing
             #expect(SupportMatrix.isAllowedSignedWrite(UserInteractionRequest(), on: model))
             // Unsigned: not the allowlist's business.
             #expect(SupportMatrix.isAllowedSignedWrite(PumpVersionRequest(), on: model))
-            #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), on: model))
+            #expect(!SupportMatrix.isAllowedSignedWrite(AdditionalBolusRequest(), on: model))
             #expect(!SupportMatrix.isAllowedSignedWrite(FactoryResetRequest(), on: model))
             for key in allowed {
                 #expect(key.characteristic == .control)
@@ -40,8 +40,9 @@ import Testing
     /// The Mobi's: the t:slim's eight plus its management writes, and nothing else.
     @Test func theMobiAddsOnlyItsManagementWrites() {
         let mobi = SupportMatrix.allowedSignedWrites[.mobi] ?? []
-        #expect(mobi == Self.remoteBolusFamily.union(Self.mobiManagement).union(Self.mobiUntested))
-        #expect(mobi.count == 23)
+        #expect(
+            mobi == Self.remoteBolusFamily.union(Self.mobiManagement).union(Self.mobiSettings).union(Self.mobiUntested))
+        #expect(mobi.count == 48)
     }
 
     /// Each write the Mobi has beyond the t:slim's is one a real Mobi is on record accepting, except the
@@ -94,7 +95,22 @@ import Testing
 
     /// Untested on a Mobi: Find My Pump.
     static let mobiUntested: Set<MessageKey> = [
-        MessageKey(PlaySoundRequest.self), MessageKey(PrimeTubingSuspendRequest.self)
+        MessageKey(PlaySoundRequest.self), MessageKey(PrimeTubingSuspendRequest.self),
+        MessageKey(SetIDPSettingsRequest.self), MessageKey(SetLowInsulinAlertRequest.self),
+        MessageKey(SetAutoOffAlertRequest.self), MessageKey(SetSiteChangeReminderRequest.self),
+        MessageKey(SetBgReminderRequest.self), MessageKey(SetMissedMealBolusReminderRequest.self),
+        MessageKey(CgmHighLowAlertRequest.self), MessageKey(CgmRiseFallAlertRequest.self),
+        MessageKey(CgmOutOfRangeAlertRequest.self), MessageKey(SetSensorTypeRequest.self)
+    ]
+
+    static let mobiSettings: Set<MessageKey> = [
+        MessageKey(SetTempRateRequest.self), MessageKey(StopTempRateRequest.self), MessageKey(SetModesRequest.self),
+        MessageKey(SetSleepScheduleRequest.self), MessageKey(ChangeControlIQSettingsRequest.self),
+        MessageKey(CreateIDPRequest.self), MessageKey(DeleteIDPRequest.self), MessageKey(SetActiveIDPRequest.self),
+        MessageKey(RenameIDPRequest.self), MessageKey(SetIDPSegmentRequest.self),
+        MessageKey(SetMaxBolusLimitRequest.self), MessageKey(SetMaxBasalLimitRequest.self),
+        MessageKey(SetQuickBolusSettingsRequest.self), MessageKey(SetPumpAlertSnoozeRequest.self),
+        MessageKey(SetPumpSoundsRequest.self)
     ]
 
     /// Find My Pump is a benign write, and an untested one: no Mobi record, so it is still untested there.
@@ -122,7 +138,7 @@ import Testing
     @Test func anUnknownModelGetsOnlyWritesEveryModelAllows() {
         #expect(SupportMatrix.isAllowedSignedWrite(CancelBolusRequest(bolusId: 1), on: nil))
         #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), on: nil))
-        #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), onAnyOf: PumpModel.allCases))
+        #expect(!SupportMatrix.isAllowedSignedWrite(AdditionalBolusRequest(), onAnyOf: PumpModel.allCases))
         #expect(SupportMatrix.isAllowedSignedWrite(InitiateBolusRequest(), onAnyOf: [.mobi]))
         // A Mobi-only write waits for the model: refused while it's unknown, and to a t:slim.
         #expect(!SupportMatrix.isAllowedSignedWrite(SuspendPumpingRequest(), on: nil))
