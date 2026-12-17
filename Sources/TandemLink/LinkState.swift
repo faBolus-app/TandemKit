@@ -220,6 +220,9 @@ struct Pending: Sendable {
     /// Untested on this pump: it goes alone, after the link held (a probe for a read).
     var untested: Bool
     var attemptsLeft: Int
+    /// Waits for the link to hold before it goes: an untested command, and a developer write whatever this app
+    /// has recorded about it. Unlike `untested`, it changes nothing about how a reply counts as evidence.
+    var waitsForHold: Bool
     /// The op-77 an earlier attempt drew, for a queued retry.
     var previousError: ErrorResponse?
 }

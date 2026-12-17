@@ -247,6 +247,25 @@ private final class Step {
 
     // MARK: Requests
 
+    /// Whether the signed-write table lets `message` go to a pump of one of `models`, and in a DEBUG build
+    /// with `LinkConfiguration.allowsDeveloperWrites` on, a developer write to a Mobi too.
+    func allowsWrite(_ message: some Message, onAnyOf models: [PumpModel]) -> Bool {
+        #if DEBUG
+        SupportMatrix.isAllowedSignedWrite(
+            message, onAnyOf: models, allowingDeveloperWrites: config.allowsDeveloperWrites)
+        #else
+        SupportMatrix.isAllowedSignedWrite(message, onAnyOf: models)
+        #endif
+    }
+
+    func allowsWrite(_ message: some Message, on model: PumpModel?) -> Bool {
+        #if DEBUG
+        SupportMatrix.isAllowedSignedWrite(message, on: model, allowingDeveloperWrites: config.allowsDeveloperWrites)
+        #else
+        SupportMatrix.isAllowedSignedWrite(message, on: model)
+        #endif
+    }
+
     func submit(_ request: LinkRequest) {
         // Refusals that hold on any link come first, so a call that can never be sent isn't reported
         // as merely not ready.
@@ -254,7 +273,12 @@ private final class Step {
         if message.operationRisk > request.allowing {
             return complete(request.id, .notSent(.writeBlocked(message.operationRisk)))
         }
-        if !SupportMatrix.isAllowedSignedWrite(message, onAnyOf: PumpModel.allCases) {
+        // A developer write needs a grant of exactly `.destructive`: the `.delivery` grant every bolus carries
+        // ranks higher, and must not send a factory reset.
+        if SupportMatrix.developerWrites.contains(request.key), request.allowing != .destructive {
+            return complete(request.id, .notSent(.writeBlocked(.destructive)))
+        }
+        if !allowsWrite(message, onAnyOf: PumpModel.allCases) {
             return complete(request.id, .notSent(.signedWriteNotAllowed))
         }
         if message.props.responseOpCode == nil {
@@ -264,9 +288,16 @@ private final class Step {
             return complete(request.id, .notSent(.notReady))
         }
         let identity = connection.identity
-        if !SupportMatrix.isAllowedSignedWrite(message, on: identity.model) {
+        if !allowsWrite(message, on: identity.model) {
             return complete(request.id, .notSent(.signedWriteNotAllowed))
         }
+        #if DEBUG
+        if !SupportMatrix.meetsDeveloperWriteChecks(
+            message, apiVersion: identity.apiVersion, serialNumber: identity.unit?.serialNumber)
+        {
+            return complete(request.id, .notSent(.unsupported))
+        }
+        #endif
         if let devices = message.props.supportedDevices {
             guard let model = identity.model else { return complete(request.id, .notSent(.identityUnknown)) }
             if !devices.contains(model) { return complete(request.id, .notSent(.unsupported)) }
@@ -290,9 +321,11 @@ private final class Step {
         if untested, !message.signed, connection.probingStopped {
             return complete(request.id, .notSent(.probeStopped))
         }
+        // A developer write always waits for the link to hold, as an untested write does, whatever this app has
+        // recorded about it: one answer must not let the next go in the burst after connecting.
         let pending = Pending(
-            request: request, untested: untested,
-            attemptsLeft: message.signed ? 0 : config.readRetries)
+            request: request, untested: untested, attemptsLeft: message.signed ? 0 : config.readRetries,
+            waitsForHold: untested || SupportMatrix.developerWrites.contains(key))
         if jumpsQueue(message) {
             state.connection?.queue.insert(pending, at: 0)
         } else {
@@ -354,7 +387,7 @@ private final class Step {
             let pending = connection.queue[index]
             guard connection.subscribed.contains(pending.request.message.characteristic) else { continue }
             // Untested commands go alone, only after the link held, and never in the post-pairing burst.
-            if pending.untested && !held { continue }
+            if pending.waitsForHold && !held { continue }
             state.connection?.queue.remove(at: index)
             send(pending)
             return
@@ -369,7 +402,7 @@ private final class Step {
         guard let connection = state.connection, !connection.requestsPaused,
             let pending = connection.queue.first, jumpsQueue(pending.request.message),
             connection.subscribed.contains(pending.request.message.characteristic),
-            !pending.untested || connection.heldAt != nil
+            !pending.waitsForHold || connection.heldAt != nil
         else { return }
         state.connection?.queue.removeFirst()
         send(pending, jumping: true)
@@ -875,8 +908,13 @@ private final class Step {
         dispatch()
     }
 
+    /// Writes a request the authenticator sends. Only an unsigned request on the authorization characteristic
+    /// goes; anything else ends the authentication, so this path can't carry another command.
     func authenticationRequest(_ message: any Message) {
         guard state.phase == .authenticating, let connection = state.connection else { return }
+        guard message.characteristic == .authorization, !message.signed, message.props.type == .request else {
+            return authenticationFailed(rejected: false)
+        }
         let txId = connection.nextTxId
         guard let packets = try? Packetize.packetize(message, txId: txId) else {
             return authenticationFailed(rejected: false)

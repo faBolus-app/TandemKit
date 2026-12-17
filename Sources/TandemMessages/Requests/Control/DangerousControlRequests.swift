@@ -6,6 +6,9 @@ import Foundation
 /// corresponding `request/control/*Request` classes.
 
 /// Activates shelf/storage mode (opcode 0xBA → 0xBB). Empty cargo. Dangerous.
+///
+/// Tandem's Mobi app sends it from its developer menu only. A developer write
+/// (`SupportMatrix.developerWrites`).
 public struct ActivateShelfModeRequest: Message {
     public static let props = MessageProps(
         opCode: 0xBA, size: 0, signed: true, type: .request, characteristic: .control, risk: .destructive,
@@ -49,12 +52,22 @@ public struct FactoryResetRequest: Message {
 
 /// Factory reset "B" variant (opcode 0x7C → 0x7D). 9-byte cargo: uint32 key + uint32 serialNumber
 /// + enableShelfMode. DESTRUCTIVE.
+///
+/// Tandem's Mobi app sends it from its developer menu only, as `init(serialNumber:)` builds it. A developer
+/// write (`SupportMatrix.developerWrites`).
 public struct FactoryResetBRequest: Message {
     public static let props = MessageProps(
         opCode: 0x7C, size: 9, signed: true, type: .request, characteristic: .control, risk: .destructive,
         responseOpCode: 0x7D)
+    /// The key Tandem's Mobi app sends (its developer menu's factory-reset handler in `DMVViewModel`, which builds
+    /// the request with this key, the pump's serial and shelf mode off).
+    public static let tandemKey: UInt32 = 0xAAC3553C
     public var cargo: [UInt8]
     public init() { cargo = [] }
+    /// As Tandem's Mobi app sends it: its key, the pump's serial number (PumpVersion), shelf mode off.
+    public init(serialNumber: UInt32) {
+        self.init(key: Self.tandemKey, serialNumber: serialNumber, enableShelfMode: false)
+    }
     public init(key: UInt32, serialNumber: UInt32, enableShelfMode: Bool) {
         self.cargo = Bytes.combine(Bytes.toUint32(key), Bytes.toUint32(serialNumber), [enableShelfMode ? 1 : 0])
     }
@@ -89,9 +102,17 @@ public struct StreamDataPreflightRequest: Message {
 }
 
 /// TIPS control generic test (opcode 0x76 → 0x77). 24-byte cargo: 6 × uint32 params.
+///
+/// Tandem's Mobi app sends it from its developer menu only. Its first parameter names the test: 1 overrides
+/// the battery charge the pump reports (parameter 2 the percent, 3 a delay in seconds), 2 puts a junk log in
+/// the history-log stream, 3 resets the history log's sequence number, 4 corrupts the history log's
+/// current-status reply. The app says it needs Tandem's test pump firmware. `.destructive`, for what 3 and
+/// 4 do to the pump's history. A developer write (`SupportMatrix.developerWrites`), sent only for a type from 1 to
+/// 4, and for type 1 a charge from 0 to 101 percent, as the app limits it (`TandemPumpControlClientImpl`).
 public struct SendTipsControlGenericTestRequest: Message {
     public static let props = MessageProps(
-        opCode: 0x76, size: 24, signed: true, type: .request, characteristic: .control, responseOpCode: 0x77)
+        opCode: 0x76, size: 24, signed: true, type: .request, characteristic: .control, risk: .destructive,
+        responseOpCode: 0x77)
     public var cargo: [UInt8]
     public init() { cargo = [] }
     public init(param1: UInt32, param2: UInt32, param3: UInt32, param4: UInt32, param5: UInt32, param6: UInt32) {

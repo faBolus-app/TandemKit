@@ -46,6 +46,9 @@ jobs:
       - name: Bench package builds and tests (never linked by the library)
         run: ./scripts/check.sh bench
 
+      - name: Release configuration builds and tests (DEBUG off)
+        run: ./scripts/check.sh release
+
   swift-lint:
     name: swift-format and SwiftLint
     runs-on: xcode-27
