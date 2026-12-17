@@ -33,24 +33,20 @@ enum Job {
     case pumping(suspend: Bool)
 }
 
-/// How a bench bolus is sent.
+/// How a bench bolus is sent: the options whose combinations `BenchBolusFlags` checks, and the entry values.
 struct BolusOptions {
+    var flags: BenchBolusFlags
     var carbs = 1
     var bg = 0
-    var milliunits = BenchBolusKind.milliunits
-    var noCartridge = false
     var chunk: Int?
-    var overlap = false
+
+    var milliunits: UInt32 { flags.milliunits }
+    var noCartridge: Bool { flags.noCartridge }
+    var overlap: Bool { flags.overlap }
     /// `cancel` only: the cancel waits until the pump reports the bolus delivering (status 1), not just
     /// accepted (status 2, which lasts about 15 s before any insulin moves).
-    var onceDelivering = false
-    var drop: BenchDrop?
-}
-
-/// The link-drop bolus (guesses 13 and 19): the bench drops the connection itself, as soon as the
-/// InitiateBolus write has gone out (`sent`, before any reply) or once the pump has accepted it (`accepted`).
-enum BenchDrop: String {
-    case sent, accepted
+    var onceDelivering: Bool { flags.onceDelivering }
+    var drop: BenchDrop? { flags.drop }
 }
 
 /// Runs the job once the link is first ready. Every request goes through the link's gates.

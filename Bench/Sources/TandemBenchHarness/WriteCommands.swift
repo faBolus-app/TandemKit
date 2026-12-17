@@ -215,12 +215,23 @@ func clearCheck(_ s: BenchSession, kind: NotificationKind, id: Int) async {
 
 @MainActor
 func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
+    let f = o.flags
     let carbs = o.carbs
     let bg = o.bg
     let noCartridge = o.noCartridge
     let overlap = o.overlap
-    let units = String(format: "%.2f U", Double(o.milliunits) / 1000)
+    let minutes = f.extendedMinutes ?? BenchExtendedBolus.minutes.lowerBound
+    let units =
+        kind == .extended
+        ? "0.05 U now and 0.05 U over \(minutes) min" : String(format: "%.2f U", Double(o.milliunits) / 1000)
     guard await s.whenReady() else { return say("RESULT not sent: the link wasn't ready") }
+    // The early cancel relies on the link writing a cancel while InitiateBolus waits, which only the model's
+    // policy does (a Mobi's, as Tandem's Mobi app writes its cancel). On another the cancel would wait its turn.
+    if f.cancelBeforeReply, !BenchLinkSetup.configuration().policy(for: s.model).cancelJumpsQueue {
+        return say(
+            "RESULT not sent: --before-reply needs a pump whose link writes a cancel while a request waits (a Mobi); "
+                + "this one's waits its turn")
+    }
     var log = BolusLogFile.load()
     if let why = log.refusal(now: Date()) { return say("RESULT not sent: \(why)") }
     if kind == .correction, bg <= 0 { return say("RESULT not sent: a correction needs --bg") }
@@ -233,7 +244,9 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     }
     say(
         "  \(kind.rawValue): \(units), mask \(kind.mask), \(kind.source)"
-            + (o.drop.map { "; the bench drops the link once the bolus is \($0.rawValue)" } ?? "")
+            + (o.drop.map { "; the bench drops the link: \($0.rawValue)" } ?? "")
+            + (f.releasedId ? "; the permission is released before InitiateBolus" : "")
+            + (f.cancelBeforeReply ? "; CancelBolus is written as soon as InitiateBolus's write is out" : "")
             + (noCartridge ? "; no cartridge, so the pump should refuse it" : "; saline only, on no one"))
     let serial = s.identity?.unit.map { Int($0.serialNumber) }
     let typed = await serialToCheck(s, "type this pump's serial number to send one \(units) bench bolus")
@@ -257,46 +270,79 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     if case .reply(let reply) = permitResult, reply.unverifiedSignature {
         say("  ! the grant's signature didn't verify; carrying on, as the bench records whether a Mobi's verify")
     }
-
+    // The permission is ours until the pump takes it with an accepted InitiateBolus, or it's released.
+    var held = true
     func release(_ why: String) async {
+        guard held else { return }
+        held = false
         let r = await s.request(
             BolusPermissionReleaseRequest(bolusID: id), allowing: BolusPermissionReleaseRequest().operationRisk)
         say("  released the permission (\(why)): \(verdictText(r))")
     }
 
-    // The entries as the app sends them to a t:slim (PumpSession's BolusCommands): the BG first, then the
-    // carbs, with the bytes every pumpX2 capture has (a BG from source REMOTE, 1; the carb entry's third byte
-    // 1), before InitiateBolus. Tandem's Mobi app sends them after InitiateBolus; the harness has no such order.
+    // The entries, with the bytes every pumpX2 capture has (a BG from source REMOTE, 1; the carb entry's third
+    // byte 1): the BG first, then the carbs. By default before InitiateBolus, as the app sends them to a t:slim
+    // (PumpSession's BolusCommands); with `--entries after`, once InitiateBolus is answered, as Tandem's Mobi
+    // app sends them.
     let pumpTime = clock?.pumpTimeSinceReset ?? 0
-    if kind == .correction || kind == .carb, s.model == .mobi {
-        say(
-            "  the BG and carb entries go before InitiateBolus (the t:slim order), not after it as Tandem's Mobi app sends them"
-        )
+    let sendsBg = kind == .correction || (kind == .carb || kind == .extended) && bg > 0
+    let sendsCarbs = kind == .carb
+    func sendEntries() async -> String? {
+        if sendsBg {
+            // Never a calibration: that would shift the CGM.
+            let entry = RemoteBgEntryRequest(
+                bg: bg, useForCgmCalibration: false, entryTypeId: 0, sourceId: 1, pumpTimeSecondsSinceBoot: pumpTime,
+                bolusId: id)
+            let r = await s.request(entry, allowing: .benign)
+            if s.reply(r, as: RemoteBgEntryResponse.self)?.status != 0 { return "RemoteBgEntry \(verdictText(r))" }
+        }
+        if sendsCarbs {
+            let r = await s.request(
+                RemoteCarbEntryRequest(carbs: carbs, unknown: 1, pumpTimeSecondsSinceBoot: pumpTime, bolusId: id),
+                allowing: .benign)
+            if s.reply(r, as: RemoteCarbEntryResponse.self)?.status != 0 { return "RemoteCarbEntry \(verdictText(r))" }
+        }
+        return nil
     }
-    if kind == .correction || (kind == .carb && bg > 0) {
-        // Never a calibration: that would shift the CGM.
-        let entry = RemoteBgEntryRequest(
-            bg: bg, useForCgmCalibration: false, entryTypeId: 0, sourceId: 1, pumpTimeSecondsSinceBoot: pumpTime,
-            bolusId: id)
-        let r = await s.request(entry, allowing: .benign)
-        guard s.reply(r, as: RemoteBgEntryResponse.self)?.status == 0 else {
-            await release("the BG entry wasn't accepted")
-            return say("RESULT not sent: RemoteBgEntry \(verdictText(r))")
+    if f.entriesAfter, !sendsBg, !sendsCarbs {
+        say("  --entries after, but this bolus has no entry to send (an extended bolus sends a BG entry with --bg)")
+    }
+    if !f.entriesAfter, sendsBg || sendsCarbs {
+        if s.model == .mobi {
+            say("  the BG and carb entries go before InitiateBolus (the t:slim order); `--entries after` sends Mobi's")
+        }
+        if let why = await sendEntries() {
+            await release("an entry wasn't accepted")
+            return say("RESULT not sent: \(why)")
         }
     }
-    if kind == .carb {
+
+    // InitiateBolus with a permission already released: the release's own answer has to say it was released,
+    // or the permission may still be held and this would be an ordinary bolus that says nothing.
+    if f.releasedId {
         let r = await s.request(
-            RemoteCarbEntryRequest(carbs: carbs, unknown: 1, pumpTimeSecondsSinceBoot: pumpTime, bolusId: id),
-            allowing: .benign)
-        guard s.reply(r, as: RemoteCarbEntryResponse.self)?.status == 0 else {
-            await release("the carb entry wasn't accepted")
-            return say("RESULT not sent: RemoteCarbEntry \(verdictText(r))")
+            BolusPermissionReleaseRequest(bolusID: id), "BolusPermissionRelease (before InitiateBolus)",
+            allowing: BolusPermissionReleaseRequest().operationRisk)
+        if case .notSent = r {
+            await release("the release before InitiateBolus wasn't sent")
+            return say("RESULT not sent: the release \(verdictText(r)); InitiateBolus not sent")
         }
+        held = false
+        guard case .reply(let reply) = r, let released = reply.message as? BolusPermissionReleaseResponse,
+            released.status == 0, !reply.unverifiedSignature
+        else {
+            return say(
+                "RESULT not sent: the release \(verdictText(r))"
+                    + (s.reply(r, as: BolusPermissionReleaseResponse.self).map { ", status \($0.status)" } ?? "")
+                    + ", not a verified status 0, so the permission may still be held; InitiateBolus not sent")
+        }
+        say("  the pump released permission \(id); InitiateBolus goes with that released id")
     }
 
     let request: InitiateBolusRequest
     do {
-        request = try kind.request(bolusId: id, carbs: carbs, bg: bg, milliunits: o.milliunits)
+        request = try kind.request(
+            bolusId: id, carbs: carbs, bg: bg, milliunits: o.milliunits, extendedMinutes: minutes)
     } catch {
         await release("the request couldn't be built")
         return say("RESULT not sent: \(error)")
@@ -311,19 +357,40 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     let sentAt = s.link.now
     let dropsAtSend = s.drops
     if o.drop == .sent { s.transport.dropAfterNextControlWrite = true }
+    if o.drop == .beforeReply { s.transport.dropOnReplyToNextControlWrite = true }
+    // The early cancel goes the moment InitiateBolus's write is handed to CoreBluetooth; the link writes it
+    // while InitiateBolus still waits for its reply.
+    var earlyCancel: Task<(RequestResult, Double), Never>?
+    var cancelWrittenAt: Double?
+    if f.cancelBeforeReply {
+        s.transport.onControlWritten = { opCode in
+            if opCode == CancelBolusRequest.props.opCode, cancelWrittenAt == nil { cancelWrittenAt = s.link.now }
+            guard opCode == InitiateBolusRequest.props.opCode, earlyCancel == nil else { return }
+            earlyCancel = Task { @MainActor in
+                let r = await s.request(
+                    CancelBolusRequest(bolusId: id), "CancelBolus (before InitiateBolus's reply)",
+                    allowing: CancelBolusRequest().operationRisk)
+                return (r, s.link.now)
+            }
+        }
+    }
     let initiate = await s.request(request, "InitiateBolus(\(kind.rawValue))", allowing: .delivery, deadline: 60)
-    // Never left armed for a later write: a refusal before the write went out leaves it set.
+    let initiateAt = s.link.now
+    // Never left armed for a later write: a refusal before the write went out leaves them set.
     s.transport.dropAfterNextControlWrite = false
-    say(String(format: "  reply after %.2f s", s.link.now - sentAt))
+    s.transport.dropOnReplyToNextControlWrite = false
+    s.transport.stopWithholding()
+    say(String(format: "  reply after %.2f s", initiateAt - sentAt))
     var outcome: String?
-    // A `sent` drop happens once the write is out: the reply then never comes, or came first.
+    // A `sent` or `before-reply` drop happens once the write is out: the reply then never comes, or came first.
     var dropping = false
-    if o.drop == .sent {
+    if o.drop == .sent || o.drop == .beforeReply {
         switch initiate {
         case .reply, .unknown: dropping = true
         case .pumpError, .notSent: break
         }
     }
+    var releaseReason: String?
     switch initiate {
     case .reply(let reply):
         let r = reply.message as? InitiateBolusResponse
@@ -334,23 +401,59 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
             say(
                 "  !!! a refusal whose signature didn't verify: the outcome is unknown until the pump's status settles it"
             )
+            held = false
         } else if r?.status != 0 {
             outcome = "refused: status \(r?.status ?? -1)"
-            await release("the pump refused the bolus")
-        } else if o.drop == .accepted {
-            s.transport.dropNow()
-            dropping = true
+            releaseReason = "the pump refused the bolus"
+        } else {
+            held = false  // the pump took the permission with the bolus
+            if o.drop == .accepted {
+                s.transport.dropNow()
+                dropping = true
+            }
         }
     case .pumpError(let e):
         outcome = "op-77 error \(e.errorCodeId)"
-        await release("op-77")
+        releaseReason = "op-77"
     case .notSent(let why):
         outcome = "not sent: \(why)"
-        await release("not sent")
+        releaseReason = "not sent"
     case .unknown(let why):
-        say("  !!! outcome unknown (\(why)): check the pump's screen and history before anything else")
+        held = false
+        say("  !!! outcome unknown (\(why)): check the pump's status and history before anything else")
     }
-    if outcome == nil, kind == .cancel {
+    if let earlyCancel {
+        let (c, at) = await earlyCancel.value
+        s.transport.onControlWritten = nil
+        let before = cancelWrittenAt.map { $0 < initiateAt }
+        say(
+            "  EARLY CANCEL "
+                + (before.map {
+                    $0
+                        ? "written before InitiateBolus was answered"
+                        : "written only after InitiateBolus was answered: not an early cancel; run it again"
+                } ?? "write not seen"))
+        await reportEarlyCancel(s, cancel: c, cancelAt: at, initiateAt: initiateAt, sentAt: sentAt, id: id)
+    } else if f.cancelBeforeReply {
+        s.transport.onControlWritten = nil
+        say("  the early cancel wasn't sent: InitiateBolus's write was never seen")
+    }
+    // Tandem's Mobi app sends the entries once InitiateBolus is answered, accepted or not. Not after an unknown
+    // outcome: the app also sends them after a timeout, but here they would go out on a later connection.
+    if f.entriesAfter {
+        switch initiate {
+        case .reply, .pumpError:
+            if s.drops != dropsAtSend {
+                say("  the entries weren't sent: the link dropped after InitiateBolus, so they'd go on a later one")
+            } else if let why = await sendEntries() {
+                say("  after InitiateBolus: \(why) (the bolus is already decided)")
+            }
+        case .unknown, .notSent:
+            say("  the entries weren't sent: InitiateBolus has no answer")
+        }
+    }
+    if let releaseReason { await release(releaseReason) }
+    if outcome == nil, kind == .cancel, !f.cancelBeforeReply {
         if o.onceDelivering { await waitUntilDelivering(s, id: id) }
         let drops = s.drops
         if overlap { await holdAStatusRead(s) }
@@ -364,20 +467,49 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
         // The link can still read as ready for a moment after the cancel; wait until it has seen the drop.
         let until = s.link.now + 10
         while s.drops == dropsAtSend, s.link.now < until { await s.pause(0.25) }
-        if s.drops == dropsAtSend { say("  the link didn't drop within 10 s of the cancel") }
+        if s.drops == dropsAtSend { say("  the link didn't drop within 10 s") }
         let back = await s.whenReady(timeout: 180)
         say(back ? "  the link is back after the drop" : "  the link didn't come back within 180 s")
+        // A dose above 0.05 U went only because it is stopped: with no screen on a Mobi, the bench does it, and
+        // keeps waiting for the link to do it.
+        if let drop = o.drop, drop.cancelsOnReconnect, o.milliunits > BenchBolusKind.milliunits {
+            var ready = back
+            if !ready {
+                say(
+                    "  !!! bolus \(id) (\(units)) may be running and a Mobi can't stop it from the pump: waiting up to "
+                        + "10 more minutes for the link to cancel it")
+                ready = await s.whenReady(timeout: 600)
+            }
+            if ready {
+                await cancelIfRunning(s, id: id, why: "after the drop")
+            } else {
+                say("  !!! the link never came back: bolus \(id) wasn't cancelled; it may deliver all \(units)")
+            }
+        }
     }
-    let followFor: Double = o.milliunits > BenchBolusKind.milliunits ? 300 : 120
-    if outcome == nil, case .reply = initiate {
-        outcome = await follow(s, id: id, limit: followFor)
-    } else if outcome == nil, dropping, case .unknown = initiate {
-        // Shown, never settled from: an unknown outcome is settled by hand, from the pump's history.
-        let seen = await follow(s, id: id, limit: followFor)
-        say("  after the drop the pump's status says: \(seen ?? "nothing that settles bolus \(id)")")
+    if kind == .extended, outcome == nil, case .reply(let reply) = initiate,
+        (reply.message as? InitiateBolusResponse)?.status == 0
+    {
+        await followExtended(s, id: id, minutes: minutes, cancelAfter: f.cancelAfterSeconds)
+    } else {
+        let followFor: Double = o.milliunits > BenchBolusKind.milliunits ? 300 : 120
+        if outcome == nil, case .reply = initiate {
+            outcome = await follow(s, id: id, limit: followFor)
+        } else if outcome == nil, dropping, case .unknown = initiate {
+            // Shown, never settled from: an unknown outcome is settled by hand, from the pump's history.
+            let seen = await follow(s, id: id, limit: followFor)
+            say("  after the drop the pump's status says: \(seen ?? "nothing that settles bolus \(id)")")
+        }
     }
     await lastBolus(s)
     if let history, let page = await newHistory(s, since: history.lastSequenceNum) { say("  history since: \(page)") }
+    if kind == .extended, outcome == nil || outcome?.hasPrefix("ended") == true {
+        // An extended bolus has a now part and a later part, and which history records end it isn't on record
+        // for the harness to read: it is settled by hand, once the pump's history shows both parts ended.
+        return say(
+            "RESULT bolus \(id) extended: outcome not settled; check the pump's history for both parts, then "
+                + "`bolus settle`")
+    }
     // The pump's own record settles it, as in the app: a bolus cancelled before it starts never shows as
     // active, and LastBolusStatus keeps naming the bolus before it, but its BolusCompleted record is there.
     if outcome == nil, let ended = completedInHistory(s, id: id) {
@@ -390,6 +522,81 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
         say("RESULT bolus \(id) \(kind.rawValue): \(outcome)")
     } else {
         say("RESULT bolus \(id) \(kind.rawValue): outcome not settled; check the pump, then `bolus settle`")
+    }
+}
+
+/// What the early cancel showed: which reply came first, whether the link held 3 s on, and whether the
+/// bolus was still pending or running, in which case a plain cancel goes at once.
+@MainActor
+func reportEarlyCancel(
+    _ s: BenchSession, cancel: RequestResult, cancelAt: Double, initiateAt: Double, sentAt: Double, id: Int
+) async {
+    let drops = s.drops
+    say(
+        String(
+            format: "  EARLY CANCEL InitiateBolus answered after %.2f s, CancelBolus after %.2f s", initiateAt - sentAt,
+            cancelAt - sentAt) + " (the txIds and packets are in the transcript)")
+    if let r = s.reply(cancel, as: CancelBolusResponse.self) {
+        say("  EARLY CANCEL status \(r.statusId) id \(r.bolusId) reason \(r.reasonId)")
+    } else {
+        say("  EARLY CANCEL \(verdictText(cancel))")
+    }
+    await s.pause(3)
+    say("  EARLY CANCEL link 3 s on: \(s.drops == drops && s.link.state.phase == .ready ? "held" : "DROPPED")")
+    if await s.whenReady(timeout: 60) { await cancelIfRunning(s, id: id, why: "the fallback after the early cancel") }
+}
+
+/// Cancels bolus `id` if the pump reports it pending or running.
+@MainActor
+func cancelIfRunning(_ s: BenchSession, id: Int, why: String) async {
+    guard let status = s.reply(await s.request(CurrentBolusStatusRequest()), as: CurrentBolusStatusResponse.self)
+    else { return say("  !!! the bolus status didn't answer (\(why)): check the pump and cancel by hand if it runs") }
+    guard status.isActive, status.bolusId == id else {
+        return say("  bolus \(id) isn't pending or running (\(why)): status \(status.statusId) id \(status.bolusId)")
+    }
+    let c = await s.request(
+        CancelBolusRequest(bolusId: id), "CancelBolus (\(why))", allowing: CancelBolusRequest().operationRisk)
+    if let r = s.reply(c, as: CancelBolusResponse.self) {
+        say("  cancel (\(why)) status \(r.statusId) id \(r.bolusId) reason \(r.reasonId)")
+    }
+}
+
+/// Follows an extended bolus: its now part (CurrentBolusStatus) and its later part (ExtendedBolusStatus),
+/// printed when either changes, until the duration and two minutes have passed. With `cancelAfter`, one
+/// CancelBolus that many seconds after the pump accepted it, then two more minutes. Nothing here settles it.
+@MainActor
+func followExtended(_ s: BenchSession, id: Int, minutes: Int, cancelAfter: Double?) async {
+    let start = s.link.now
+    var end = start + Double(minutes * 60) + 120
+    var cancelled = false
+    var last = ""
+    while s.link.now < end {
+        if let after = cancelAfter, !cancelled, s.link.now - start >= after {
+            cancelled = true
+            let c = await s.request(
+                CancelBolusRequest(bolusId: id), "CancelBolus (extended, after \(Int(after)) s)",
+                allowing: CancelBolusRequest().operationRisk)
+            if let r = s.reply(c, as: CancelBolusResponse.self) {
+                say("  cancel status \(r.statusId) id \(r.bolusId) reason \(r.reasonId)")
+            }
+            end = min(end, s.link.now + 120)
+        }
+        let now = s.reply(await s.request(CurrentBolusStatusRequest()), as: CurrentBolusStatusResponse.self)
+        let later = s.reply(await s.request(ExtendedBolusStatusRequest()), as: ExtendedBolusStatusResponse.self)
+        let line =
+            "now part: "
+            + (now.map { "status \($0.statusId) id \($0.bolusId) requested \($0.requestedVolume) mU" } ?? "unread")
+            + "; later part: "
+            + (later.map {
+                "status \($0.bolusStatus) id \($0.bolusId) requested \($0.requestedVolume) mU duration \($0.duration) "
+                    + "source \($0.bolusSource)"
+            } ?? "unread")
+        if line != last {
+            last = line
+            say(String(format: "  %.0f s: ", s.link.now - start) + line)
+        }
+        let wait = cancelAfter.map { cancelled ? 10 : max(1, min(10, $0 - (s.link.now - start))) } ?? 10
+        await s.pause(wait)
     }
 }
 

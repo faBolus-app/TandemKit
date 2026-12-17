@@ -55,12 +55,14 @@ import Testing
         }
     }
 
-    /// Only a bolus stopped as it starts may be more than 0.05 U: a cancel, or a link dropped on acceptance.
+    /// Only a bolus stopped as it starts may be more than 0.05 U: a cancel, or one the bench stops after a drop.
+    /// The extended bolus is 0.05 U now, always.
     @Test func onlyAStoppedBolusIsLarger() {
         for kind in BenchBolusKind.allCases {
-            #expect(kind.allows(milliunits: 50, droppedOnAccept: false))
-            #expect(kind.allows(milliunits: 1000, droppedOnAccept: false) == (kind == .cancel))
-            #expect(kind.allows(milliunits: 1000, droppedOnAccept: true))
+            #expect(kind.allows(milliunits: 50, stoppedAfterDrop: false))
+            #expect(kind.allows(milliunits: 1000, stoppedAfterDrop: false) == (kind == .cancel))
+            #expect(kind.allows(milliunits: 1000, stoppedAfterDrop: true) == (kind != .extended))
+            #expect(kind.allows(milliunits: 100, stoppedAfterDrop: false) == (kind == .cancel))
         }
     }
 
