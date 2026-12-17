@@ -67,9 +67,10 @@ public struct LinkConfiguration: Sendable, Equatable {
     public var spansKept = 50
     #if DEBUG
     /// DEBUG builds only, off by default: whether the link sends Tandem's Mobi app's developer-menu writes
-    /// (`SupportMatrix.developerWrites`: FactoryResetB, ActivateShelfMode, SendTipsControlGenericTest,
-    /// CreateHistoryLog) to a Mobi, in the form and under the checks Tandem's app uses. Each still needs its
-    /// own `.destructive` grant per call. A release build has no such setting and refuses all four.
+    /// (`SupportMatrix.developerWrites`: FactoryResetB, ActivateShelfMode, SendTipsControlGenericTest) to a Mobi,
+    /// in the form and under the checks Tandem's app uses. Each still needs a grant of exactly `.destructive` per
+    /// call. A release build has no such setting and refuses all three. CreateHistoryLog is never sent
+    /// (`SupportMatrix.unframedWrites`).
     public var allowsDeveloperWrites = false
     #endif
 

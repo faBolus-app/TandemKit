@@ -59,7 +59,8 @@ public struct FactoryResetBRequest: Message {
     public static let props = MessageProps(
         opCode: 0x7C, size: 9, signed: true, type: .request, characteristic: .control, risk: .destructive,
         responseOpCode: 0x7D)
-    /// The key Tandem's Mobi app sends (its developer menu's factory reset).
+    /// The key Tandem's Mobi app sends (its developer menu's factory-reset handler in `DMVViewModel`, which builds
+    /// the request with this key, the pump's serial and shelf mode off).
     public static let tandemKey: UInt32 = 0xAAC3553C
     public var cargo: [UInt8]
     public init() { cargo = [] }
@@ -106,7 +107,8 @@ public struct StreamDataPreflightRequest: Message {
 /// the battery charge the pump reports (parameter 2 the percent, 3 a delay in seconds), 2 puts a junk log in
 /// the history-log stream, 3 resets the history log's sequence number, 4 corrupts the history log's
 /// current-status reply. The app says it needs Tandem's test pump firmware. `.destructive`, for what 3 and
-/// 4 do to the pump's history. A developer write (`SupportMatrix.developerWrites`).
+/// 4 do to the pump's history. A developer write (`SupportMatrix.developerWrites`), sent only for a type from 1 to
+/// 4, and for type 1 a charge from 0 to 101 percent, as the app limits it (`TandemPumpControlClientImpl`).
 public struct SendTipsControlGenericTestRequest: Message {
     public static let props = MessageProps(
         opCode: 0x76, size: 24, signed: true, type: .request, characteristic: .control, risk: .destructive,
