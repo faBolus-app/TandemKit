@@ -553,7 +553,8 @@ extension LinkReply: Equatable {
 public enum NotSentReason: Sendable, Equatable {
     /// The link isn't ready.
     case notReady
-    /// The message's risk is above what the call allowed.
+    /// The message's risk is above what the call allowed, or a developer write (`SupportMatrix.developerWrites`)
+    /// came with a grant other than exactly `.destructive`.
     case writeBlocked(OperationRisk)
     /// A signed write outside `SupportMatrix.allowedSignedWrites` for the pump's model, or a developer write
     /// (`SupportMatrix.developerWrites`) the link isn't set to send or that isn't in Tandem's form.
