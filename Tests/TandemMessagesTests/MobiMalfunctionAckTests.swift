@@ -72,7 +72,9 @@ import Testing
         #expect(SupportMatrix.isAllowedSignedWrite(ack, onAnyOf: PumpModel.allCases))
         for kind in [NotificationKind.reminder, .alert, .alarm, .cgmAlert] {
             let dismiss = DismissNotificationRequest(kind: kind, notificationId: 9)
-            #expect(SupportMatrix.isAllowedSignedWrite(dismiss, on: .tslim) && SupportMatrix.isAllowedSignedWrite(dismiss, on: nil))
+            #expect(
+                SupportMatrix.isAllowedSignedWrite(dismiss, on: .tslim)
+                    && SupportMatrix.isAllowedSignedWrite(dismiss, on: nil))
         }
     }
 }

@@ -803,6 +803,51 @@ import TandemMessages
         #expect(tslim.writes(of: DismissNotificationRequest.self) == 1, "the other kinds still go to a t:slim")
     }
 
+    /// A Mobi refusing a malfunction acknowledgement answers that request only: however often it does, and
+    /// whatever the code, DismissNotification's other kinds, which a Mobi is on record taking, still go out.
+    @Test func aRefusedMalfunctionAcknowledgementNeverBenchesTheOtherKinds() throws {
+        var h = readyMobi()
+        for code: UInt8 in [0, 0, 0, 6] {
+            let ack = h.submit(try #require(DismissNotificationRequest(malfunctionId: 9)), allowing: .benign)
+            h.replyError(code: code, request: DismissNotificationRequest.props.opCode, signedAt: Self.pumpTime)
+            h.advance(by: 2)
+            guard case .pumpError(let error) = h.results[ack] else {
+                Issue.record("expected the op-77 as its answer: \(String(describing: h.results[ack]))")
+                return
+            }
+            #expect(error.errorCodeId == Int(code))
+        }
+        #expect(h.state.sittingOut.isEmpty && h.state.connection?.sittingOut.isEmpty == true)
+        let before = h.writes(of: DismissNotificationRequest.self)
+        let alarm = h.submit(DismissNotificationRequest(kind: .alarm, notificationId: 5), allowing: .benign)
+        #expect(h.results[alarm] == nil)
+        #expect(h.writes(of: DismissNotificationRequest.self) == before + 1)
+    }
+
+    /// The kind is checked in the bytes: a cargo edited to kind 4, a kind-4 id past 25, an extra action, or an
+    /// unknown kind never reaches a t:slim, and only a well-formed acknowledgement reaches a Mobi.
+    @Test func theDismissKindIsCheckedInTheBytes() {
+        var edited = DismissNotificationRequest(kind: .alert, notificationId: 9)
+        edited.cargo[4] = 4
+        var tslim = readyTslim()
+        let refused = tslim.submit(edited, allowing: .benign)
+        #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
+
+        for bad in [
+            DismissNotificationRequest(kind: .malfunction, notificationId: 30),
+            DismissNotificationRequest(kind: .malfunction, notificationId: 9, executeExtraAction: true)
+        ] {
+            var mobi = readyMobi()
+            let id = mobi.submit(bad, allowing: .benign)
+            #expect(mobi.results[id] == .notSent(.signedWriteNotAllowed))
+        }
+        var unknownKind = DismissNotificationRequest(kind: .alert, notificationId: 9)
+        unknownKind.cargo[4] = 5
+        var mobi = readyMobi()
+        let id = mobi.submit(unknownKind, allowing: .benign)
+        #expect(mobi.results[id] == .notSent(.signedWriteNotAllowed))
+    }
+
     // MARK: The clock
 
     func isReply(_ result: RequestResult?) -> Bool {

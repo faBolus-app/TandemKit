@@ -185,7 +185,7 @@ func clearCheck(_ s: BenchSession, kind: NotificationKind, id: Int) async {
             return s.reply(await s.request(ReminderStatusRequest()), as: ReminderStatusResponse.self)?.bitmap
         case .cgmAlert:
             return s.reply(await s.request(CGMAlertStatusRequest()), as: CGMAlertStatusResponse.self)?.bitmap
-        case .malfunction:
+        case .malfunction:  // unreachable: the CLI offers no malfunction kind (a Mobi's ack is its own write)
             return s.reply(await s.request(MalfunctionStatusRequest()), as: MalfunctionBitmaskStatusResponse.self)?
                 .bitmap
         }

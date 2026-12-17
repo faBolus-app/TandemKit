@@ -693,8 +693,10 @@ private final class Step {
         var answered: (errorReply: ErrorReply, unsupported: Bool)?
         for errorReply in settling where errorReply.settleUntil > now {
             let code = errorReply.error.errorCodeId
-            let unsupported = code == 6 || (code == 0 && errorReply.untested)
-            if unsupported {
+            let unsupported = errorReply.countsForCommand && (code == 6 || (code == 0 && errorReply.untested))
+            if !errorReply.countsForCommand {
+                // Its own answer only: nothing recorded about the command.
+            } else if unsupported {
                 recordEvidence(
                     code == 6 ? .unsupported : .droppedAfterError, for: errorReply.key,
                     note: "op-77 code \(code), then a link drop")
@@ -1169,7 +1171,8 @@ private final class Step {
         state.connection?.settlingErrors.append(
             ErrorReply(
                 key: MessageKey(inFlight.message), error: error, pending: pending, untested: untested,
-                signed: inFlight.message.signed, settleUntil: now + config.errorSettleWindow))
+                signed: inFlight.message.signed, settleUntil: now + config.errorSettleWindow,
+                countsForCommand: !SupportMatrix.isMalfunctionAcknowledgement(inFlight.message)))
         startSettleWindow()
     }
 
@@ -1208,6 +1211,8 @@ private final class Step {
         let code = errorReply.error.errorCodeId
         var retry: Pending?
         switch code {
+        case _ where !errorReply.countsForCommand:
+            break  // a malfunction acknowledgement's refusal says nothing about DismissNotification's other kinds
         case 6:
             // BAD_OPCODE: the pump says the command isn't there.
             recordEvidence(.unsupported, for: errorReply.key, note: "op-77 BAD_OPCODE")

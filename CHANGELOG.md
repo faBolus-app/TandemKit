@@ -17,7 +17,12 @@ A Mobi's malfunction acknowledgement, and bench tooling for a Mobi (`Bench/`, ne
   bit, 0 to 25 (`DismissNotificationRequest.malfunctionIds`); Tandem's app sends nothing for 26 or more. The
   oracle builds the same signed packets from the raw cargo (pumpX2 names kinds 0 to 3 only). No real Mobi is
   on record accepting it. It is benign and goes through the same per-call grant; the link refuses kind 4 to a
-  t:slim and to a pump whose model isn't known, while kinds 0 to 3 go to both as before.
+  t:slim and to a pump whose model isn't known, while kinds 0 to 3 go to both as before. The kind is checked in
+  the bytes that go out (`SupportMatrix.isMalfunctionAcknowledgement`): kind 4 only with an id of 0 to 25 and
+  no extra action, and no kind above 4 to any pump. A refusal of a malfunction acknowledgement (any op-77) is
+  that request's answer only: it never marks DismissNotification unsupported or makes it sit out, so the kinds
+  a Mobi is on record taking keep going out. The link's record is per opcode, so the acknowledgement goes out
+  as DismissNotification does on a Mobi, at once, not held for the link as an untested write is.
 - `HighestAamResponse.aamTypeRaw` (byte 8), `priority` (9), `ranking` (10) and `malfunctionToAcknowledge`: the
   aamId when byte 8 is 4 (malfunction) and the id is 0 to 25, else nil. Tandem's Mobi app doesn't check byte
   8; checking it is a deliberate fail-closed choice, so an alarm's id is never sent as a malfunction's.

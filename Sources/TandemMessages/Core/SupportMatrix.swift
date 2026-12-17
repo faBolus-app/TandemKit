@@ -288,10 +288,17 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     public static func isAllowedSignedWrite(_ message: some Message, on model: PumpModel?) -> Bool {
         guard message.signed else { return true }
         guard let model else { return PumpModel.allCases.allSatisfy { isAllowedSignedWrite(message, on: $0) } }
-        // A malfunction acknowledgement goes to a Mobi only: a t:slim's malfunctions aren't acknowledged
-        // remotely, though its table has DismissNotification for the other kinds.
-        if let dismiss = message as? DismissNotificationRequest, dismiss.kind == .malfunction, model != .mobi {
-            return false
+        // DismissNotification's kind is checked in the bytes that go out, not the message's properties: kinds 0
+        // to 3 go to both models, kind 4 (a malfunction acknowledgement, ids 0 to 25) to a Mobi only, a t:slim's
+        // malfunctions not being acknowledged remotely, and any other kind to no pump.
+        if message is DismissNotificationRequest {
+            guard message.cargo.count == DismissNotificationRequest.props.size else { return false }
+            switch message.cargo[4] {
+            case 0...3: break
+            case 4:
+                guard model == .mobi, isMalfunctionAcknowledgement(message) else { return false }
+            default: return false
+            }
         }
         if allowedSignedWrites[model]?.contains(MessageKey(message)) == true { return true }
         #if BenchWrites
@@ -299,6 +306,15 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         #else
         return false
         #endif
+    }
+
+    /// Whether `message` is a malfunction acknowledgement as Tandem's Mobi app sends one: a DismissNotification
+    /// whose cargo is kind 4 for a malfunction id of 0 to 25, with no extra action.
+    public static func isMalfunctionAcknowledgement(_ message: some Message) -> Bool {
+        guard message is DismissNotificationRequest, message.cargo.count == DismissNotificationRequest.props.size,
+            message.cargo[4] == UInt8(NotificationKind.malfunction.rawValue), message.cargo[5] == 0
+        else { return false }
+        return DismissNotificationRequest.malfunctionIds.contains(Int(Bytes.readUint32(message.cargo, 0)))
     }
 
     /// Whether `message` may be sent to a pump of at least one of `models`: a write none allows is refused

@@ -284,6 +284,8 @@ public struct DismissNotificationRequest: Message {
     /// A Mobi's malfunction acknowledgement, as Tandem's Mobi app sends it from the malfunction screen's
     /// Dismiss: the malfunction's bit, kind 4, no extra action (`AcknowledgeAAMRequestCargo`, readable Java).
     /// Nil for an id outside `malfunctionIds`. No real Mobi is on record accepting it; the bytes are the app's.
+    /// The link's record is per opcode, so it goes out as DismissNotification does on a Mobi (at once, not
+    /// held for the link as an untested write is), and a refusal of it is that request's answer only.
     public init?(malfunctionId: Int) {
         guard Self.malfunctionIds.contains(malfunctionId) else { return nil }
         self.init(kind: .malfunction, notificationId: malfunctionId)
