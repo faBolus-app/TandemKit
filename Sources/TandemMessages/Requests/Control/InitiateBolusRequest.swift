@@ -216,8 +216,8 @@ public struct InitiateBolusRequest: Message {
 
     public mutating func parse(_ raw: [UInt8]) {
         let raw = removeSignedRequestHmacBytes(raw)
-        precondition(raw.count == Self.props.size)
         self.cargo = raw
+        guard raw.count == Self.props.size else { return }
         self.totalVolume = Bytes.readUint32(raw, 0)
         self.bolusID = Bytes.readShort(raw, 4)
         self.bolusTypeBitmask = Int(raw[8])

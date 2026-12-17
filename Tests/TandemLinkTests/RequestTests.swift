@@ -33,7 +33,7 @@ import TandemMessages
 
     @Test func riskAboveWhatTheCallAllowsIsRefused() {
         var h = readyP1()
-        let id = h.submit(CancelBolusRequest(bolusId: 1), allowing: .read)
+        let id = h.submit(CancelBolusRequest(bolusId: 1)!, allowing: .read)
         #expect(h.results[id] == .notSent(.writeBlocked(CancelBolusRequest().operationRisk)))
         #expect(h.writes(of: CancelBolusRequest.self) == 0)
     }
@@ -544,7 +544,7 @@ import TandemMessages
         // DismissNotification is untested on P1: it waits for the hold, and a probe that stopped
         // doesn't block it.
         var h = readyP1()
-        let id = h.submit(DismissNotificationRequest(kind: .alert, notificationId: 1), allowing: .benign)
+        let id = h.submit(DismissNotificationRequest(kind: .alert, notificationId: 1)!, allowing: .benign)
         #expect(h.writes(of: DismissNotificationRequest.self) == 0)
         h.advance(by: 10)
         #expect(h.writes(of: DismissNotificationRequest.self) == 1)
@@ -586,7 +586,7 @@ import TandemMessages
         // No pump has bench evidence for the release, so it waits for the hold like any untested write,
         // then goes out once, and its verified reply is the answer.
         var h = readyP1()
-        let release = BolusPermissionReleaseRequest(bolusID: 10650)
+        let release = BolusPermissionReleaseRequest(bolusID: 10650)!
         let id = h.submit(release, allowing: release.operationRisk)
         #expect(h.writes(of: BolusPermissionReleaseRequest.self) == 0)
         h.advance(by: 10)
