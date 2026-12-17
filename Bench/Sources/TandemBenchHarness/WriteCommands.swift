@@ -145,8 +145,15 @@ func setTime(_ s: BenchSession, plusFive: Bool) async {
         let after = s.reply(await s.request(TimeSinceResetRequest()), as: TimeSinceResetResponse.self)
         say("  pump time after: \(after.map { String($0.currentTime) } ?? "unread") (asked \(target))")
         results.append("\(label): \(verdictText(result))")
+        // A reply whose signature didn't verify (a Mobi's may not) isn't the pump's word that the clock moved:
+        // then only the clock read back says it did.
+        let readBack = after.map { abs(Int64($0.currentTime) - Int64(target)) <= 10 } ?? false
         let answered: Bool
-        if case .reply = result { answered = true } else { answered = false }
+        if case .reply(let reply) = result {
+            answered = !reply.unverifiedSignature || readBack
+        } else {
+            answered = false
+        }
         let sent: Bool
         if case .notSent = result { sent = false } else { sent = true }
         if offset != 0, sent {
@@ -247,6 +254,9 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     }
     let id = permit.bolusId
     say("  permission granted, bolus id \(id)")
+    if case .reply(let reply) = permitResult, reply.unverifiedSignature {
+        say("  ! the grant's signature didn't verify; carrying on, as the bench records whether a Mobi's verify")
+    }
 
     func release(_ why: String) async {
         let r = await s.request(
@@ -254,9 +264,15 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
         say("  released the permission (\(why)): \(verdictText(r))")
     }
 
-    // The entries as the app sends them (PumpSession's BolusCommands): the BG first, then the carbs, with
-    // the bytes every pumpX2 capture has (a BG from source REMOTE, 1; the carb entry's third byte 1).
+    // The entries as the app sends them to a t:slim (PumpSession's BolusCommands): the BG first, then the
+    // carbs, with the bytes every pumpX2 capture has (a BG from source REMOTE, 1; the carb entry's third byte
+    // 1), before InitiateBolus. Tandem's Mobi app sends them after InitiateBolus; the harness has no such order.
     let pumpTime = clock?.pumpTimeSinceReset ?? 0
+    if kind == .correction || kind == .carb, s.model == .mobi {
+        say(
+            "  the BG and carb entries go before InitiateBolus (the t:slim order), not after it as Tandem's Mobi app sends them"
+        )
+    }
     if kind == .correction || (kind == .carb && bg > 0) {
         // Never a calibration: that would shift the CGM.
         let entry = RemoteBgEntryRequest(
@@ -312,7 +328,13 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     case .reply(let reply):
         let r = reply.message as? InitiateBolusResponse
         say("  status \(r?.status ?? -1) id \(r?.bolusId ?? -1) statusType \(r?.statusTypeId ?? -1)")
-        if r?.status != 0 {
+        if r?.status != 0, reply.unverifiedSignature {
+            // Not the pump's word: another app on the pump could have sent it. Neither refused nor accepted,
+            // so the permission isn't released and the bolus is followed and settled from the pump's records.
+            say(
+                "  !!! a refusal whose signature didn't verify: the outcome is unknown until the pump's status settles it"
+            )
+        } else if r?.status != 0 {
             outcome = "refused: status \(r?.status ?? -1)"
             await release("the pump refused the bolus")
         } else if o.drop == .accepted {
@@ -427,7 +449,13 @@ func reportOverlap(_ s: BenchSession, cancel: RequestResult, dropsBefore: Int) a
     }
     say("  OVERLAP held status read (txId \(txId)): \(answered ?? "not answered within 3 s")")
     say("  OVERLAP cancel: \(verdictText(cancel)); link \(dropped ? "DROPPED" : "held")")
-    let passed = replied && s.reply(cancel, as: CancelBolusResponse.self) != nil && !dropped
+    // A cancel reply whose signature didn't verify (a Mobi's may not) isn't proof the pump answered the cancel.
+    var verified = false
+    if case .reply(let reply) = cancel, reply.message is CancelBolusResponse { verified = !reply.unverifiedSignature }
+    if case .reply(let reply) = cancel, reply.unverifiedSignature {
+        say("  OVERLAP the cancel's reply didn't verify, so it doesn't count as the pump's answer")
+    }
+    let passed = replied && verified && !dropped
     say(
         "  OVERLAP "
             + (passed
@@ -523,9 +551,12 @@ func permission(_ s: BenchSession, seconds: Double) async {
         return say("RESULT not sent: \(why)")
     }
     var revokedAt: Double?
+    var reasonPending = false
     let start = s.link.now
     s.noticeHandler = { raw in
-        if raw & (1 << 31) != 0, revokedAt == nil { revokedAt = s.link.now }
+        guard raw & (1 << 31) != 0 else { return }
+        reasonPending = true
+        if revokedAt == nil { revokedAt = s.link.now }
     }
     defer { s.noticeHandler = nil }
     let permitResult = await s.request(
@@ -542,9 +573,26 @@ func permission(_ s: BenchSession, seconds: Double) async {
     let dropsBefore = s.drops
     say("  permission granted, bolus id \(permit.bolusId). To test the pump's own bolus screen, open it now and")
     say("  type a NOTE when you do; otherwise leave the pump alone")
+    if case .reply(let reply) = permitResult, reply.unverifiedSignature {
+        say("  ! the grant's signature didn't verify: whether the pump holds this permission isn't certain")
+    }
+    var reasons: [String] = []
     let until = s.link.now + seconds
     while s.link.now < until, revokedAt == nil { await s.pause(1) }
     if let revokedAt { say(String(format: "  bit 31 arrived %.1f s after the request", revokedAt - start)) }
+    // Why the pump changed the permission, as Tandem's Mobi app asks on each bit 31. An unsigned read; on a
+    // pump that hasn't answered it before it's a careful probe.
+    if reasonPending {
+        reasonPending = false
+        let result = await s.request(
+            BolusPermissionChangeReasonRequest(bolusId: permit.bolusId), "BolusPermissionChangeReason")
+        if let r = s.reply(result, as: BolusPermissionChangeReasonResponse.self) {
+            say("  change reason: " + BenchPermissionChange.line(r))
+            reasons.append("reason \(r.lastChangeReasonId) \(BenchPermissionChange.reasonName(r.lastChangeReasonId))")
+        } else {
+            reasons.append("reason \(verdictText(result))")
+        }
+    }
     let r = await s.request(
         BolusPermissionReleaseRequest(bolusID: permit.bolusId), allowing: BolusPermissionReleaseRequest().operationRisk)
     let releaseStatus = s.reply(r, as: BolusPermissionReleaseResponse.self).map { " status \($0.status)" } ?? ""
@@ -554,5 +602,47 @@ func permission(_ s: BenchSession, seconds: Double) async {
         "RESULT permission: "
             + (revokedAt.map { String(format: "revoked (bit 31) after %.1f s", $0 - start) }
                 ?? "not revoked in \(Int(seconds)) s")
+            + (reasons.isEmpty ? "" : " (\(reasons.joined(separator: ", ")))")
             + "; release \(verdictText(r))\(releaseStatus); link drops while held: \(s.drops - dropsBefore)")
+}
+
+// MARK: Suspend and resume (a Mobi)
+
+/// One SuspendPumping or ResumePumping, with CurrentBasalStatus before and after: whether the basal byte's
+/// bits follow the suspend, and the rate goes to 0 and back. A Mobi only: its signed-write table has both
+/// (a real Mobi is on record taking them), a t:slim's doesn't, and the link refuses them there anyway.
+@MainActor
+func pumping(_ s: BenchSession, suspend: Bool) async {
+    let name = suspend ? "SuspendPumping" : "ResumePumping"
+    guard await s.whenReady() else { return say("RESULT not sent: the link wasn't ready") }
+    func basal(_ when: String) async {
+        if let b = s.reply(await s.request(CurrentBasalStatusRequest()), as: CurrentBasalStatusResponse.self) {
+            say(
+                "  basal \(when): current \(b.currentBasalRate) mU/h; \(BenchBasalBits.describe(b.basalModifiedBitmask))"
+            )
+        }
+    }
+    await basal("before")
+    let active = s.reply(await s.request(CurrentBolusStatusRequest()), as: CurrentBolusStatusResponse.self)
+    let typed = await serialToCheck(s, "type this pump's serial number to send \(name)")
+    let serial = s.identity?.unit.map { Int($0.serialNumber) }
+    let refusal =
+        suspend
+        ? BenchSafetyGate.suspendRefusal(
+            environment: env, typed: typed, pumpSerial: serial, model: s.model, bolusActive: active?.isActive)
+        : BenchSafetyGate.resumeRefusal(environment: env, typed: typed, pumpSerial: serial, model: s.model)
+    if let refusal { return say("RESULT not sent: \(refusal)") }
+    let request: any Message = suspend ? SuspendPumpingRequest() : ResumePumpingRequest()
+    let result = await s.request(request, name, allowing: request.operationRisk, deadline: 30)
+    let status =
+        suspend
+        ? s.reply(result, as: SuspendPumpingResponse.self)?.status
+        : s.reply(result, as: ResumePumpingResponse.self)?.status
+    if let status { say("  status \(status)") }
+    await s.pause(5)
+    await basal("5 s after")
+    if suspend, case .reply = result {
+        say("  the pump stays suspended until `resume` (or Tandem's app); a long suspend raises its resume alarm")
+    }
+    say("RESULT \(name): \(verdictText(result))\(status.map { ", status \($0)" } ?? "")")
 }

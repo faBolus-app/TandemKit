@@ -476,3 +476,90 @@ public struct BenchCoverageMatrix: Sendable, Codable {
     }
     private func escape(_ s: String) -> String { s.replacingOccurrences(of: "|", with: "\\|") }
 }
+
+// MARK: - The committed matrix
+
+/// The matrix committed in `bench-coverage/`, and how it is regenerated. A session not run yet holds only the
+/// planner's output, which goes stale whenever the planner's inputs change (a model's signed-write table, the
+/// link's policy, the support matrix's evidence); the regeneration replans those sessions. A session that ran
+/// is bench evidence, its placeholders included (they record what the sweep saw: an op-77, a permission not
+/// granted), and is kept as recorded.
+/// `UPDATE_COVERAGE_MATRIX=1 swift test --package-path Bench --filter BenchCoverageArtifactTests` rewrites
+/// the files, and the same test fails while they are stale.
+public enum BenchCoverageArtifact {
+    /// The sessions that ran, kept as recorded: the T-1 sweep on P1 (2026-08-23/24).
+    public static let recordedSessions: [BenchSessionConfig] = [
+        BenchSessionConfig(
+            model: .tslim, apiVersion: .v2_5, firmwareLabel: "API 2.5", pairingScheme: .legacyV1,
+            cartridgePresent: false, cgmPresent: false, salineAttested: false, deliveryEnabled: false)
+    ]
+
+    /// The sessions not run yet, replanned: saline on a t:slim at API 3.4 and on a Mobi at API 3.8, each with
+    /// and without a CGM. A session moves to `recordedSessions` once a bench run records into it.
+    public static let plannedSessions: [BenchSessionConfig] = [
+        BenchSessionConfig(
+            model: .tslim, apiVersion: .v3_4, firmwareLabel: "API 3.4", pairingScheme: .jpake,
+            cartridgePresent: true, cgmPresent: false, salineAttested: true, deliveryEnabled: true),
+        BenchSessionConfig(
+            model: .tslim, apiVersion: .v3_4, firmwareLabel: "API 3.4", pairingScheme: .jpake,
+            cartridgePresent: true, cgmPresent: true, salineAttested: true, deliveryEnabled: true),
+        BenchSessionConfig(
+            model: .mobi, apiVersion: .mobi_v3_8, firmwareLabel: "API 3.8", pairingScheme: .jpake,
+            cartridgePresent: true, cgmPresent: false, salineAttested: true, deliveryEnabled: true),
+        BenchSessionConfig(
+            model: .mobi, apiVersion: .mobi_v3_8, firmwareLabel: "API 3.8", pairingScheme: .jpake,
+            cartridgePresent: true, cgmPresent: true, salineAttested: true, deliveryEnabled: true)
+    ]
+
+    /// Every session config the committed matrix holds.
+    public static var sessions: [BenchSessionConfig] { recordedSessions + plannedSessions }
+
+    /// The axes of `cell` without its command: which session config it belongs to.
+    static func sessionKey(_ cell: BenchCoverageCell) -> String {
+        BenchCoverageMatrix.key(
+            model: cell.model, firmware: cell.firmware, cartridge: cell.cartridge, cgm: cell.cgm, command: "")
+    }
+
+    static func sessionKey(_ session: BenchSessionConfig) -> String {
+        BenchCoverageMatrix.key(
+            model: session.modelName, firmware: session.firmwareLabel, cartridge: session.cartridgePresent,
+            cgm: session.cgmPresent, command: "")
+    }
+
+    /// `matrix` with its planned sessions replanned by today's planner. Every cell of a recorded session, and
+    /// every real result (pass or fail) anywhere, is kept as recorded. Every other cell is what
+    /// `BenchCoverage.plan` says now for its planned session; one that didn't change keeps its timestamp, one
+    /// that did is stamped `timestamp`, and one for a command no longer planned is dropped.
+    public static func replanned(_ matrix: BenchCoverageMatrix, timestamp: String) -> BenchCoverageMatrix {
+        let recorded = Set(recordedSessions.map(sessionKey))
+        var out = BenchCoverageMatrix(schemaVersion: matrix.schemaVersion)
+        for cell in matrix.cells.values
+        where recorded.contains(sessionKey(cell)) || cell.state == .pass || cell.state == .fail {
+            out.cells[cell.key] = cell
+        }
+        for session in plannedSessions {
+            for var planned in BenchCoverage.planSession(session, timestamp: timestamp)
+            where out.cells[planned.key] == nil {
+                if let old = matrix.cells[planned.key], old.state == planned.state, old.note == planned.note,
+                    old.lane == planned.lane, old.session == planned.session
+                {
+                    planned.timestamp = old.timestamp
+                }
+                out.cells[planned.key] = planned
+            }
+        }
+        return out
+    }
+
+    /// The JSON as committed: pretty-printed, keys sorted.
+    public static func json(_ matrix: BenchCoverageMatrix) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(matrix)
+    }
+
+    /// The Markdown, dated by its newest cell, so regenerating a matrix that didn't change changes nothing.
+    public static func markdown(_ matrix: BenchCoverageMatrix) -> String {
+        matrix.renderMarkdown(generatedAt: matrix.cells.values.map(\.timestamp).max() ?? "never")
+    }
+}

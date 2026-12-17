@@ -40,11 +40,14 @@ enum MatrixFile {
 
 /// The derived secret of a JPAKE pairing, so a later run resumes from it: a pump out of pairing mode drops a
 /// fresh JPAKE. One file per pump, readable by the owner only. It keeps the code it came from, so a new code
-/// pairs afresh; delete it to pair again with the same code.
+/// pairs afresh; delete it to pair again with the same code. It also keeps the model the link identified, so
+/// a later run gives the link a stored model to check the pump against, as the app does with its pairing.
 enum PairingFile {
     struct Saved: Codable {
         var code: String
         var secret: [UInt8]
+        /// nil in a file saved before the harness knew a Mobi, or before the link identified the pump.
+        var model: PumpModel?
     }
 
     static func url(_ id: UUID) -> URL {
@@ -52,19 +55,22 @@ enum PairingFile {
             .appendingPathComponent(".tandemkit-bench/pairing-\(id.uuidString).json")
     }
 
-    static func resume(_ id: UUID, code: String) -> PairingCredentials? {
-        guard let data = try? Data(contentsOf: url(id)), let saved = try? JSONDecoder().decode(Saved.self, from: data),
-            saved.code == code
-        else { return nil }
-        return .jpakeResume(derivedSecret: saved.secret)
+    static func load(_ id: UUID) -> Saved? {
+        guard let data = try? Data(contentsOf: url(id)) else { return nil }
+        return try? JSONDecoder().decode(Saved.self, from: data)
     }
 
-    static func save(_ id: UUID, code: String, secret: [UInt8]) -> Bool {
+    static func resume(_ id: UUID, code: String) -> (credentials: PairingCredentials, model: PumpModel?)? {
+        guard let saved = load(id), saved.code == code else { return nil }
+        return (.jpakeResume(derivedSecret: saved.secret), saved.model)
+    }
+
+    static func save(_ id: UUID, code: String, secret: [UInt8], model: PumpModel? = nil) -> Bool {
         let u = url(id)
         guard
             (try? FileManager.default.createDirectory(
                 at: u.deletingLastPathComponent(), withIntermediateDirectories: true)) != nil,
-            let data = try? JSONEncoder().encode(Saved(code: code, secret: secret))
+            let data = try? JSONEncoder().encode(Saved(code: code, secret: secret, model: model))
         else { return false }
         try? FileManager.default.removeItem(at: u)
         return FileManager.default.createFile(atPath: u.path, contents: data, attributes: [.posixPermissions: 0o600])
@@ -88,6 +94,8 @@ final class BenchSession {
     var jobStarted = false
     /// This run resumes a pairing saved by an earlier one.
     var resuming = false
+    /// No `PUMP_PERIPHERAL_ID`: the first pump the scan finds of a model the link connects to is taken.
+    var pickingFromScan = false
     /// Forget this pump's recorded result for each command before sending it, so it is probed again.
     var retest = false
     /// The commands already retested this run: each is forgotten once, before its first send, so a
@@ -108,7 +116,8 @@ final class BenchSession {
     init(job: Job) {
         self.job = job
         transport = RecordingTransport(transcript: transcript)
-        link = PumpConnection(transport: transport, clock: ContinuousLinkClock())
+        link = PumpConnection(
+            transport: transport, clock: ContinuousLinkClock(), config: BenchLinkSetup.configuration())
         requests = BenchRequestRate(since: 0)
         transport.onRequestWritten = { [weak self] in self?.requests.wrote() }
         if case .dismiss(_, _, let chunk) = job { transport.controlChunk = chunk }
@@ -136,14 +145,21 @@ final class BenchSession {
         }
         if let raw = env["PUMP_PERIPHERAL_ID"], let id = UUID(uuidString: raw) {
             var creds = creds
+            // The model is the link's to decide on connecting; a pairing saved with one gives it a stored
+            // model to check the pump against.
+            var model: PumpModel?
             if case .jpake = creds, let saved = PairingFile.resume(id, code: code) {
-                creds = saved
+                creds = saved.credentials
+                model = saved.model
                 resuming = true
-                say("resuming the pairing saved in \(PairingFile.url(id).path)")
+                say(
+                    "resuming the pairing saved in \(PairingFile.url(id).path)"
+                        + (saved.model.map { " (identified as \($0) then)" } ?? ""))
             }
-            connect(PumpTarget(peripheralID: id, model: .tslim, credentials: creds))
+            connect(PumpTarget(peripheralID: id, model: model, credentials: creds))
         } else {
             target = PumpTarget(peripheralID: UUID(), model: nil, credentials: creds)  // chosen on discovery
+            pickingFromScan = true
             link.scanForPairing()
         }
     }
@@ -171,15 +187,21 @@ final class BenchSession {
             }
         case .discovered(let id, let name, let model, let rssi):
             say("found \(name ?? "?") model=\(model.map { "\($0)" } ?? "?") rssi=\(rssi) id=\(id)")
+            say("  " + BenchAdvertisement.describe(link.state.pairingCandidates[id]?.advertisement))
             if case .scan = job { return }
-            if let target, target.model == nil, model == .tslim {
-                connect(PumpTarget(peripheralID: id, model: .tslim, credentials: target.credentials))
+            // The model from the advertised name, as the app keeps it with a pairing; the link checks it
+            // against PumpVersion's model number before it is ready.
+            if pickingFromScan, let target, BenchLinkSetup.connects(toDiscovered: model) {
+                pickingFromScan = false
+                connect(PumpTarget(peripheralID: id, model: model, credentials: target.credentials))
             }
         case .paired(let creds):
             target?.credentials = creds
             say("paired (JPAKE); later connections in this run resume from the derived secret")
             if case .jpakeResume(let secret) = creds, let id = target?.peripheralID {
-                let saved = PairingFile.save(id, code: env["PUMP_PAIRING_CODE"] ?? "", secret: secret)
+                let saved = PairingFile.save(
+                    id, code: env["PUMP_PAIRING_CODE"] ?? "", secret: secret,
+                    model: link.state.connection?.identity.model)
                 say(
                     saved
                         ? "saved for later runs in \(PairingFile.url(id).path)"
@@ -187,10 +209,17 @@ final class BenchSession {
             }
         case .ready(let identity):
             self.identity = identity
+            rememberModel(identity.model)
             say(
                 "ready: model=\(identity.model.map { "\($0)" } ?? "?") api=\(apiText(identity.apiVersion)) "
                     + "unit=\(identity.unit.map { "sn \($0.serialNumber) arm \($0.armSoftwareVersion) msp \($0.mspSoftwareVersion)" } ?? "?") "
                     + "dis=\(identity.modelNumber ?? "-")")
+            if identity.model == nil {
+                say(
+                    "  ! the link couldn't identify the model (no name seen, no saved model, and a model number not on "
+                        + "record): it treats the pump as a t:slim, sends no model-restricted request, and `suspend` "
+                        + "and `resume` refuse")
+            }
         case .disconnected(let reason, let span):
             drops += 1
             reconnects.dropped(at: now, upFor: span.duration, held: span.held, reason: "\(reason)")
@@ -222,6 +251,18 @@ final class BenchSession {
         }
     }
 
+    /// Keeps the identified model with a saved pairing that doesn't have it yet, so the next run's link has a
+    /// stored model to check the pump against. A saved model is never changed: the link refuses a pump
+    /// that disagrees with it before the link is ready.
+    func rememberModel(_ model: PumpModel?) {
+        guard let model, let id = target?.peripheralID, let saved = PairingFile.load(id), saved.model == nil else {
+            return
+        }
+        if PairingFile.save(id, code: saved.code, secret: saved.secret, model: model) {
+            say("the saved pairing now records the pump as \(model)")
+        }
+    }
+
     func startJobOnce() {
         guard !jobStarted else { return }
         jobStarted = true
@@ -247,6 +288,9 @@ final class BenchSession {
     }
 
     // MARK: Helpers the commands use
+
+    /// The model the link identified on this connection, nil until it has.
+    var model: PumpModel? { identity?.model ?? link.state.connection?.identity.model }
 
     func apiText(_ api: ApiVersion?) -> String { api.map { "\($0.major).\($0.minor)" } ?? "?" }
 
@@ -301,6 +345,7 @@ final class BenchSession {
         switch result {
         case .reply(let reply):
             return "\(type(of: reply.message)) [\(reply.message.cargo.count)] \(Hex.encode(reply.message.cargo))"
+                + (BenchSignature.note(reply).map { "; \($0)" } ?? "")
         case .pumpError(let error):
             let name = error.errorCodeId == 6 ? " (BAD_OPCODE)" : ""
             return "op-77 request=\(error.requestCodeId) error=\(error.errorCodeId)\(name)"
