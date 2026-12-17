@@ -24,6 +24,16 @@ Bench tooling only (`Bench/`, never linked into an app); no message bytes and no
   `UPDATE_COVERAGE_MATRIX=1`), which fails while the files are stale. The T-1 run is kept as recorded; the
   planned sessions are replanned, so the Mobi's cells follow its signed-write table (13 management writes and
   Find My Pump) instead of the old "eight allowed signed writes".
+- The bench bolus's options for a Mobi's dose-path checks, each built from existing messages:
+  `--entries after` (the BG and carb entries once InitiateBolus is answered, Tandem's Mobi app's order);
+  `--released-id` (InitiateBolus with a permission the pump released); `bolus cancel --before-reply`
+  (CancelBolus written while InitiateBolus waits, on a link whose policy writes a cancel past a waiting
+  request, with a plain cancel after it if the bolus still runs); `--drop before-reply` (the reply withheld
+  from the link and the connection dropped on its first packet); and `bolus extended`, 0.05 U now and 0.05 U
+  later in the form of Tandem's captured extended InitiateBolus, over the 15 to 30 minutes Tandem's Mobi app
+  offers for that later part, never settled automatically. After a drop, a bolus above 0.05 U that still runs
+  is cancelled as soon as the link is back. The 0.05 U cap, 12 an hour, saline attestation, the serial check
+  and the unsettled-bolus block are unchanged; 0.10 U in all is the extended bolus's only.
 
 ### Changed
 

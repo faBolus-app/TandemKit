@@ -9,14 +9,15 @@ import TandemMessages
 /// capture: its mask is the library's rule for a dose with no carbs and a correction (FOOD2 | CORRECTION,
 /// 10), and the bench run is what confirms the pump takes it. Every mask comes from
 /// `InitiateBolusRequest.typeBitmask`, the one the app uses too. `cancel` is a units-only bolus
-/// cancelled as soon as the pump accepts it.
+/// cancelled as soon as the pump accepts it. `extended` is Tandem's Mobi app's captured extended form, at the
+/// bench's one larger finished dose (`BenchExtendedBolus`).
 /// A bench dose outside 0.05 to 1 U.
 public struct BenchDoseOutOfRange: Error, Equatable {
     public let milliunits: UInt32
 }
 
 public enum BenchBolusKind: String, CaseIterable, Sendable {
-    case units, carb, correction, cancel
+    case units, carb, correction, cancel, extended
 
     /// 0.05 U, the pump's smallest bolus, and the default.
     public static let milliunits: UInt32 = InitiateBolusRequest.minBolusMilliunits
@@ -32,15 +33,19 @@ public enum BenchBolusKind: String, CaseIterable, Sendable {
         return (milliunits...maxMilliunits).contains(mu) ? mu : nil
     }
 
-    /// Whether this bolus may be `milliunits`. The bench's saline is limited, so a bolus left to finish is
-    /// 0.05 U. Up to 1 U only for one stopped as it starts, so that it is still running when the stop lands:
-    /// `cancel`, or a link dropped once the pump accepts it (the owner cancels on the pump if it runs on).
-    public func allows(milliunits: UInt32, droppedOnAccept: Bool) -> Bool {
-        milliunits <= (self == .cancel || droppedOnAccept ? Self.maxMilliunits : Self.milliunits)
+    /// Whether this bolus may be `milliunits` (the part delivered now). The bench's saline is limited, so a
+    /// bolus left to finish is 0.05 U. Up to 1 U only for one stopped as it starts, so that it is still running
+    /// when the stop lands: `cancel`, or a link the bench drops once the pump has the request and then cancels
+    /// the bolus on reconnecting (`stoppedAfterDrop`). The extended bolus is 0.05 U now whatever else is asked,
+    /// with its later 0.05 U (`BenchExtendedBolus`).
+    public func allows(milliunits: UInt32, stoppedAfterDrop: Bool) -> Bool {
+        if self == .extended { return milliunits == BenchExtendedBolus.nowMilliunits }
+        return milliunits <= (self == .cancel || stoppedAfterDrop ? Self.maxMilliunits : Self.milliunits)
     }
 
     public var mask: Int {
-        InitiateBolusRequest.typeBitmask(hasCarbs: self == .carb, hasCorrection: self == .correction, isExtended: false)
+        InitiateBolusRequest.typeBitmask(
+            hasCarbs: self == .carb, hasCorrection: self == .correction, isExtended: self == .extended)
     }
 
     /// Where the layout comes from, printed with the request.
@@ -50,17 +55,23 @@ public enum BenchBolusKind: String, CaseIterable, Sendable {
         case .carb: return "pumpX2 capture form (13 g carbs: mask 1, the dose as food, carbs and BG)"
         case .correction:
             return "no capture: mask 10 (FOOD2 | CORRECTION), the dose as correction, with the BG; this run confirms it"
+        case .extended:
+            return "Tandem's Mobi app capture form (0.5 U half over 2 h: mask 12, the now part as the total, the later "
+                + "part as extended volume, its duration in seconds, the BG; no food, correction or carbs)"
         }
     }
 
-    public func request(bolusId: Int, carbs: Int, bg: Int, milliunits: UInt32 = Self.milliunits) throws
-        -> InitiateBolusRequest
-    {
+    public func request(
+        bolusId: Int, carbs: Int, bg: Int, milliunits: UInt32 = Self.milliunits,
+        extendedMinutes: Int = BenchExtendedBolus.minutes.lowerBound
+    ) throws -> InitiateBolusRequest {
         guard (Self.milliunits...Self.maxMilliunits).contains(milliunits) else {
             throw BenchDoseOutOfRange(milliunits: milliunits)
         }
         let total = milliunits
         switch self {
+        case .extended:
+            return try BenchExtendedBolus.request(bolusId: bolusId, bg: bg, minutes: extendedMinutes)
         case .units, .cancel:
             return try InitiateBolusRequest(validating: total, bolusID: bolusId, bolusTypeBitmask: mask)
         case .carb:
@@ -71,6 +82,125 @@ public enum BenchBolusKind: String, CaseIterable, Sendable {
             return try InitiateBolusRequest(
                 validating: total, bolusID: bolusId, bolusTypeBitmask: mask, correctionVolume: total, bolusBG: bg)
         }
+    }
+}
+
+/// The bench's extended bolus, the one finished dose above 0.05 U the owner allowed: 0.05 U now and 0.05 U
+/// later, 0.10 U in all. The cargo is the form of Tandem's Mobi app's captured extended InitiateBolus (the now
+/// part as the total, the later part as extended volume, the duration in seconds, mask 12), so the library's
+/// bytes are the captured ones.
+public enum BenchExtendedBolus {
+    public static let nowMilliunits: UInt32 = 50
+    public static let laterMilliunits: UInt32 = 50
+    /// The whole bolus, now and later: the owner's 0.10 U, for this kind only.
+    public static let wholeMilliunits: UInt32 = 100
+
+    /// The durations Tandem's Mobi app offers for a later part of `laterMilliunits`, in whole minutes: at least
+    /// 15 minutes and a later rate of at most 15 U/h, at most 8 hours (Control-IQ off; 2 hours under Control-IQ
+    /// 1.0) and a later rate of at least 0.1 U/h. Nil when no duration fits. These are the app's bounds; whether
+    /// the pump takes a duration outside them isn't on record, so the harness doesn't send one.
+    public static func minutes(laterMilliunits: UInt32, capabilityMaxMinutes: Int = 480) -> ClosedRange<Int>? {
+        let units = Double(laterMilliunits) / 1000
+        let low = max(Int((units * 60 / 15).rounded(.up)), 15)
+        let high = min(Int((units * 60 / 0.1 + 1e-9).rounded(.down)), capabilityMaxMinutes)
+        return low <= high ? low...high : nil
+    }
+
+    /// 15 to 30 minutes for the bench's 0.05 U later part.
+    public static var minutes: ClosedRange<Int> { minutes(laterMilliunits: laterMilliunits) ?? 15...15 }
+
+    public static func request(bolusId: Int, bg: Int, minutes: Int) throws -> InitiateBolusRequest {
+        guard Self.minutes.contains(minutes) else {
+            throw BenchExtendedDurationOutOfRange(minutes: minutes, allowed: Self.minutes)
+        }
+        return try InitiateBolusRequest(
+            validating: nowMilliunits, bolusID: bolusId, bolusTypeBitmask: BenchBolusKind.extended.mask, bolusBG: bg,
+            extendedVolume: laterMilliunits, extendedSeconds: UInt32(minutes * 60))
+    }
+}
+
+/// An extended duration outside what Tandem's Mobi app offers for the bench's later part.
+public struct BenchExtendedDurationOutOfRange: Error, Equatable {
+    public let minutes: Int
+    public let allowed: ClosedRange<Int>
+}
+
+/// How the bench drops the link during a bolus: once the InitiateBolus write is out (`sent`, 250 ms later),
+/// once the pump accepts it (`accepted`), or on the first packet of its reply, which the link then never sees
+/// (`beforeReply`): the request certainly reached the pump, and its answer is lost.
+public enum BenchDrop: String, CaseIterable, Sendable {
+    case sent, accepted
+    case beforeReply = "before-reply"
+
+    /// Whether a dose above 0.05 U may go with this drop: the bench then cancels the bolus as soon as the link
+    /// is back if the pump still runs it (a Mobi has no screen to stop it on). After `sent` the bolus is 0.05 U
+    /// and is left to finish, as before; a 0.05 U bolus is left to finish after any drop, so the run shows
+    /// whether the pump completes it.
+    public var cancelsOnReconnect: Bool { self != .sent }
+}
+
+/// The options of one bench bolus, and which go together. The checks are the ones made before anything is
+/// sent; what depends on the pump (its model's queue) is checked once the link is ready.
+public struct BenchBolusFlags: Sendable, Equatable {
+    public var kind: BenchBolusKind
+    public var milliunits: UInt32 = BenchBolusKind.milliunits
+    public var noCartridge = false
+    public var overlap = false
+    public var onceDelivering = false
+    public var drop: BenchDrop?
+    /// The BG and carb entries after InitiateBolus's answer, as Tandem's Mobi app sends them.
+    public var entriesAfter = false
+    /// Release the permission, then send InitiateBolus with the released id.
+    public var releasedId = false
+    /// `cancel`: CancelBolus written as soon as InitiateBolus's write is out, before its reply.
+    public var cancelBeforeReply = false
+    /// `extended`: the later part's duration, and an optional cancel this long after the pump accepts it.
+    public var extendedMinutes: Int?
+    public var cancelAfterSeconds: Double?
+
+    public init(kind: BenchBolusKind) { self.kind = kind }
+
+    /// Why these options can't go together, or nil.
+    public func conflict() -> String? {
+        if overlap, kind != .cancel { return "--overlap is for `bolus cancel` only" }
+        if onceDelivering, kind != .cancel { return "--once-delivering is for `bolus cancel` only" }
+        if cancelBeforeReply {
+            if kind != .cancel { return "--before-reply is for `bolus cancel` only" }
+            if overlap || onceDelivering { return "--before-reply goes alone, without --overlap or --once-delivering" }
+        }
+        if drop != nil {
+            // A cancel after the drop would go out on a link that may still be closing; drop a bolus, not a cancel.
+            if noCartridge || kind == .cancel || kind == .extended {
+                return
+                    "--drop goes with a saline units, carb or correction bolus, not --no-cartridge, cancel or extended"
+            }
+            if entriesAfter { return "--entries after waits for InitiateBolus's answer, which a drop takes away" }
+        }
+        if releasedId {
+            if kind != .units { return "--released-id is for `bolus units` only" }
+            if noCartridge || drop != nil { return "--released-id goes without --no-cartridge or --drop" }
+        }
+        if entriesAfter, kind == .units || kind == .cancel {
+            return "--entries after needs a bolus with entries: carb, correction, or extended with --bg"
+        }
+        if kind == .extended {
+            if noCartridge { return "the extended bolus is saline only, not --no-cartridge" }
+            if let m = extendedMinutes, !BenchExtendedBolus.minutes.contains(m) {
+                let range = BenchExtendedBolus.minutes
+                return
+                    "--minutes must be \(range.lowerBound) to \(range.upperBound): what Tandem's Mobi app offers for "
+                    + "0.05 U later"
+            }
+            if let c = cancelAfterSeconds, !(1...1800).contains(c) { return "--cancel-after must be 1 to 1800 seconds" }
+        } else if extendedMinutes != nil || cancelAfterSeconds != nil {
+            return "--minutes and --cancel-after are for `bolus extended` only"
+        }
+        if !kind.allows(milliunits: milliunits, stoppedAfterDrop: drop?.cancelsOnReconnect == true) {
+            return kind == .extended
+                ? "the extended bolus is 0.05 U now and 0.05 U later; --units doesn't apply"
+                : "--units above 0.05 is for a bolus stopped as it starts: `bolus cancel`, or --drop accepted or before-reply"
+        }
+        return nil
     }
 }
 

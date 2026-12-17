@@ -10,8 +10,9 @@ import TandemMessages
 // The read commands send reads only. `dismiss` and `clearcheck` send one DismissNotification;
 // `userinteraction` sends UserInteraction and `settime` ChangeTimeDate (on a t:slim the BenchWrites trait's
 // one extra write); `suspend` and `resume` send SuspendPumping or ResumePumping to a Mobi; `bolus` sends one
-// 0.05 U InitiateBolus, saline only or to a pump with no cartridge. Each write asks for the pump's serial
-// number first, and each is allowed for that one call. The link connects to a t:slim X2 or a Mobi and
+// 0.05 U InitiateBolus (an extended one 0.05 U now and 0.05 U later), saline only or to a pump with no
+// cartridge. Each write asks for the pump's serial number first, and each is allowed for that one call.
+// The link connects to a t:slim X2 or a Mobi and
 // identifies which (the harness turns the Mobi on; the library leaves it off). Every request goes through
 // the link's gates (the support matrix, careful probing, the identified model's signed-write table), and
 // each run writes a transcript: every line printed, plus every packet in both directions (authorization
@@ -62,17 +63,32 @@ let usage = """
                                 back; reads it back and the history; needs PUMP_BENCH_WRITES=1
       clearcheck <reminder|alert|alarm|cgm> <id 0-63>
                                 dismiss one notification, read its bit at 2, 30 and 120 s and the history
-      bolus <units|carb|correction|cancel> [--units U] [--carbs G] [--bg MGDL] [--no-cartridge] [--chunk 18]
-                                one bolus, 0.05 U; --units up to 1 U for cancel or --drop accepted; --bg 20-600:
-                                saline only (PUMP_SALINE_ATTESTED=1, on no one), or
-                                --no-cartridge (PUMP_NO_CARTRIDGE_ATTESTED=1) for the pump's refusal; at most 12 an hour, logged in
-                                ~/.tandemkit-bench/bench-boluses.json (PUMP_BOLUS_LOG)
+      bolus <units|carb|correction|cancel|extended> [--units U] [--carbs G] [--bg MGDL] [--no-cartridge]
+                                [--chunk 18]
+                                one bolus, 0.05 U; --units up to 1 U for cancel, --drop accepted or
+                                --drop before-reply; --bg 20-600: saline only (PUMP_SALINE_ATTESTED=1, on no
+                                one), or --no-cartridge (PUMP_NO_CARTRIDGE_ATTESTED=1) for the pump's refusal;
+                                at most 12 an hour, logged in ~/.tandemkit-bench/bench-boluses.json
+                                (PUMP_BOLUS_LOG)
+                                --entries before|after: the BG and carb entries before InitiateBolus (the
+                                t:slim order, the default) or once it is answered (Tandem's Mobi app's order)
                                 --overlap (cancel only): write the cancel while a CurrentBolusStatus read
                                 still waits for its reply, as Mobi does (bench step 15)
                                 --once-delivering (cancel only): cancel once the pump reports the bolus
                                 delivering (status 1) rather than as soon as it accepts it
-                                --drop sent|accepted: the bench drops the link once the InitiateBolus write
-                                is out, or once the pump accepts it, then reconnects and follows the bolus
+                                --before-reply (cancel only, a Mobi): CancelBolus written as soon as
+                                InitiateBolus's write is out, before its reply; a plain cancel follows if the
+                                bolus is still pending or running
+                                --drop sent|accepted|before-reply: the bench drops the link once the
+                                InitiateBolus write is out, once the pump accepts it, or on the first packet of
+                                its reply (which the link never sees); then reconnects, cancels a bolus above
+                                0.05 U that still runs, and follows it
+                                --released-id (units only): the permission is released first, then
+                                InitiateBolus goes with the released id
+      bolus extended [--minutes M] [--bg MGDL] [--cancel-after S] [--entries before|after]
+                                0.05 U now and 0.05 U later over M minutes (15-30, Tandem's Mobi app's
+                                bounds for 0.05 U; default 15), Tandem's captured form; --cancel-after cancels
+                                it S seconds after the pump accepts it; settled by hand (`bolus settle`)
       permission [seconds]      one BolusPermission held for that long (default 120) and released, with no
                                 bolus: whether the pump revokes it (notice bit 31), and why
                                 (BolusPermissionChangeReason); needs PUMP_BENCH_WRITES=1
@@ -208,41 +224,49 @@ func parseJob(_ command: String, _ rest: [String]) -> Job {
         let chunk = option("--chunk", in: &rest).map { Int(number($0, "--chunk")) }
         let unitsText = option("--units", in: &rest)
         let dropText = option("--drop", in: &rest)
-        let noCartridge = rest.contains("--no-cartridge")
-        let overlap = rest.contains("--overlap")
-        let onceDelivering = rest.contains("--once-delivering")
-        rest.removeAll { $0 == "--no-cartridge" || $0 == "--overlap" || $0 == "--once-delivering" }
+        let entriesText = option("--entries", in: &rest)
+        let minutesText = option("--minutes", in: &rest)
+        let cancelAfterText = option("--cancel-after", in: &rest)
+        let switches = ["--no-cartridge", "--overlap", "--once-delivering", "--released-id", "--before-reply"]
+        let on = Set(rest.filter { switches.contains($0) })
+        rest.removeAll { switches.contains($0) }
         guard rest.count == 1, let kind = BenchBolusKind(rawValue: rest[0]) else {
             fail(
-                "usage: bolus <units|carb|correction|cancel> [--units U] [--carbs G] [--bg MGDL] [--no-cartridge]"
-                    + " [--chunk 18] [--overlap] [--once-delivering] [--drop sent|accepted]")
+                "usage: bolus <units|carb|correction|cancel|extended> [--units U] [--carbs G] [--bg MGDL]"
+                    + " [--no-cartridge] [--chunk 18] [--overlap] [--once-delivering] [--before-reply]"
+                    + " [--drop sent|accepted|before-reply] [--entries before|after] [--released-id]"
+                    + " [--minutes M] [--cancel-after S]")
         }
-        if overlap, kind != .cancel { fail("--overlap is for `bolus cancel` only") }
-        if onceDelivering, kind != .cancel { fail("--once-delivering is for `bolus cancel` only") }
         if let chunk, !(1...40).contains(chunk) { fail("--chunk must be 1 to 40") }
         if !(0...300).contains(carbs) { fail("--carbs must be 0 to 300") }
         // 20-600 is the meter range a t:slim takes on its own screen; outside 40-400 is guess 28's question.
         if bg != 0, !(20...600).contains(bg) { fail("--bg must be 20 to 600") }
-        var options = BolusOptions(carbs: carbs, bg: bg, noCartridge: noCartridge, chunk: chunk, overlap: overlap)
-        options.onceDelivering = onceDelivering
+        var flags = BenchBolusFlags(kind: kind)
+        flags.noCartridge = on.contains("--no-cartridge")
+        flags.overlap = on.contains("--overlap")
+        flags.onceDelivering = on.contains("--once-delivering")
+        flags.releasedId = on.contains("--released-id")
+        flags.cancelBeforeReply = on.contains("--before-reply")
         if let unitsText {
             guard let mu = BenchBolusKind.milliunits(forUnits: number(unitsText, "--units")) else {
                 fail("--units must be 0.05 to 1 in steps of 0.05")
             }
-            options.milliunits = mu
+            flags.milliunits = mu
         }
         if let dropText {
-            guard let drop = BenchDrop(rawValue: dropText) else { fail("--drop must be sent or accepted") }
-            // A cancel after the drop would go out on a link that may still be closing; drop a bolus, not a cancel.
-            if noCartridge || kind == .cancel {
-                fail("--drop goes with a saline units, carb or correction bolus, not --no-cartridge or cancel")
+            guard let drop = BenchDrop(rawValue: dropText) else {
+                fail("--drop must be sent, accepted or before-reply")
             }
-            options.drop = drop
+            flags.drop = drop
         }
-        if !kind.allows(milliunits: options.milliunits, droppedOnAccept: options.drop == .accepted) {
-            fail("--units above 0.05 is for a bolus stopped as it starts: `bolus cancel` or --drop accepted")
+        if let entriesText {
+            guard entriesText == "before" || entriesText == "after" else { fail("--entries must be before or after") }
+            flags.entriesAfter = entriesText == "after"
         }
-        return .bolus(kind, options)
+        flags.extendedMinutes = minutesText.map { Int(number($0, "--minutes")) }
+        flags.cancelAfterSeconds = cancelAfterText.map { number($0, "--cancel-after") }
+        if let why = flags.conflict() { fail(why) }
+        return .bolus(kind, BolusOptions(flags: flags, carbs: carbs, bg: bg, chunk: chunk))
     case "dismiss":
         let chunk = option("--chunk", in: &rest).map { Int(number($0, "--chunk")) }
         guard rest.count == 2, let k = notificationKind(rest[0]), let id = Int(rest[1]), (0...63).contains(id) else {
