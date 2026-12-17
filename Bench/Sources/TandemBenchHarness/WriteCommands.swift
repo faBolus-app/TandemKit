@@ -195,7 +195,7 @@ func clearCheck(_ s: BenchSession, kind: NotificationKind, id: Int) async {
     say("  before: bit \(id) \(has(start))")
     let before = s.reply(await s.request(HistoryLogStatusRequest()), as: HistoryLogStatusResponse.self)
     let result = await s.request(
-        DismissNotificationRequest(kind: kind, notificationId: id), "DismissNotification(\(kind), \(id))",
+        DismissNotificationRequest(kind: kind, notificationId: id)!, "DismissNotification(\(kind), \(id))",
         allowing: .benign, deadline: 30)
     if let r = s.reply(result, as: DismissNotificationResponse.self) { say("  dismiss status \(r.status)") }
     var seen: [String] = []
@@ -283,7 +283,7 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
         guard held else { return }
         held = false
         let r = await s.request(
-            BolusPermissionReleaseRequest(bolusID: id), allowing: BolusPermissionReleaseRequest().operationRisk)
+            BolusPermissionReleaseRequest(bolusID: id)!, allowing: BolusPermissionReleaseRequest().operationRisk)
         say("  released the permission (\(why)): \(verdictText(r))")
     }
 
@@ -299,13 +299,13 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
             // Never a calibration: that would shift the CGM.
             let entry = RemoteBgEntryRequest(
                 bg: bg, useForCgmCalibration: false, entryTypeId: 0, sourceId: 1, pumpTimeSecondsSinceBoot: pumpTime,
-                bolusId: id)
+                bolusId: id)!
             let r = await s.request(entry, allowing: .benign)
             if s.reply(r, as: RemoteBgEntryResponse.self)?.status != 0 { return "RemoteBgEntry \(verdictText(r))" }
         }
         if sendsCarbs {
             let r = await s.request(
-                RemoteCarbEntryRequest(carbs: carbs, unknown: 1, pumpTimeSecondsSinceBoot: pumpTime, bolusId: id),
+                RemoteCarbEntryRequest(carbs: carbs, unknown: 1, pumpTimeSecondsSinceBoot: pumpTime, bolusId: id)!,
                 allowing: .benign)
             if s.reply(r, as: RemoteCarbEntryResponse.self)?.status != 0 { return "RemoteCarbEntry \(verdictText(r))" }
         }
@@ -328,7 +328,7 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     // or the permission may still be held and this would be an ordinary bolus that says nothing.
     if f.releasedId {
         let r = await s.request(
-            BolusPermissionReleaseRequest(bolusID: id), "BolusPermissionRelease (before InitiateBolus)",
+            BolusPermissionReleaseRequest(bolusID: id)!, "BolusPermissionRelease (before InitiateBolus)",
             allowing: BolusPermissionReleaseRequest().operationRisk)
         if case .notSent = r {
             await release("the release before InitiateBolus wasn't sent")
@@ -377,7 +377,7 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
             guard opCode == InitiateBolusRequest.props.opCode, earlyCancel == nil else { return }
             earlyCancel = Task { @MainActor in
                 let r = await s.request(
-                    CancelBolusRequest(bolusId: id), "CancelBolus (before InitiateBolus's reply)",
+                    CancelBolusRequest(bolusId: id)!, "CancelBolus (before InitiateBolus's reply)",
                     allowing: CancelBolusRequest().operationRisk)
                 return (r, s.link.now)
             }
@@ -466,7 +466,7 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
         if o.onceDelivering { await waitUntilDelivering(s, id: id) }
         let drops = s.drops
         if overlap { await holdAStatusRead(s) }
-        let c = await s.request(CancelBolusRequest(bolusId: id), allowing: CancelBolusRequest().operationRisk)
+        let c = await s.request(CancelBolusRequest(bolusId: id)!, allowing: CancelBolusRequest().operationRisk)
         if let r = s.reply(c, as: CancelBolusResponse.self) {
             say("  cancel status \(r.statusId) id \(r.bolusId) reason \(r.reasonId)")
         }
@@ -564,7 +564,7 @@ func cancelIfRunning(_ s: BenchSession, id: Int, why: String) async {
         return say("  bolus \(id) isn't pending or running (\(why)): status \(status.statusId) id \(status.bolusId)")
     }
     let c = await s.request(
-        CancelBolusRequest(bolusId: id), "CancelBolus (\(why))", allowing: CancelBolusRequest().operationRisk)
+        CancelBolusRequest(bolusId: id)!, "CancelBolus (\(why))", allowing: CancelBolusRequest().operationRisk)
     if let r = s.reply(c, as: CancelBolusResponse.self) {
         say("  cancel (\(why)) status \(r.statusId) id \(r.bolusId) reason \(r.reasonId)")
     }
@@ -583,7 +583,7 @@ func followExtended(_ s: BenchSession, id: Int, minutes: Int, cancelAfter: Doubl
         if let after = cancelAfter, !cancelled, s.link.now - start >= after {
             cancelled = true
             let c = await s.request(
-                CancelBolusRequest(bolusId: id), "CancelBolus (extended, after \(Int(after)) s)",
+                CancelBolusRequest(bolusId: id)!, "CancelBolus (extended, after \(Int(after)) s)",
                 allowing: CancelBolusRequest().operationRisk)
             if let r = s.reply(c, as: CancelBolusResponse.self) {
                 say("  cancel status \(r.statusId) id \(r.bolusId) reason \(r.reasonId)")
@@ -814,7 +814,8 @@ func permission(_ s: BenchSession, seconds: Double) async {
         }
     }
     let r = await s.request(
-        BolusPermissionReleaseRequest(bolusID: permit.bolusId), allowing: BolusPermissionReleaseRequest().operationRisk)
+        BolusPermissionReleaseRequest(bolusID: permit.bolusId)!, allowing: BolusPermissionReleaseRequest().operationRisk
+    )
     let releaseStatus = s.reply(r, as: BolusPermissionReleaseResponse.self).map { " status \($0.status)" } ?? ""
     say("  release: \(verdictText(r))\(releaseStatus)")
     await s.pause(5)

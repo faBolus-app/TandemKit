@@ -89,7 +89,7 @@ import Testing
 
     @Test func dexcomSessionWritesMatchTheMobiCaptures() throws {
         try expectMatchesCapture(
-            StartDexcomG6SensorSessionRequest(sensorCode: 9311),
+            StartDexcomG6SensorSessionRequest(sensorCode: 9311)!,
             ["012eb22e1a5f24210af31f6806b4cc57d79bb047", "002e5f4261e734aaa05941d57f7901"])
         // Stopping a G6 session and a G7 session: the same empty write.
         try expectMatchesCapture(
@@ -100,7 +100,7 @@ import Testing
             ["01ecb4ec1892cf5a2085735db9a25e5ae65bf61d", "00ece4eb695f3d2116251ef498"])
         // A G7 join: the code as a u16 and six zeros, no serial.
         try expectMatchesCapture(
-            SetDexcomG7PairingCodeRequest(pairingCode: 3546),
+            SetDexcomG7PairingCodeRequest(pairingCode: 3546)!,
             ["02f9fcf920da0d000000000000e68cfd1fc0e13b", "01f9ff4ae4968d2f256e803caa2487aeea5e8e20", "00f9f8"])
         try expectMatchesCapture(
             SetG6TransmitterIdRequest(txId: "8L459R"),
@@ -191,7 +191,7 @@ import Testing
         let reply = try #require(parsed.message as? CancelBolusResponse)
         #expect(reply.statusId == 0 && reply.reasonId == 0 && reply.bolusId == 501)
         #expect(reply.wasCancelled)
-        #expect(CancelBolusRequest(bolusId: 501).cargo == [0xF5, 0x01, 0, 0])
+        #expect(CancelBolusRequest(bolusId: 501)!.cargo == [0xF5, 0x01, 0, 0])
     }
 }
 
@@ -233,15 +233,15 @@ struct MobiManagementWriteOracleTests {
 
     @Test func cancellingTheExtendedBolusMatchesTheOracle() throws {
         let oracle = try oracleSignedPackets("CancelBolusRequest", txId: 42, json: "[501]")
-        #expect(try swiftSignedPackets(CancelBolusRequest(bolusId: 501), txId: 42) == oracle)
+        #expect(try swiftSignedPackets(CancelBolusRequest(bolusId: 501)!, txId: 42) == oracle)
     }
 
     /// The captured codes, built by pumpX2.
     @Test func capturedDexcomCodesMatchTheOracle() throws {
         let g6 = try oracleSignedPackets("StartDexcomG6SensorSessionRequest", txId: 43, json: "[9311]")
-        #expect(try swiftSignedPackets(StartDexcomG6SensorSessionRequest(sensorCode: 9311), txId: 43) == g6)
+        #expect(try swiftSignedPackets(StartDexcomG6SensorSessionRequest(sensorCode: 9311)!, txId: 43) == g6)
         let g7 = try oracleSignedPackets("SetDexcomG7PairingCodeRequest", txId: 44, json: "[3546]")
-        #expect(try swiftSignedPackets(SetDexcomG7PairingCodeRequest(pairingCode: 3546), txId: 44) == g7)
+        #expect(try swiftSignedPackets(SetDexcomG7PairingCodeRequest(pairingCode: 3546)!, txId: 44) == g7)
     }
 
     /// ChangeTimeDate has three one-argument constructors, so the oracle's encoder picks one at random. The

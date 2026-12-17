@@ -6,6 +6,19 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Changed
+
+- **Source-breaking:** the writes on the signed-write tables before 0.22.0 refuse a value past their fields'
+  widths, a negative one included, where they wrapped: `StartDexcomG6SensorSessionRequest(sensorCode:)`,
+  `SetDexcomG7PairingCodeRequest(pairingCode:)`, `RemoteCarbEntryRequest`, both `RemoteBgEntryRequest` inits,
+  `CancelBolusRequest(bolusId:)`, `BolusPermissionReleaseRequest(bolusID:reserve:)` and
+  `DismissNotificationRequest(kind:notificationId:executeExtraAction:)` are failable (`init?`). A G7 code or a carb
+  entry of 70000 went as 4464, and a bolus id past 16 bits named another bolus. Bytes are unchanged for every
+  value they take. A pump's bolus ids are 16-bit, so an id read from the pump always builds.
+- Parsing a short CancelBolus, BolusPermissionRelease or InitiateBolus request keeps its bytes and reads no field,
+  where a `precondition` stopped the process.
+- `CancelBolusRequest.buildCargo` and `BolusPermissionReleaseRequest.buildCargo` are internal (no callers).
+
 ## [0.22.0] — 2026-12-17
 
 Parity with Tandem's Mobi app's settings screens: every write it sends from a screen, for the Mobi, and the

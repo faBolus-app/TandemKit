@@ -19,7 +19,9 @@ public struct BolusPermissionReleaseRequest: Message {
 
     public init() { self.cargo = [] }
 
-    public init(bolusID: Int, reserve: Int = 0) {
+    /// Nil for a bolus id or reserve past 16 bits, rather than wrapping it into another bolus's id.
+    public init?(bolusID: Int, reserve: Int = 0) {
+        guard Bytes.fitU16(bolusID, reserve) else { return nil }
         self.cargo = Self.buildCargo(bolusID: bolusID, reserve: reserve)
         self.bolusID = bolusID
         self.reserve = reserve
@@ -27,13 +29,13 @@ public struct BolusPermissionReleaseRequest: Message {
 
     public mutating func parse(_ raw: [UInt8]) {
         let raw = removeSignedRequestHmacBytes(raw)
-        precondition(raw.count == Self.props.size)
         self.cargo = raw
+        guard raw.count == Self.props.size else { return }
         self.bolusID = Bytes.readShort(raw, 0)
         self.reserve = Bytes.readShort(raw, 2)
     }
 
-    public static func buildCargo(bolusID: Int, reserve: Int) -> [UInt8] {
+    static func buildCargo(bolusID: Int, reserve: Int) -> [UInt8] {
         Bytes.combine(
             Bytes.firstTwoBytesLittleEndian(bolusID),
             Bytes.firstTwoBytesLittleEndian(reserve)

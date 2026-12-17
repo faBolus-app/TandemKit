@@ -54,7 +54,7 @@ import Testing
 
     @Test func rejectsASignedMessageWithNoKey() {
         #expect(throws: Packetize.PacketizeError.missingAuthenticationKey(opCode: CancelBolusRequest.props.opCode)) {
-            try Packetize.packetize(CancelBolusRequest(bolusId: 1), txId: 1)
+            try Packetize.packetize(CancelBolusRequest(bolusId: 1)!, txId: 1)
         }
     }
 }

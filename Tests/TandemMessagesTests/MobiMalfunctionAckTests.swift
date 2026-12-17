@@ -22,7 +22,7 @@ import Testing
     /// Kinds 0 to 3 build and parse as before; kind 4 now parses as a malfunction.
     @Test func everyKindRoundTrips() {
         for kind in [NotificationKind.reminder, .alert, .alarm, .cgmAlert, .malfunction] {
-            let built = DismissNotificationRequest(kind: kind, notificationId: 7)
+            let built = DismissNotificationRequest(kind: kind, notificationId: 7)!
             #expect(built.cargo == [7, 0, 0, 0, UInt8(kind.rawValue), 0])
             var parsed = DismissNotificationRequest()
             parsed.parse(built.cargo)
@@ -71,7 +71,7 @@ import Testing
         #expect(!SupportMatrix.isAllowedSignedWrite(ack, on: nil))
         #expect(SupportMatrix.isAllowedSignedWrite(ack, onAnyOf: PumpModel.allCases))
         for kind in [NotificationKind.reminder, .alert, .alarm, .cgmAlert] {
-            let dismiss = DismissNotificationRequest(kind: kind, notificationId: 9)
+            let dismiss = DismissNotificationRequest(kind: kind, notificationId: 9)!
             #expect(
                 SupportMatrix.isAllowedSignedWrite(dismiss, on: .tslim)
                     && SupportMatrix.isAllowedSignedWrite(dismiss, on: nil))
