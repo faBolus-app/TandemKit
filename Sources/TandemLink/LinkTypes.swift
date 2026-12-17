@@ -65,6 +65,13 @@ public struct LinkConfiguration: Sendable, Equatable {
     public var policies: [PumpModel: ModelLinkPolicy] = [.tslim: .tslim, .mobi: .mobi]
     /// Closed connections kept in telemetry.
     public var spansKept = 50
+    #if DEBUG
+    /// DEBUG builds only, off by default: whether the link sends Tandem's Mobi app's developer-menu writes
+    /// (`SupportMatrix.developerWrites`: FactoryResetB, ActivateShelfMode, SendTipsControlGenericTest,
+    /// CreateHistoryLog) to a Mobi, in the form and under the checks Tandem's app uses. Each still needs its
+    /// own `.destructive` grant per call. A release build has no such setting and refuses all four.
+    public var allowsDeveloperWrites = false
+    #endif
 
     public init() {}
 
@@ -547,7 +554,8 @@ public enum NotSentReason: Sendable, Equatable {
     case notReady
     /// The message's risk is above what the call allowed.
     case writeBlocked(OperationRisk)
-    /// A signed write outside `SupportMatrix.allowedSignedWrites` for the pump's model.
+    /// A signed write outside `SupportMatrix.allowedSignedWrites` for the pump's model, or a developer write
+    /// (`SupportMatrix.developerWrites`) the link isn't set to send or that isn't in Tandem's form.
     case signedWriteNotAllowed
     /// The model isn't known, and the message is restricted to some models.
     case identityUnknown

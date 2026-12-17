@@ -26,9 +26,20 @@ reads those screens use.
     quick-bolus button and sets each such bolus's size) and Auto-Off (the pump stops delivery when it fires);
     `.settings` for snooze, sounds, the low-insulin alert, the reminders, the CGM alerts and the sensor type. The oracle decodes each one's
     signed bytes (CRC and HMAC checked) as itself, with our cargo.
-  - Left out, as Tandem's app reaches them only from its developer menu or not at all: ActivateShelfMode and
-    CreateHistoryLog (developer menu), FactoryResetB, AdditionalBolus, EraseHistoryLog, FactoryReset,
-    StreamDataPreflight and Unregister.
+  - Left out, as Tandem's app reaches them only from its developer menu or not at all: ActivateShelfMode,
+    CreateHistoryLog, FactoryResetB and SendTipsControlGenericTest (developer menu; see the next item),
+    AdditionalBolus, EraseHistoryLog, FactoryReset, StreamDataPreflight and Unregister.
+- Tandem's Mobi app's developer-menu writes, for a Mobi, in DEBUG builds only, behind
+  `LinkConfiguration.allowsDeveloperWrites` (off by default): FactoryResetB, ActivateShelfMode,
+  SendTipsControlGenericTest and CreateHistoryLog (`SupportMatrix.developerWrites`).
+  - A release build has no such setting, and refuses all four on every pump.
+  - Each needs a `.destructive` grant and goes as an untested write, after the link holds.
+  - The link keeps the app's checks: FactoryResetB only with Tandem's key, the connected pump's serial and
+    shelf mode off, at API 3.3 or later; ActivateShelfMode at API 3.0 or later. Whether insulin delivery is
+    stopped, which the app also checks before FactoryResetB, is the caller's check.
+  - `FactoryResetBRequest(serialNumber:)` and `.tandemKey` build it as the app does. The oracle builds the same
+    packets for the three signed ones in that form; CreateHistoryLog isn't in pumpX2's message table, so its
+    bytes are checked against pumpX2's class.
 - Typed forms where Tandem's code names what pumpX2 leaves raw (each failable, nil for a value it would
   otherwise wrap):
   - `SetQuickBolusSettingsRequest(enabled:increment:unitsIncrementMilliunits:carbsIncrementMilligrams:changeBitmask:)`.
@@ -92,6 +103,10 @@ reads those screens use.
 - SetMaxBolusLimit, SetMaxBasalLimit, ChangeControlIQSettings, SetIDPSegment, SetIDPSettings, SetSleepSchedule,
   SetQuickBolusSettings and SetAutoOffAlert need a `.delivery` grant (they were `.settings` by default). None of them reaches a t:slim,
   and their bytes are unchanged.
+- CreateHistoryLog is refused on every pump unless developer writes are on (above). It was unsigned and on no
+  table, so it went to any pump as a read, and a read's op-77 could send it again; on Tandem's test firmware
+  each one fills the history log. It and SendTipsControlGenericTest now need a `.destructive` grant. Bytes
+  unchanged.
 
 ## [0.21.0] — 2026-12-17
 
