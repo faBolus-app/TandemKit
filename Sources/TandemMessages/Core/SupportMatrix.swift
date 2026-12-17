@@ -276,7 +276,7 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// The Mobi's settings writes from Tandem's Mobi app's screens that a real Mobi is on record accepting:
     /// pumpX2's captures of the app sending each one with a status-0 reply, and our bytes match each captured
     /// request (`MobiParityWriteTests`). Temp rate, the Control-IQ modes, sleep schedule and settings, the
-    /// profiles and the limits need a `.delivery` grant; quick bolus, snooze and sounds `.settings`.
+    /// profiles, the limits and quick bolus need a `.delivery` grant; snooze and sounds `.settings`.
     private static let mobiSettings: Set<MessageKey> = [
         MessageKey(SetTempRateRequest.self),
         MessageKey(StopTempRateRequest.self),

@@ -146,7 +146,7 @@ import Testing
         #expect(SetModesRequest.ModeCommand.eatingSoonOn.bitmap == 5)
         #expect(SetModesRequest.ModeCommand.eatingSoonOff.bitmap == 6)
         #expect(SetModesRequest(mode: .eatingSoonOn).cargo == [5])
-        #expect(SetModesRequest(bitmap: 7).command == nil)
+        #expect(SetModesRequest(bitmap: 7) == nil)  // not a command, so not sent
         #expect(SetModesRequest.ModeCommand.allCases.map(\.bitmap) == [0, 1, 2, 3, 4, 5, 6])
     }
 

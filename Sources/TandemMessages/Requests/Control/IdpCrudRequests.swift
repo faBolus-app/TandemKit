@@ -19,7 +19,8 @@ public func isValidIDPName(_ name: String) -> Bool {
 }
 
 /// Creates a new IDP with a first time-segment (opcode 0xE6 → 0xE7). 35-byte cargo. modInsulin. Returns nil
-/// for a name that doesn't fit (`isValidIDPName`).
+/// for a name that doesn't fit (`isValidIDPName`) or a value past its field's width (u16 or byte), rather than
+/// wrapping it.
 public struct CreateIDPRequest: Message {
     public static let props = MessageProps(
         opCode: 0xE6, size: 35, signed: true, type: .request, characteristic: .control, modifiesInsulinDelivery: true,
@@ -33,7 +34,12 @@ public struct CreateIDPRequest: Message {
         profileInsulinDuration: Int, timeSegmentBitmask: Int, bolusSettingsBitmask: Int,
         carbEntry: Int, idpSourceId: Int
     ) {
-        guard isValidIDPName(name) else { return nil }
+        guard isValidIDPName(name),
+            Bytes.fitU16(
+                firstSegmentProfileStartTime, firstSegmentProfileBasalRate, firstSegmentProfileTargetBG,
+                firstSegmentProfileISF, profileInsulinDuration),
+            Bytes.fitByte(timeSegmentBitmask, bolusSettingsBitmask, idpSourceId, carbEntry)
+        else { return nil }
         self.name = name
         self.cargo = Bytes.combine(
             Bytes.writeString(name, 17),
@@ -43,14 +49,15 @@ public struct CreateIDPRequest: Message {
             Bytes.firstTwoBytesLittleEndian(firstSegmentProfileTargetBG),
             Bytes.firstTwoBytesLittleEndian(firstSegmentProfileISF),
             Bytes.firstTwoBytesLittleEndian(profileInsulinDuration),
-            [UInt8(timeSegmentBitmask & 0xFF), UInt8(bolusSettingsBitmask & 0xFF)],
-            [UInt8(idpSourceId & 0xFF)],
-            [UInt8(carbEntry & 0xFF)])
+            [UInt8(timeSegmentBitmask), UInt8(bolusSettingsBitmask)],
+            [UInt8(idpSourceId)],
+            [UInt8(carbEntry)])
     }
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }
 
-/// Deletes an IDP (opcode 0xAE → 0xAF). 2-byte cargo: idpId + profileIndex. modInsulin.
+/// Deletes an IDP (opcode 0xAE → 0xAF). 2-byte cargo: idpId + profileIndex. modInsulin. Nil for a value past
+/// its byte.
 public struct DeleteIDPRequest: Message {
     public static let props = MessageProps(
         opCode: 0xAE, size: 2, signed: true, type: .request, characteristic: .control, modifiesInsulinDelivery: true,
@@ -58,10 +65,11 @@ public struct DeleteIDPRequest: Message {
     public var cargo: [UInt8]
     public private(set) var idpId = 0, profileIndex = 0
     public init() { cargo = [] }
-    public init(idpId: Int, profileIndex: Int) {
+    public init?(idpId: Int, profileIndex: Int) {
+        guard Bytes.fitByte(idpId, profileIndex) else { return nil }
         self.idpId = idpId
         self.profileIndex = profileIndex
-        self.cargo = [UInt8(idpId & 0xFF), UInt8(profileIndex & 0xFF)]
+        self.cargo = [UInt8(idpId), UInt8(profileIndex)]
     }
     public mutating func parse(_ raw: [UInt8]) {
         let b = removeSignedRequestHmacBytes(raw)
@@ -74,7 +82,7 @@ public struct DeleteIDPRequest: Message {
 }
 
 /// Renames an IDP (opcode 0xA8 → 0xA9). 19-byte cargo: idpId + profileIndex + 16-byte name + 0.
-/// modInsulin. Returns nil for a name that doesn't fit (`isValidIDPName`).
+/// modInsulin. Returns nil for a name that doesn't fit (`isValidIDPName`) or an id or index past its byte.
 public struct RenameIDPRequest: Message {
     public static let props = MessageProps(
         opCode: 0xA8, size: 19, signed: true, type: .request, characteristic: .control, modifiesInsulinDelivery: true,
@@ -84,18 +92,19 @@ public struct RenameIDPRequest: Message {
     public private(set) var profileName = ""
     public init() { cargo = [] }
     public init?(idpId: Int, profileIndex: Int, profileName: String) {
-        guard isValidIDPName(profileName) else { return nil }
+        guard isValidIDPName(profileName), Bytes.fitByte(idpId, profileIndex) else { return nil }
         self.idpId = idpId
         self.profileIndex = profileIndex
         self.profileName = profileName
         self.cargo = Bytes.combine(
-            [UInt8(idpId & 0xFF), UInt8(profileIndex & 0xFF)],
+            [UInt8(idpId), UInt8(profileIndex)],
             Bytes.writeString(profileName, 16), [0])
     }
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }
 
-/// Sets one IDP time-segment's parameters (opcode 0xAA → 0xAB). 17-byte cargo.
+/// Sets one IDP time-segment's parameters (opcode 0xAA → 0xAB). 17-byte cargo. Nil for a value past its field's
+/// width (byte or u16), rather than wrapping it: a basal of 66000 mU/hr would otherwise go as 464.
 public struct SetIDPSegmentRequest: Message {
     // The device-family claim is INHERITED for consistency with sibling IDP-CRUD requests, not
     // independently proven against the upstream annotation (upstream's own @MessageProps carries
@@ -107,26 +116,30 @@ public struct SetIDPSegmentRequest: Message {
         supportedDevices: [.mobi])
     public var cargo: [UInt8]
     public init() { cargo = [] }
-    public init(
+    public init?(
         idpId: Int, profileIndex: Int, segmentIndex: Int, operationId: Int,
         profileStartTime: Int, profileBasalRate: Int, profileCarbRatio: UInt32,
         profileTargetBG: Int, profileISF: Int, idpStatusId: Int
     ) {
+        guard Bytes.fitByte(idpId, profileIndex, segmentIndex, operationId, idpStatusId),
+            Bytes.fitU16(profileStartTime, profileBasalRate, profileTargetBG, profileISF)
+        else { return nil }
         self.cargo = Bytes.combine(
-            [UInt8(idpId & 0xFF), UInt8(profileIndex & 0xFF)],
-            [UInt8(segmentIndex & 0xFF), UInt8(operationId & 0xFF)],
+            [UInt8(idpId), UInt8(profileIndex)],
+            [UInt8(segmentIndex), UInt8(operationId)],
             Bytes.firstTwoBytesLittleEndian(profileStartTime),
             Bytes.firstTwoBytesLittleEndian(profileBasalRate),
             Bytes.toUint32(profileCarbRatio),
             Bytes.firstTwoBytesLittleEndian(profileTargetBG),
             Bytes.firstTwoBytesLittleEndian(profileISF),
-            [UInt8(idpStatusId & 0xFF)])
+            [UInt8(idpStatusId)])
     }
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }
 
 /// Sets IDP-level settings — insulin duration, carb entry (opcode 0xAC → 0xAD). 6-byte cargo:
-/// idpId + profileIndex + LE uint16 profileInsulinDuration + profileCarbEntry + changeTypeId.
+/// idpId + profileIndex + LE uint16 profileInsulinDuration + profileCarbEntry + changeTypeId. Nil for a value
+/// past its field's width.
 public struct SetIDPSettingsRequest: Message {
     // The device-family claim is INHERITED for consistency with sibling IDP-CRUD requests, not
     // independently proven against the upstream annotation (upstream's own @MessageProps carries
@@ -138,11 +151,13 @@ public struct SetIDPSettingsRequest: Message {
         supportedDevices: [.mobi])
     public var cargo: [UInt8]
     public init() { cargo = [] }
-    public init(idpId: Int, profileIndex: Int, profileInsulinDuration: Int, profileCarbEntry: Int, changeTypeId: Int) {
+    public init?(idpId: Int, profileIndex: Int, profileInsulinDuration: Int, profileCarbEntry: Int, changeTypeId: Int) {
+        guard Bytes.fitByte(idpId, profileIndex, profileCarbEntry, changeTypeId), Bytes.fitU16(profileInsulinDuration)
+        else { return nil }
         self.cargo = Bytes.combine(
-            [UInt8(idpId & 0xFF), UInt8(profileIndex & 0xFF)],
+            [UInt8(idpId), UInt8(profileIndex)],
             Bytes.firstTwoBytesLittleEndian(profileInsulinDuration),
-            [UInt8(profileCarbEntry & 0xFF), UInt8(changeTypeId & 0xFF)])
+            [UInt8(profileCarbEntry), UInt8(changeTypeId)])
     }
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }

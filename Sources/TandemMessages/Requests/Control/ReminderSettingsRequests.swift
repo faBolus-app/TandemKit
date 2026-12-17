@@ -148,12 +148,14 @@ public struct SetQuickBolusSettingsRequest: Message {
                 Bytes.firstTwoBytesLittleEndian(carbsIncrementMilligrams), [UInt8(changeBitmask & 0xFF)]))
     }
 
-    public init(enabled: Bool, modeRaw: Int, magic: [UInt8]) {
-        precondition(magic.count == 5, "magic must be 5 bytes")
+    /// pumpX2's form. Nil for a mode past its byte or `magic` other than 5 bytes, rather than wrapping or
+    /// stopping.
+    public init?(enabled: Bool, modeRaw: Int, magic: [UInt8]) {
+        guard Bytes.fitByte(modeRaw), magic.count == 5 else { return nil }
         self.enabled = enabled
         self.modeRaw = modeRaw
         self.magic = magic
-        self.cargo = Bytes.combine([enabled ? 1 : 0, UInt8(modeRaw & 0xFF)], magic)
+        self.cargo = Bytes.combine([enabled ? 1 : 0, UInt8(modeRaw)], magic)
     }
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }
@@ -196,12 +198,14 @@ public struct SetSleepScheduleRequest: Message {
             flag: Int(changes.union(.base).rawValue))
     }
 
-    public init(slot: Int, schedule: [UInt8], flag: Int) {
-        precondition(schedule.count == 6, "schedule must be 6 bytes")
+    /// pumpX2's form. Nil for a slot or flag past its byte or a schedule other than 6 bytes, rather than wrapping
+    /// or stopping.
+    public init?(slot: Int, schedule: [UInt8], flag: Int) {
+        guard Bytes.fitByte(slot, flag), schedule.count == 6 else { return nil }
         self.slot = slot
         self.schedule = schedule
         self.flag = flag
-        self.cargo = Bytes.combine([UInt8(slot & 0xFF)], schedule, [UInt8(flag & 0xFF)])
+        self.cargo = Bytes.combine([UInt8(slot)], schedule, [UInt8(flag)])
     }
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }

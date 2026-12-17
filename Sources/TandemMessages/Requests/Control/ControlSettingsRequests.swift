@@ -76,7 +76,7 @@ public struct CgmRiseFallAlertRequest: Message {
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }
 
-// MARK: - Control-IQ settings (non-insulin)
+// MARK: - Control-IQ settings
 
 /// Changes Control-IQ settings — enable, weight, total daily insulin (opcode 0xCA → 0xCB). 6-byte
 /// cargo: enabled + LE uint16 weightLbs + [1, tdi, change mask], as pumpX2 builds it. The last byte says
@@ -87,8 +87,9 @@ public struct ChangeControlIQSettingsRequest: Message {
         opCode: 0xCA, size: 6, signed: true, type: .request, characteristic: .control, risk: .delivery,
         responseOpCode: 0xCB)
 
-    /// Byte 3, the weight's unit, as Tandem's Mobi app's `WeightUnit` numbers it (`ControlIqSettingsRequestCargo`,
-    /// readable Java): pumpX2 writes 1 there always.
+    /// Byte 3, the weight's unit: the ordinal of Tandem's `WeightUnit` (NOT_SET 0, POUNDS 1, KILOGRAMS 2,
+    /// UNKNOWN 3), which its `ControlIqSettingsRequestCargo` writes there (readable Java). pumpX2 writes 1 always.
+    /// Tandem's Mobi app sends pounds only, and every capture is pounds; `kilograms` is untested on a pump.
     public enum WeightUnit: UInt8, Sendable {
         case pounds = 1
         case kilograms = 2
@@ -103,10 +104,12 @@ public struct ChangeControlIQSettingsRequest: Message {
         public static let totalDailyInsulin = ChangeMask(rawValue: 4)
     }
 
-    /// Tandem's Mobi app's ranges (its Control-IQ screen): weight in pounds, total daily insulin in units.
+    /// The ranges Tandem's Mobi app's Control-IQ screen enters (its input validators, `rangeTo(20.0, 440.0)`
+    /// and `rangeTo(5.0, 200.0)`, whole numbers): weight in pounds, total daily insulin in units. The pump's
+    /// own ranges are on no record.
     public static let weightPounds = 20...440
     public static let totalDailyInsulin = 5...200
-    /// `weightPounds` in kilograms, rounded inward.
+    /// `weightPounds` in kilograms, rounded inward: a bound chosen here, not Tandem's (its app has no kilograms).
     public static let weightKilograms = 10...199
 
     public var cargo: [UInt8]
@@ -125,15 +128,19 @@ public struct ChangeControlIQSettingsRequest: Message {
             changeMask: changeMask)
     }
 
-    /// The weight in `weightUnit`. Nil outside Tandem's Mobi app's ranges, rather than wrapping a value into
-    /// the byte or two it's sent in: weight 20 to 440 lb, total daily insulin 5 to 200 units. The app sends
-    /// pounds only; a weight in kilograms is held to the same range converted, 10 to 199 kg.
+    /// The weight in `weightUnit`. A field `changeMask` names must be in its range (`weightPounds` or
+    /// `weightKilograms`, `totalDailyInsulin`); one it doesn't name goes as given, and may be 0 (not set), as
+    /// Tandem's app sends the values it last read. Either way, nil for a value past its field's width (u16
+    /// weight, byte total), rather than wrapping it.
     public init?(
         enabled: Bool, weight: Int, weightUnit: WeightUnit, totalDailyInsulinUnits: Int,
         changeMask: ChangeMask = .enabled
     ) {
         let weights = weightUnit == .pounds ? Self.weightPounds : Self.weightKilograms
-        guard weights.contains(weight), Self.totalDailyInsulin.contains(totalDailyInsulinUnits) else { return nil }
+        guard Bytes.fitU16(weight), Bytes.fitByte(totalDailyInsulinUnits),
+            !changeMask.contains(.weight) || weights.contains(weight),
+            !changeMask.contains(.totalDailyInsulin) || Self.totalDailyInsulin.contains(totalDailyInsulinUnits)
+        else { return nil }
         self.enabled = enabled
         self.weightLbs = weight
         self.weightUnitRaw = weightUnit.rawValue

@@ -81,10 +81,10 @@ import Testing
                 "01c9ff01b5483e20f4256e953cbe7320b25c5de0", "00c9f9e8fc891764dd51b865"
             ])
         try expectMatchesCapture(
-            DeleteIDPRequest(idpId: 2, profileIndex: 1),
+            try #require(DeleteIDPRequest(idpId: 2, profileIndex: 1)),
             ["014dae4d1a0201c0493e208cb42b3ffcb6f3f0a9", "004de51d3ea637ac1b02df4cce79c8"])
         try expectMatchesCapture(
-            SetActiveIDPRequest(idpId: 1, profileIndex: 1),
+            try #require(SetActiveIDPRequest(idpId: 1, profileIndex: 1)),
             ["0119ec191a010165493e2009a33736acb3713492", "00199d7598653853bd78abd443ec3b"])
         try expectMatchesCapture(
             try #require(RenameIDPRequest(idpId: 1, profileIndex: 1, profileName: "testprofil2")),
@@ -93,17 +93,20 @@ import Testing
                 "00d60656ac383c1140bccf5a20be"
             ])
         try expectMatchesCapture(
-            SetIDPSegmentRequest(
-                idpId: 1, profileIndex: 1, segmentIndex: 0, operationId: 0, profileStartTime: 0, profileBasalRate: 2000,
-                profileCarbRatio: 3000, profileTargetBG: 100, profileISF: 2, idpStatusId: 1),
+            try #require(
+                SetIDPSegmentRequest(
+                    idpId: 1, profileIndex: 1, segmentIndex: 0, operationId: 0, profileStartTime: 0,
+                    profileBasalRate: 2000, profileCarbRatio: 3000, profileTargetBG: 100, profileISF: 2, idpStatusId: 1)
+            ),
             [
                 "022daa2d29010100000000d007b80b0000640002", "012d00018f493e20e5c9cdb2d482ccc51cb25c03",
                 "002dbc127447c7c401957f01"
             ])
         // Captured too, though no reply of a Mobi is on record for it (it stays an untested write).
         try expectMatchesCapture(
-            SetIDPSettingsRequest(
-                idpId: 1, profileIndex: 1, profileInsulinDuration: 240, profileCarbEntry: 1, changeTypeId: 4),
+            try #require(
+                SetIDPSettingsRequest(
+                    idpId: 1, profileIndex: 1, profileInsulinDuration: 240, profileCarbEntry: 1, changeTypeId: 4)),
             ["0109ac091e0101f00001043d493e20068b9bf3e9", "0009a18a33a4d6cb387d989b15ea9fceda7fc7"])
     }
 
@@ -166,12 +169,12 @@ import Testing
         // CGMOutOfRangeAlert: enabled, minutes, bitmask.
         #expect(CgmOutOfRangeAlertRequest(enable: true, alertDelay: 20, bitmask: 3)?.cargo == [1, 20, 3])
         // SetCGMSensorType: the sensor type's ordinal.
-        #expect(SetSensorTypeRequest(cgmSensorType: 2).cargo == [2])
+        #expect(SetSensorTypeRequest(cgmSensorType: 2)?.cargo == [2])
         // SetIDPBolusSettings: profile id, index, u16 insulin duration (minutes), carb entry, change mask.
         #expect(
             SetIDPSettingsRequest(
                 idpId: 1, profileIndex: 1, profileInsulinDuration: 240, profileCarbEntry: 1, changeTypeId: 4
-            )
+            )?
             .cargo == [1, 1, 240, 0, 1, 4])
     }
 
@@ -204,17 +207,40 @@ import Testing
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 4) == nil)
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 25) == nil)
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 5) != nil)
-        // Control-IQ: a total daily insulin of 300 was sent as 44 (300 & 0xFF); weight 70000 lb wrapped too.
-        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 300) == nil)
-        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 70000, totalDailyInsulinUnits: 40) == nil)
-        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 19, totalDailyInsulinUnits: 40) == nil)
-        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 441, totalDailyInsulinUnits: 40) == nil)
-        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 4) == nil)
-        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 440, totalDailyInsulinUnits: 200) != nil)
+        // Control-IQ: only the fields the mask names are held to the app's ranges; the others go as read, 0
+        // (not set) included, but never past their width.
         #expect(
             ChangeControlIQSettingsRequest(
-                enabled: true, weight: 200, weightUnit: .kilograms, totalDailyInsulinUnits: 40)
+                enabled: true, weightLbs: 150, totalDailyInsulinUnits: 0, changeMask: .weight)?
+                .cargo == [1, 150, 0, 1, 0, 2])
+        #expect(
+            ChangeControlIQSettingsRequest(
+                enabled: false, weightLbs: 0, totalDailyInsulinUnits: 0, changeMask: .enabled)
+                != nil)
+        #expect(
+            ChangeControlIQSettingsRequest(
+                enabled: true, weightLbs: 0, totalDailyInsulinUnits: 40, changeMask: .totalDailyInsulin) != nil)
+        #expect(
+            ChangeControlIQSettingsRequest(enabled: true, weightLbs: 19, totalDailyInsulinUnits: 0, changeMask: .weight)
                 == nil)
+        #expect(
+            ChangeControlIQSettingsRequest(
+                enabled: true, weightLbs: 150, totalDailyInsulinUnits: 256, changeMask: .weight) == nil)
+        #expect(
+            ChangeControlIQSettingsRequest(
+                enabled: true, weightLbs: 65536, totalDailyInsulinUnits: 40, changeMask: .totalDailyInsulin) == nil)
+        // Control-IQ, all fields named: a total daily insulin of 300 was sent as 44 (300 & 0xFF); weight 70000 lb
+        // wrapped too.
+        let all: ChangeControlIQSettingsRequest.ChangeMask = [.enabled, .weight, .totalDailyInsulin]
+        func ciq(_ weight: Int, _ tdi: Int, _ unit: ChangeControlIQSettingsRequest.WeightUnit = .pounds)
+            -> ChangeControlIQSettingsRequest?
+        {
+            ChangeControlIQSettingsRequest(
+                enabled: true, weight: weight, weightUnit: unit, totalDailyInsulinUnits: tdi, changeMask: all)
+        }
+        #expect(ciq(150, 300) == nil && ciq(70000, 40) == nil && ciq(19, 40) == nil && ciq(441, 40) == nil)
+        #expect(ciq(150, 4) == nil && ciq(200, 40, .kilograms) == nil)
+        #expect(ciq(440, 200) != nil && ciq(20, 5) != nil && ciq(199, 40, .kilograms) != nil)
         // Each field past its width, or an enum past Tandem's values.
         #expect(SetLowInsulinAlertRequest(insulinThreshold: 256) == nil)
         #expect(SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 256) == nil)
@@ -261,6 +287,60 @@ import Testing
             SetPumpSoundsRequest(
                 quickBolusAnnunRaw: 9, generalAnnunRaw: 0, reminderAnnunRaw: 0, alertAnnunRaw: 0, alarmAnnunRaw: 0,
                 cgmAlertAnnunA: 0, cgmAlertAnnunB: 2, changeBitmaskRaw: 182) == nil)
+    }
+
+    /// The profile, mode, active-profile, sensor-type, quick-bolus and sleep-schedule writes refuse a value one
+    /// past its field's width, or negative, where they wrapped before (a segment basal of 66000 mU/hr went as 464;
+    /// SetModes(bitmap: 256) and SetSensorType(256) went as 0).
+    @Test func theProfileAndModeWritesRefuseWhatTheyWouldWrap() {
+        func segment(
+            idp: Int = 1, index: Int = 0, segment: Int = 0, op: Int = 1, start: Int = 0, basal: Int = 1000,
+            target: Int = 100, isf: Int = 2, status: Int = 31
+        ) -> SetIDPSegmentRequest? {
+            SetIDPSegmentRequest(
+                idpId: idp, profileIndex: index, segmentIndex: segment, operationId: op, profileStartTime: start,
+                profileBasalRate: basal, profileCarbRatio: 3000, profileTargetBG: target, profileISF: isf,
+                idpStatusId: status)
+        }
+        #expect(segment() != nil && segment(basal: 0xFFFF) != nil)
+        #expect(segment(basal: 66000) == nil && segment(basal: 0x10000) == nil && segment(basal: -1) == nil)
+        #expect(segment(idp: 256) == nil && segment(index: 256) == nil && segment(segment: 256) == nil)
+        #expect(segment(op: 256) == nil && segment(status: 256) == nil && segment(start: 0x10000) == nil)
+        #expect(segment(target: 0x10000) == nil && segment(isf: 0x10000) == nil)
+
+        func create(duration: Int = 300, timeBits: Int = 31, carbEntry: Int = 1, source: Int = 0xFF)
+            -> CreateIDPRequest?
+        {
+            CreateIDPRequest(
+                name: "Weekend", firstSegmentProfileCarbRatio: 8000, firstSegmentProfileBasalRate: 700,
+                firstSegmentProfileTargetBG: 110, firstSegmentProfileISF: 40, profileInsulinDuration: duration,
+                timeSegmentBitmask: timeBits, bolusSettingsBitmask: 5, carbEntry: carbEntry, idpSourceId: source)
+        }
+        #expect(create() != nil)
+        #expect(create(duration: 0x10000) == nil && create(timeBits: 256) == nil)
+        #expect(create(carbEntry: 256) == nil && create(source: 256) == nil && create(source: -1) == nil)
+
+        #expect(
+            DeleteIDPRequest(idpId: 256, profileIndex: 0) == nil && DeleteIDPRequest(idpId: 0, profileIndex: 256) == nil
+        )
+        #expect(RenameIDPRequest(idpId: 256, profileIndex: 0, profileName: "Night") == nil)
+        #expect(
+            SetIDPSettingsRequest(
+                idpId: 1, profileIndex: 1, profileInsulinDuration: 0x10000, profileCarbEntry: 1, changeTypeId: 4)
+                == nil)
+        #expect(
+            SetIDPSettingsRequest(
+                idpId: 1, profileIndex: 1, profileInsulinDuration: 240, profileCarbEntry: 256, changeTypeId: 4)
+                == nil)
+        #expect(SetActiveIDPRequest(idpId: 256) == nil && SetActiveIDPRequest(idpId: 1, profileIndex: -1) == nil)
+        #expect(SetModesRequest(bitmap: 256) == nil && SetModesRequest(bitmap: -1) == nil)
+        #expect(SetModesRequest(bitmap: 1)?.cargo == [1])
+        #expect(SetSensorTypeRequest(cgmSensorType: 256) == nil && SetSensorTypeRequest(cgmSensorType: -1) == nil)
+        #expect(SetQuickBolusSettingsRequest(enabled: true, modeRaw: 256, magic: [0, 0, 0, 0, 0]) == nil)
+        #expect(SetQuickBolusSettingsRequest(enabled: true, modeRaw: 1, magic: [0, 0, 0, 0]) == nil)
+        #expect(SetSleepScheduleRequest(slot: 256, schedule: [1, 127, 0, 0, 0, 0], flag: 1) == nil)
+        #expect(SetSleepScheduleRequest(slot: 0, schedule: [1, 127, 0, 0, 0, 0], flag: 256) == nil)
+        #expect(SetSleepScheduleRequest(slot: 0, schedule: [1, 127, 0, 0, 0], flag: 1) == nil)
     }
 
     // MARK: Gating
@@ -333,13 +413,13 @@ struct MobiParityWriteOracleTests {
                 slot: 1, enabled: true, activeDays: 62, startMinutes: 1320, endMinutes: 420, changes: [.startTime])!,
             ChangeControlIQSettingsRequest(
                 enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 40)!,
-            DeleteIDPRequest(idpId: 3, profileIndex: 2), SetActiveIDPRequest(idpId: 3, profileIndex: 2),
+            DeleteIDPRequest(idpId: 3, profileIndex: 2)!, SetActiveIDPRequest(idpId: 3, profileIndex: 2)!,
             SetIDPSegmentRequest(
                 idpId: 3, profileIndex: 2, segmentIndex: 1, operationId: 1, profileStartTime: 360,
                 profileBasalRate: 850,
-                profileCarbRatio: 10000, profileTargetBG: 110, profileISF: 45, idpStatusId: 31),
+                profileCarbRatio: 10000, profileTargetBG: 110, profileISF: 45, idpStatusId: 31)!,
             SetIDPSettingsRequest(
-                idpId: 3, profileIndex: 2, profileInsulinDuration: 300, profileCarbEntry: 0, changeTypeId: 1),
+                idpId: 3, profileIndex: 2, profileInsulinDuration: 300, profileCarbEntry: 0, changeTypeId: 1)!,
             SetQuickBolusSettingsRequest(
                 enabled: true, increment: .carbGrams, unitsIncrementMilliunits: 1000, carbsIncrementMilligrams: 5000,
                 changeBitmask: 3)!,
@@ -358,7 +438,7 @@ struct MobiParityWriteOracleTests {
                 alertType: 0, threshold: 70, repeatDurationMinutes: 30, enableAlert: true, bitmask: 7)!,
             CgmRiseFallAlertRequest(alertType: 1, enable: true, mgPerDl: 2, bitmask: 3)!,
             CgmOutOfRangeAlertRequest(enable: true, alertDelay: 30, bitmask: 3)!,
-            SetSensorTypeRequest(cgmSensorType: 1)
+            SetSensorTypeRequest(cgmSensorType: 1)!
         ]
         var all = fixed
         // swiftlint:disable force_try - fixed, valid arguments

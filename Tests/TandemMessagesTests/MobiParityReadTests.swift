@@ -99,6 +99,19 @@ import Testing
         #expect(refused.refusal == [.bodyWeightMissing, .totalDailyInsulinMissing, .extendedBolusActive])
         #expect(ChangeControlIQSettingsResponse(cargo: [0, 0, 0]).refusal.isEmpty)
         #expect(ChangeControlIQSettingsResponse(cargo: [0]).status != 0)
+        // Accepted only with status 0 and no refusal bit.
+        #expect(ChangeControlIQSettingsResponse(cargo: [0, 0, 0]).accepted)
+        #expect(!ChangeControlIQSettingsResponse(cargo: [0, 0x40, 0]).accepted)
+        #expect(!refused.accepted && !ChangeControlIQSettingsResponse(cargo: []).accepted)
+    }
+
+    /// The delivery replies built empty read as refused, as their short-buffer path already did.
+    @Test func deliveryRepliesBuiltEmptyReadAsRefused() {
+        let empty = [
+            SetTempRateResponse().status, StopTempRateResponse().status, SetMaxBolusLimitResponse().status,
+            SetMaxBasalLimitResponse().status, SetModesResponse().status, SetActiveIDPResponse().status
+        ]
+        #expect(empty.allSatisfy { $0 != 0 })
     }
 
     @Test func emptySleepAndQuickBolusRepliesFailClosed() {

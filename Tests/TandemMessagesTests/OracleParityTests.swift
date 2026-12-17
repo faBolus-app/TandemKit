@@ -259,7 +259,7 @@ struct OracleParityTests {
     // constructors, so the oracle's reflection encoder nondeterministically ClassCast-fails on it
     // (Java getConstructors() order). The signed-packetize path is covered by the other signed tests.
     @Test func setSensorTypeRequestCargo() {
-        #expect(SetSensorTypeRequest(cgmSensorType: 2).cargo == [2])
+        #expect(SetSensorTypeRequest(cgmSensorType: 2)?.cargo == [2])
         #expect(SetSensorTypeRequest.props.opCode == 0xC0 && SetSensorTypeRequest.props.signed)
     }
 
@@ -331,7 +331,7 @@ struct OracleParityTests {
     // SetModesRequest cargo-asserted: upstream (int)/(byte[]) ctors make oracle reflection
     // nondeterministically pick byte[] and ClassCast-fail.
     @Test func setModesRequestCargo() {
-        #expect(SetModesRequest(bitmap: 2).cargo == [2])
+        #expect(SetModesRequest(bitmap: 2)?.cargo == [2])
         #expect(SetModesRequest.props.opCode == 0xCC && SetModesRequest.props.modifiesInsulinDelivery)
         // ModeCommand wire values must match the pump firmware / Tandem Source schema exactly.
         #expect(SetModesRequest.ModeCommand.sleepModeOn.bitmap == 1)
@@ -342,13 +342,13 @@ struct OracleParityTests {
         #expect(SetModesRequest(mode: .exerciseModeOn).cargo == [3])
         #expect(SetModesRequest(mode: .sleepModeOn).cargo == [1])
         // Round-trip: bitmap decodes back to the symbolic command.
-        #expect(SetModesRequest(bitmap: 4).command == .exerciseModeOff)
+        #expect(SetModesRequest(bitmap: 4)?.command == .exerciseModeOff)
         #expect(SetModesRequest.ModeCommand.fromBitmap(99) == nil)
     }
 
     @Test func setActiveIDPRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("SetActiveIDPRequest", txId: 21, json: "[4, 0]")
-        let swift = try swiftSignedPackets(SetActiveIDPRequest(idpId: 4, profileIndex: 0), txId: 21)
+        let swift = try swiftSignedPackets(try #require(SetActiveIDPRequest(idpId: 4, profileIndex: 0)), txId: 21)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -432,7 +432,7 @@ struct OracleParityTests {
 
     @Test func deleteIDPRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("DeleteIDPRequest", txId: 32, json: "[4, 0]")
-        let swift = try swiftSignedPackets(DeleteIDPRequest(idpId: 4, profileIndex: 0), txId: 32)
+        let swift = try swiftSignedPackets(try #require(DeleteIDPRequest(idpId: 4, profileIndex: 0)), txId: 32)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -490,11 +490,12 @@ struct OracleParityTests {
         #expect(CreateIDPRequest.props.signed && CreateIDPRequest.props.modifiesInsulinDelivery)
     }
 
-    @Test func setIDPSegmentRequestShape() {
-        let m = SetIDPSegmentRequest(
-            idpId: 4, profileIndex: 0, segmentIndex: 1, operationId: 2,
-            profileStartTime: 0, profileBasalRate: 100, profileCarbRatio: 12000,
-            profileTargetBG: 110, profileISF: 50, idpStatusId: 0)
+    @Test func setIDPSegmentRequestShape() throws {
+        let m = try #require(
+            SetIDPSegmentRequest(
+                idpId: 4, profileIndex: 0, segmentIndex: 1, operationId: 2,
+                profileStartTime: 0, profileBasalRate: 100, profileCarbRatio: 12000,
+                profileTargetBG: 110, profileISF: 50, idpStatusId: 0))
         #expect(m.cargo.count == 17)  // matches props.size
         #expect(Array(m.cargo.prefix(4)) == [4, 0, 1, 2])  // idpId, profileIndex, segIdx, opId
         #expect(SetIDPSegmentRequest.props.opCode == 0xAA && SetIDPSegmentRequest.props.signed)
@@ -507,7 +508,7 @@ struct OracleParityTests {
             SetIDPSettingsRequest(
                 idpId: 4, profileIndex: 0, profileInsulinDuration: 300,
                 profileCarbEntry: 1, changeTypeId: 0
-            ).cargo == [4, 0, 44, 1, 1, 0])
+            )?.cargo == [4, 0, 44, 1, 1, 0])
     }
 
     @Test func factoryResetRequestMatchesOracle() throws {
@@ -557,11 +558,11 @@ struct OracleParityTests {
     /// byte[]-param requests are cargo-asserted directly (oracle reflection can't take opaque arrays).
     @Test func opaqueArrayRequestCargos() {
         #expect(
-            SetQuickBolusSettingsRequest(enabled: true, modeRaw: 1, magic: [1, 2, 3, 4, 5]).cargo == [
+            SetQuickBolusSettingsRequest(enabled: true, modeRaw: 1, magic: [1, 2, 3, 4, 5])?.cargo == [
                 1, 1, 1, 2, 3, 4, 5
             ])
         #expect(
-            SetSleepScheduleRequest(slot: 0, schedule: [1, 2, 3, 4, 5, 6], flag: 1).cargo == [0, 1, 2, 3, 4, 5, 6, 1])
+            SetSleepScheduleRequest(slot: 0, schedule: [1, 2, 3, 4, 5, 6], flag: 1)?.cargo == [0, 1, 2, 3, 4, 5, 6, 1])
         #expect(StreamDataPreflightRequest(streamType: 2, length: 16, hmac: [9, 9]).cargo == [2, 16, 0, 9, 9])
     }
 

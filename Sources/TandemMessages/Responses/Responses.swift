@@ -58,8 +58,9 @@ public struct ControlIQInfoV2Response: ResponseMessage {
     public private(set) var exerciseChoice = 0
     public private(set) var exerciseTimeRemainingSeconds: UInt32 = 0
     /// The Control-IQ settings Tandem's Mobi app shows and edits (its `ControlIqInfoB`, readable Java; pumpX2
-    /// reads the same bytes): the weight (u16) in `weightUnitRaw` (1 pounds, 2 kilograms, 0 not set; as
-    /// `ChangeControlIQSettingsRequest.WeightUnit`), and the total daily insulin in whole units.
+    /// reads the same bytes): the weight (u16) in `weightUnitRaw` (the ordinal of Tandem's `WeightUnit`: 0 not
+    /// set, 1 pounds, 2 kilograms, 3 unknown; as `ChangeControlIQSettingsRequest.WeightUnit`), and the total daily
+    /// insulin in whole units. The app's Control-IQ screen takes a weight or total of 0 as not set.
     public private(set) var weight = 0
     public private(set) var weightUnitRaw = 0
     public private(set) var totalDailyInsulinUnits = 0
@@ -163,7 +164,8 @@ public struct SetTempRateResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xA5, size: 4, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise: a reply built empty never reads as accepted.
+    public private(set) var status = 1
     public private(set) var tempRateId = 0
     /// Byte 3, Tandem's Mobi app's `TemporaryBasalType`: 0 successfully set, 1 a request parameter invalid,
     /// 2 invalid pump state, 3 a temp rate already active (`TemporaryBasalCargo`, readable Java). The app looks
@@ -195,7 +197,8 @@ public struct StopTempRateResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xA7, size: 3, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise: a reply built empty never reads as accepted.
+    public private(set) var status = 1
     public private(set) var tempRateId = 0
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
@@ -332,7 +335,8 @@ public struct SetMaxBolusLimitResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0x87, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise: a reply built empty never reads as accepted.
+    public private(set) var status = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -351,7 +355,8 @@ public struct SetMaxBasalLimitResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0x89, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise: a reply built empty never reads as accepted.
+    public private(set) var status = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -410,7 +415,8 @@ public struct SetModesResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xCD, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise: a reply built empty never reads as accepted.
+    public private(set) var status = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -429,7 +435,8 @@ public struct SetActiveIDPResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xED, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise: a reply built empty never reads as accepted.
+    public private(set) var status = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -2006,6 +2013,8 @@ public struct ChangeControlIQSettingsResponse: ResponseMessage {
         refusal = EnableRefusal(rawValue: UInt16(Bytes.readShort(raw, 1)))
     }
     public mutating func parse(_ raw: [UInt8]) { self = ChangeControlIQSettingsResponse(cargo: raw) }
+    /// Status 0 and no refusal bit: a status-0 reply that names why Control-IQ can't be enabled isn't a success.
+    public var accepted: Bool { status == 0 && refusal.isEmpty }
 }
 
 /// The IDP write replies' byte 1 (Tandem's `SetIDPGenericStatusType`).

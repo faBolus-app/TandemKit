@@ -43,9 +43,11 @@ public struct SetSensorTypeRequest: Message {
     public var cargo: [UInt8]
     public private(set) var cgmSensorType: Int = 0
     public init() { cargo = [] }
-    public init(cgmSensorType: Int) {
+    /// Nil for a type past its byte, rather than wrapping it (256 would go as 0).
+    public init?(cgmSensorType: Int) {
+        guard Bytes.fitByte(cgmSensorType) else { return nil }
         self.cgmSensorType = cgmSensorType
-        self.cargo = [UInt8(cgmSensorType & 0xFF)]
+        self.cargo = [UInt8(cgmSensorType)]
     }
     public mutating func parse(_ raw: [UInt8]) {
         let body = removeSignedRequestHmacBytes(raw)
