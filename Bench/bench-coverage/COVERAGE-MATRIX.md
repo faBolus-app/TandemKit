@@ -1,6 +1,6 @@
 # TandemKit bench command-coverage matrix
 
-_Generated 2026-12-16T00:00:00Z · schema v1 · 654 recorded cells across 3 session config(s)._
+_Generated 2026-12-17T00:00:00Z · schema v1 · 654 recorded cells across 3 session config(s)._
 
 This matrix accumulates ACROSS bench sessions. Each session fills only the cells its hardware config (pump model × firmware × cartridge × CGM) allows; the rest stay `deferred` (coverable later) or `n/a` (another model's matrix). A delivery cell PASSES only when the pump's OWN history-log read-back equals the requested units.
 
@@ -9,8 +9,8 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | state | count |
 |---|---|
 | `pass` | 47 |
-| `gap` | 28 |
-| `notApplicable` | 97 |
+| `gap` | 29 |
+| `notApplicable` | 96 |
 | `deferred` | 73 |
 | `untested` | 149 |
 
@@ -100,7 +100,7 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | mobi | API 3.8 | `MalfunctionStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `NonControlIQIOBRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `PlaySoundRequest` | signedWrite | • `untested` | exercisable (lane: signedWrite) |
-| mobi | API 3.8 | `PrimeTubingSuspendRequest` | signedWrite | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
+| mobi | API 3.8 | `PrimeTubingSuspendRequest` | signedWrite | 🚫 `gap` | reversible affordance pending — only meaningful during an active tubing prime; drive within the fill-tubing workflow |
 | mobi | API 3.8 | `ProfileStatusRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `PumpChallengeRequest` | pairing | ⏳ `deferred` | needs a legacyV1-pairing session |
 | mobi | API 3.8 | `PumpFeaturesV1Request` | read | • `untested` | exercisable (lane: read) |
@@ -703,5 +703,7 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
   - `DismissNotificationRequest` (tslim/API 3.4)
 - **reversible affordance pending — no read-back exposes the snooze enabled/duration setting, so it is genuinely unrecoverable — cannot be made a verifiable no-op**
   - `SetPumpAlertSnoozeRequest` (tslim/API 2.5)
+- **reversible affordance pending — only meaningful during an active tubing prime; drive within the fill-tubing workflow**
+  - `PrimeTubingSuspendRequest` (mobi/API 3.8)
 - **reversible affordance pending — the write's 5-byte increment `magic` must EXACTLY match a known QuickBolusIncrement enum and the modeRaw↔magic mapping is not exposed by PumpGlobals; no change-bitmask to guarantee a no-op — echoing could alter the increment**
   - `SetQuickBolusSettingsRequest` (tslim/API 2.5)

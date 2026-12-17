@@ -50,8 +50,8 @@ import Testing
         #expect(SupportMatrix.isAllowedSignedWrite(PlaySoundRequest(), on: .mobi))
         #expect(!SupportMatrix.isAllowedSignedWrite(PlaySoundRequest(), on: .tslim))
         #expect(SupportMatrix.isAllowedSignedWrite(ChangeTimeDateRequest(tandemEpochTime: 1), on: .tslim))
-        // 8 shared, 13 management writes, Find My Pump.
-        #expect(SupportMatrix.allowedSignedWrites[.mobi]?.count == 22)
+        // 8 shared, 13 management writes, Find My Pump, PrimeTubingSuspend.
+        #expect(SupportMatrix.allowedSignedWrites[.mobi]?.count == 23)
     }
 
     @Test func theAdvertisementIsPrintedByteByByte() {

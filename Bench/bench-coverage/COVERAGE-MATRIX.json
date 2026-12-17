@@ -991,10 +991,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — only meaningful during an active tubing prime; drive within the fill-tubing workflow",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|ProfileStatusRequest" : {
       "cartridge" : true,
@@ -2551,10 +2551,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — only meaningful during an active tubing prime; drive within the fill-tubing workflow",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|ProfileStatusRequest" : {
       "cartridge" : true,

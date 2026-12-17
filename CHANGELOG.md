@@ -6,6 +6,27 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+The writes Tandem's Mobi app sends in its cartridge and tubing-fill flow beyond the management writes.
+
+### Added
+
+- PrimeTubingSuspend (op 238) on the Mobi's signed-write table, as an untested write. Tandem's Mobi app sends
+  it before ChangeCartridge when its LoadStatus read shows a tubing fill under way and not suspended (its load
+  sequence, readable Java; empty cargo, the bytes pumpX2 builds, oracle-checked). No real Mobi is on record
+  taking it, so it waits for the link to hold. A t:slim never gets it.
+- The tubing fill's alert acknowledgements, as Tandem's Mobi app sends them from its Fill Tubing screen:
+  `DismissNotificationRequest.acknowledgingPrimeLimit()` (the "Release the Pump Button" pause; AAMType ALERT,
+  id 49, cargo `31 00 00 00 01 00`) and `.acknowledgingIncompleteTubing()` (id 14). Both are alert-kind
+  dismissals with no extra action. Tandem's app maps the alert to its bit (`AlertStatusType.aamID`, a 64-bit
+  shift in its smali), so these aren't new kinds. `AlertStatusResponse.primeLimitBit` /
+  `.incompleteTubingBit` and `isPrimeLimit` / `isIncompleteTubing` say which to acknowledge, and bit 49 now
+  has a name in the alert list. The oracle builds the same signed packets from the raw cargo.
+
+### Changed
+
+- PrimeTubingSuspend's risk is `.delivery` (it was `.settings` by default): it stops insulin moving through the
+  tubing. pumpX2 doesn't mark it `modifiesInsulinDelivery`, and its bytes are unchanged.
+
 ## [0.20.0] — 2026-12-16
 
 A Mobi's malfunction acknowledgement, and bench tooling for a Mobi (`Bench/`, never linked into an app).

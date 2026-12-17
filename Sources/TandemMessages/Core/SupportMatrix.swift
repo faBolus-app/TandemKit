@@ -279,8 +279,12 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// capture of Tandem's app sending it (empty cargo, signed) and a status-0 reply, captured the same day
     /// as the Mobi DisconnectPump capture, their signed stamps seven minutes apart; that the pump was a Mobi
     /// is inferred from that, not recorded. It changes no delivery (`.benign`). The t:slim P1 refused it.
+    ///
+    /// PrimeTubingSuspend: Tandem's Mobi app sends it before ChangeCartridge when a tubing fill is under way
+    /// and not suspended (its load sequence, readable Java; empty cargo, as pumpX2 builds it). `.delivery`.
     private static let mobiUntested: Set<MessageKey> = [
-        MessageKey(PlaySoundRequest.self)
+        MessageKey(PlaySoundRequest.self),
+        MessageKey(PrimeTubingSuspendRequest.self)
     ]
 
     /// Whether `message` may be sent to a pump of `model`. An unsigned message always may. For a pump whose
