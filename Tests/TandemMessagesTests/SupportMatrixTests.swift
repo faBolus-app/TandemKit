@@ -22,8 +22,8 @@ import Testing
             #expect(SupportMatrix.isAllowedSignedWrite(InitiateBolusRequest(), on: model))
             #expect(
                 SupportMatrix.isAllowedSignedWrite(
-                    DismissNotificationRequest(kind: .alert, notificationId: 1), on: model))
-            #expect(SupportMatrix.isAllowedSignedWrite(BolusPermissionReleaseRequest(bolusID: 1), on: model))
+                    DismissNotificationRequest(kind: .alert, notificationId: 1)!, on: model))
+            #expect(SupportMatrix.isAllowedSignedWrite(BolusPermissionReleaseRequest(bolusID: 1)!, on: model))
             // UserInteraction is allowed, as t:connect sends it; the bench's extra write exists only under the
             // BenchWrites trait, which this build lacks.
             #expect(SupportMatrix.isAllowedSignedWrite(UserInteractionRequest(), on: model))
@@ -136,7 +136,7 @@ import Testing
     /// A pump whose model isn't known yet gets only the writes every model allows; a write no model allows
     /// is refused before the model is known.
     @Test func anUnknownModelGetsOnlyWritesEveryModelAllows() {
-        #expect(SupportMatrix.isAllowedSignedWrite(CancelBolusRequest(bolusId: 1), on: nil))
+        #expect(SupportMatrix.isAllowedSignedWrite(CancelBolusRequest(bolusId: 1)!, on: nil))
         #expect(!SupportMatrix.isAllowedSignedWrite(SetTempRateRequest(), on: nil))
         #expect(!SupportMatrix.isAllowedSignedWrite(AdditionalBolusRequest(), onAnyOf: PumpModel.allCases))
         #expect(SupportMatrix.isAllowedSignedWrite(InitiateBolusRequest(), onAnyOf: [.mobi]))
@@ -224,7 +224,7 @@ import Testing
         let m = SupportMatrix()
         #expect(
             !m.mayProbe(
-                DismissNotificationRequest(kind: .alert, notificationId: 1), unit: p1Unit, model: .tslim,
+                DismissNotificationRequest(kind: .alert, notificationId: 1)!, unit: p1Unit, model: .tslim,
                 apiVersion: .v2_5))
         #expect(!m.mayProbe(PlaySoundRequest(), unit: p1Unit, model: .tslim, apiVersion: .v2_5))
     }
@@ -239,16 +239,16 @@ import Testing
     @Test func allowedWritesCarryTheirEvidence() {
         let m = SupportMatrix()
         #expect(
-            m.entry(for: CancelBolusRequest(bolusId: 1), unit: nil, model: .tslim, apiVersion: .v2_5).status
+            m.entry(for: CancelBolusRequest(bolusId: 1)!, unit: nil, model: .tslim, apiVersion: .v2_5).status
                 == .supported)
         #expect(m.entry(for: InitiateBolusRequest(), unit: nil, model: .tslim, apiVersion: p2API).status == .supported)
         let dismissOnP1 = m.entry(
-            for: DismissNotificationRequest(kind: .alert, notificationId: 1), unit: nil, model: .tslim,
+            for: DismissNotificationRequest(kind: .alert, notificationId: 1)!, unit: nil, model: .tslim,
             apiVersion: .v2_5)
         #expect(dismissOnP1.status == .untested && !dismissOnP1.suspected)
         for api in [ApiVersion.v2_5, p2API] {
             let release = m.entry(
-                for: BolusPermissionReleaseRequest(bolusID: 1), unit: nil, model: .tslim, apiVersion: api)
+                for: BolusPermissionReleaseRequest(bolusID: 1)!, unit: nil, model: .tslim, apiVersion: api)
             #expect(release.status == .untested && !release.suspected)
         }
     }

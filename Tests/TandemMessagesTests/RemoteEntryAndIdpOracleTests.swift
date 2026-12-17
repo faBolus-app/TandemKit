@@ -12,7 +12,7 @@ import Testing
     @Test func remoteBgEntryManualRemoteMatchesCapture() {
         let req = RemoteBgEntryRequest(
             bg: 142, useForCgmCalibration: false, entryTypeId: 0, sourceId: 1,
-            pumpTimeSecondsSinceBoot: 1_079_274, bolusId: 10652)
+            pumpTimeSecondsSinceBoot: 1_079_274, bolusId: 10652)!
         // [bg LE][useForCgmCal][entryType][source][pumpTime uint32 LE][bolusId LE]
         let expected: [UInt8] = [142, 0, 0, 0, 1, 234, 119, 16, 0, 156, 41]
         #expect(req.cargo == expected)
@@ -26,14 +26,14 @@ import Testing
     /// pumpTime 1200239, bolusId 10677, third byte 1. The default form gives the same bytes; a t:slim at API
     /// 4.0 refuses the entry with 0 there.
     @Test func remoteCarbEntryDefaultMatchesCapture() {
-        let req = RemoteCarbEntryRequest(carbs: 5, pumpTimeSecondsSinceBoot: 1_200_239, bolusId: 10677)
+        let req = RemoteCarbEntryRequest(carbs: 5, pumpTimeSecondsSinceBoot: 1_200_239, bolusId: 10677)!
         #expect(req.cargo == [5, 0, 1, 111, 80, 18, 0, 181, 41])
     }
 
     @Test func legacyIsAutopopFalseEncodesPumpSource() {
         let legacy = RemoteBgEntryRequest(
             bg: 142, useForCgmCalibration: false, isAutopopBg: false,
-            pumpTimeSecondsSinceBoot: 1_079_274, bolusId: 10652)
+            pumpTimeSecondsSinceBoot: 1_079_274, bolusId: 10652)!
         #expect(legacy.cargo[4] == 0)  // PUMP — contradicts the captures; must not be used for a remote entry
     }
 

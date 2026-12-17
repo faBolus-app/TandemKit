@@ -19,15 +19,17 @@ public struct RemoteCarbEntryRequest: Message {
     public private(set) var bolusId = 0
     public init() { cargo = [] }
     /// `unknown` is 1 by default, as in every pumpX2 capture and its three-argument constructor: a t:slim at
-    /// API 4.0 answers the entry with status 1 when it is 0, and the bolus can't go.
-    public init(carbs: Int, unknown: Int = 1, pumpTimeSecondsSinceBoot: UInt32, bolusId: Int) {
+    /// API 4.0 answers the entry with status 1 when it is 0, and the bolus can't go. Nil for carbs or a bolus id
+    /// past 16 bits, or `unknown` past a byte, rather than wrapping it (70000 g would go as 4464).
+    public init?(carbs: Int, unknown: Int = 1, pumpTimeSecondsSinceBoot: UInt32, bolusId: Int) {
+        guard Bytes.fitU16(carbs, bolusId), Bytes.fitByte(unknown) else { return nil }
         self.carbs = carbs
         self.unknown = unknown
         self.pumpTimeSecondsSinceBoot = pumpTimeSecondsSinceBoot
         self.bolusId = bolusId
         self.cargo = Bytes.combine(
             Bytes.firstTwoBytesLittleEndian(carbs),
-            [UInt8(unknown & 0xFF)],
+            [UInt8(unknown)],
             Bytes.toUint32(pumpTimeSecondsSinceBoot),
             Bytes.firstTwoBytesLittleEndian(bolusId))
     }
@@ -66,11 +68,13 @@ public struct RemoteBgEntryRequest: Message {
     /// not `.benign`. Risk is computed from cargo so `.allowBenignControl` cannot smuggle a calibration.
     public var operationRisk: OperationRisk { useForCgmCalibration ? .settings : .benign }
 
-    /// Low-level init with explicit entryType/source ids.
-    public init(
+    /// Low-level init with explicit entryType/source ids. Nil for a BG or bolus id past 16 bits, or an id past a
+    /// byte, rather than wrapping it.
+    public init?(
         bg: Int, useForCgmCalibration: Bool, entryTypeId: Int, sourceId: Int,
         pumpTimeSecondsSinceBoot: UInt32, bolusId: Int
     ) {
+        guard Bytes.fitU16(bg, bolusId), Bytes.fitByte(entryTypeId, sourceId) else { return nil }
         self.bg = bg
         self.useForCgmCalibration = useForCgmCalibration
         self.entryTypeId = entryTypeId
@@ -80,14 +84,14 @@ public struct RemoteBgEntryRequest: Message {
         self.cargo = Bytes.combine(
             Bytes.firstTwoBytesLittleEndian(bg),
             [useForCgmCalibration ? 1 : 0],
-            [UInt8(entryTypeId & 0xFF)],
-            [UInt8(sourceId & 0xFF)],
+            [UInt8(entryTypeId)],
+            [UInt8(sourceId)],
             Bytes.toUint32(pumpTimeSecondsSinceBoot),
             Bytes.firstTwoBytesLittleEndian(bolusId))
     }
 
     /// Convenience matching upstream: entryType = MANUAL(0); source = REMOTE(1) if autopop else PUMP(0).
-    public init(
+    public init?(
         bg: Int, useForCgmCalibration: Bool, isAutopopBg: Bool,
         pumpTimeSecondsSinceBoot: UInt32, bolusId: Int
     ) {

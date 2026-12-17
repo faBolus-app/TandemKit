@@ -59,7 +59,9 @@ func runJob(_ s: BenchSession) async {
         await monitor(s, poll: poll, battery: battery, minutes: minutes)
     case .dismiss(let kind, let id, _):
         // The link waits for its hold before an untested signed write goes out.
-        let request = DismissNotificationRequest(kind: kind, notificationId: id)
+        guard let request = DismissNotificationRequest(kind: kind, notificationId: id) else {
+            return say("RESULT not sent: notification id \(id) doesn't fit")
+        }
         let result = await s.request(request, "DismissNotification(\(kind), \(id))", allowing: .benign, deadline: 30)
         if let r = s.reply(result, as: DismissNotificationResponse.self) {
             say("dismiss status \(r.status) (\(r.status == 0 ? "accepted" : "not accepted"))")
