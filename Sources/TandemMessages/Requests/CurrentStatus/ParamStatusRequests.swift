@@ -57,10 +57,17 @@ public struct CommonSoftwareInfoRequest: Message {
     }
 }
 
-/// Creates a history-log query for `numberOfLogs` (opcode 0x7E → 0x7F). uint32 cargo.
+/// Creates `numberOfLogs` history logs (opcode 0x7E → 0x7F). uint32 cargo.
+///
+/// Tandem's Mobi app sends it from its developer menu only, with 322432, to fill the pump's history-log
+/// memory with synthetic logs; it says the pump refuses it except on Tandem's test firmware, and while a CGM
+/// session, insulin delivery or Control-IQ is on, or off the charger. Filling the memory pushes out the real
+/// logs, so it's `.destructive`, and a developer write (`SupportMatrix.developerWrites`). Unsigned on
+/// current status, as pumpX2 builds it; how a Mobi expects it is on no record.
 public struct CreateHistoryLogRequest: Message {
     public static let props = MessageProps(
-        opCode: 0x7E, size: 4, type: .request, characteristic: .currentStatus, responseOpCode: 0x7F)
+        opCode: 0x7E, size: 4, type: .request, characteristic: .currentStatus, risk: .destructive,
+        responseOpCode: 0x7F)
     public var cargo: [UInt8]
     public private(set) var numberOfLogs: UInt32 = 0
     public init() { cargo = [] }

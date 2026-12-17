@@ -141,6 +141,12 @@ public enum BenchCoverage {
             return .notApplicable("never sent — not one of TandemKit's allowed signed writes for this model")
         }
 
+        // Nor Tandem's developer-menu writes, CreateHistoryLog (unsigned) among them, unless a DEBUG build turns
+        // them on (`LinkConfiguration.allowsDeveloperWrites`), which the bench never does.
+        if SupportMatrix.developerWrites.contains(MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)) {
+            return .notApplicable("never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on")
+        }
+
         // The link never sends a command the model gives another meaning, though its message tags allow it.
         // The model's own request on that opcode (`ownMeaning`) is sent.
         let key = MessageKey(characteristic: cmd.characteristic, opCode: cmd.opCode)
