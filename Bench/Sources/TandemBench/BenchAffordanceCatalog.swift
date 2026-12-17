@@ -274,7 +274,8 @@ public enum BenchAffordanceCatalog {
             drive: .manual("changes the G7 pairing code — disrupts the sensor pairing"),
             "MANUAL: changes CGM G7 pairing — owner-only"),
 
-        // ── NON-DELIVERY signed writes — bespokePending (reversible, generic driver not yet wired) ──
+        // ── Signed writes, bespokePending (reversible, generic driver not yet wired); non-delivery except the two
+        //    marked `.delivery` ──
         write(
             "DismissNotificationRequest", .bespokePending, oracle: "AlertStatusRequest",
             drive: .pending(
@@ -287,6 +288,7 @@ public enum BenchAffordanceCatalog {
             drive: .pending("only meaningful during an active tubing prime; drive within the fill-tubing workflow"),
             "PENDING: exercise within an active fill-tubing prime"),
         write(
+            // `.delivery`: the pump stops delivery when Auto-Off fires.
             "SetAutoOffAlertRequest", .bespokePending, oracle: "PumpSettingsRequest",
             drive: .pending(
                 "PumpSettings exposes enabled+duration but not the write's bitmask byte — no clean no-op re-apply"),
@@ -296,6 +298,7 @@ public enum BenchAffordanceCatalog {
             drive: .pending("no read-back for the snooze setting to capture/restore"),
             "PENDING: no corresponding read to make it reversible"),
         write(
+            // `.delivery`: it turns on the pump's quick-bolus button and sets each such bolus's size.
             "SetQuickBolusSettingsRequest", .bespokePending, oracle: "PumpGlobalsRequest",
             drive: .pending("needs the opaque 5-byte magic echoed from a prior read; bespoke mapping"),
             "PENDING: opaque magic bytes require a bespoke capture-and-replay"),

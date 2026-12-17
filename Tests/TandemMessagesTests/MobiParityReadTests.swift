@@ -133,6 +133,10 @@ import Testing
         #expect(!SetSensorTypeResponse(cargo: [0, 1]).accepted)
         #expect(!SetSensorTypeResponse(cargo: [1, 0]).accepted)
         #expect(!SetSensorTypeResponse(cargo: [0]).accepted)
+        #expect(!SetSensorTypeResponse().accepted)
+        #expect(
+            [SetLowInsulinAlertResponse().status, SetAutoOffAlertResponse().status, SetPumpSoundsResponse().status]
+                .allSatisfy { $0 != 0 })
     }
 
     /// The pump-sounds form with Tandem's names: the button and fill-tubing sounds default to 0, as in pumpX2's

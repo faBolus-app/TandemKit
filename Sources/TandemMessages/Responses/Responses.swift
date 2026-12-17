@@ -370,7 +370,8 @@ public struct SetLowInsulinAlertResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xDF, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise.
+    public private(set) var status = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -389,7 +390,8 @@ public struct SetAutoOffAlertResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xE1, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise.
+    public private(set) var status = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -465,7 +467,8 @@ public struct SetPumpSoundsResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xE5, size: 1, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise.
+    public private(set) var status = 1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
         cargo = raw
@@ -580,7 +583,8 @@ public struct SetSensorTypeResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xC1, size: 2, signed: true, type: .response, characteristic: .control)
     public var cargo: [UInt8]
-    public private(set) var status = 0
+    /// 1 (refused) until a reply says otherwise.
+    public private(set) var status = 1
     public private(set) var statusAcknowledgement = 0
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
