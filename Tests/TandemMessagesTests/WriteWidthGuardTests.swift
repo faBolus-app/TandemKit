@@ -43,9 +43,22 @@ import Testing
         #expect(BolusPermissionReleaseRequest(bolusID: 0x10000) == nil)
         #expect(BolusPermissionReleaseRequest(bolusID: 1, reserve: 0x10000) == nil)
 
-        #expect(DismissNotificationRequest(kind: .alert, notificationId: Int(UInt32.max)) != nil)
-        #expect(DismissNotificationRequest(kind: .alert, notificationId: Int(UInt32.max) + 1) == nil)
+        // Written so it builds where Int is 32 bits: the largest id and one past it exist only on 64-bit.
+        if let largest = Int(exactly: UInt32.max) {
+            #expect(
+                DismissNotificationRequest(kind: .alert, notificationId: largest)?.cargo == [
+                    0xFF, 0xFF, 0xFF, 0xFF, 1, 0
+                ])
+        }
+        if let pastWidth = Int(exactly: UInt64(UInt32.max) + 1) {
+            #expect(DismissNotificationRequest(kind: .alert, notificationId: pastWidth) == nil)
+        }
+        #expect(
+            DismissNotificationRequest(kind: .alert, notificationId: Int(Int32.max))?.cargo == [
+                0xFF, 0xFF, 0xFF, 0x7F, 1, 0
+            ])
         #expect(DismissNotificationRequest(kind: .alert, notificationId: -1) == nil)
+        #expect(DismissNotificationRequest(kind: .alert, notificationId: Int.min) == nil)
     }
 
     /// The bytes are unchanged for every value the writes take.
@@ -72,5 +85,10 @@ import Testing
         var dismiss = DismissNotificationRequest()
         dismiss.parse([1, 2])
         #expect(dismiss.notificationId == 0)
+        // An id of 2^31 or more parses without stopping the process: itself where Int is 64 bits, -1 where 32.
+        var large = DismissNotificationRequest()
+        large.parse([0xFF, 0xFF, 0xFF, 0xFF, 1, 0])
+        #expect(large.notificationId == Int(exactly: UInt32.max) ?? -1)
+        #expect(large.cargo == [0xFF, 0xFF, 0xFF, 0xFF, 1, 0] && large.kind == .alert)
     }
 }
