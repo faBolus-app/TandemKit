@@ -208,13 +208,13 @@ struct OracleParityTests {
 
     @Test func cancelBolusRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("CancelBolusRequest", txId: 3, json: "[10650]")
-        let swift = try swiftSignedPackets(CancelBolusRequest(bolusId: 10650), txId: 3)
+        let swift = try swiftSignedPackets(CancelBolusRequest(bolusId: 10650)!, txId: 3)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
     @Test func bolusPermissionReleaseRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("BolusPermissionReleaseRequest", txId: 4, json: "[10650]")
-        let swift = try swiftSignedPackets(BolusPermissionReleaseRequest(bolusID: 10650), txId: 4)
+        let swift = try swiftSignedPackets(BolusPermissionReleaseRequest(bolusID: 10650)!, txId: 4)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -245,7 +245,7 @@ struct OracleParityTests {
 
     @Test func startG6SensorSessionRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("StartDexcomG6SensorSessionRequest", txId: 9, json: "[1234]")
-        let swift = try swiftSignedPackets(StartDexcomG6SensorSessionRequest(sensorCode: 1234), txId: 9)
+        let swift = try swiftSignedPackets(StartDexcomG6SensorSessionRequest(sensorCode: 1234)!, txId: 9)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -265,7 +265,7 @@ struct OracleParityTests {
 
     @Test func setG7PairingCodeRequestMatchesOracle() throws {
         let oracle = try oracleSignedPackets("SetDexcomG7PairingCodeRequest", txId: 12, json: "[9876]")
-        let swift = try swiftSignedPackets(SetDexcomG7PairingCodeRequest(pairingCode: 9876), txId: 12)
+        let swift = try swiftSignedPackets(SetDexcomG7PairingCodeRequest(pairingCode: 9876)!, txId: 12)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 
@@ -273,7 +273,7 @@ struct OracleParityTests {
         // positional: carbs, unknown, pumpTimeSecondsSinceBoot, bolusId
         let oracle = try oracleSignedPackets("RemoteCarbEntryRequest", txId: 13, json: "[45, 0, 461500000, 10650]")
         let swift = try swiftSignedPackets(
-            RemoteCarbEntryRequest(carbs: 45, unknown: 0, pumpTimeSecondsSinceBoot: 461_500_000, bolusId: 10650),
+            RemoteCarbEntryRequest(carbs: 45, unknown: 0, pumpTimeSecondsSinceBoot: 461_500_000, bolusId: 10650)!,
             txId: 13)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
@@ -285,7 +285,7 @@ struct OracleParityTests {
         let swift = try swiftSignedPackets(
             RemoteBgEntryRequest(
                 bg: 120, useForCgmCalibration: false, isAutopopBg: false,
-                pumpTimeSecondsSinceBoot: 461_500_000, bolusId: 10650), txId: 14)
+                pumpTimeSecondsSinceBoot: 461_500_000, bolusId: 10650)!, txId: 14)
         #expect(swift == oracle, "swift=\(swift) oracle=\(oracle)")
     }
 

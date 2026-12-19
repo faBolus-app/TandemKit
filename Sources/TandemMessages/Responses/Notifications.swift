@@ -285,6 +285,8 @@ public struct DismissNotificationRequest: Message {
         opCode: 184, size: 6, signed: true, type: .request,
         characteristic: .control, risk: .benign, responseOpCode: 185)  // clears an alert — no therapy effect
     public var cargo: [UInt8]
+    /// The id, a u32 on the wire. A parsed request whose id doesn't fit this platform's `Int` (2^31 or more
+    /// on a 32-bit watch) reads as -1 rather than stopping the process; `cargo` keeps its bytes.
     public private(set) var notificationId: Int = 0
     public private(set) var kind: NotificationKind = .alert
     public init() { cargo = [] }
@@ -314,28 +316,37 @@ public struct DismissNotificationRequest: Message {
     /// (`LoadSequenceScreenViewModel`, readable; the id is `AlertStatusType.aamID`, the alert's bit, a 64-bit
     /// shift in its smali). An ordinary alert dismissal, so both models' tables have it.
     public static func acknowledgingPrimeLimit() -> DismissNotificationRequest {
-        DismissNotificationRequest(kind: .alert, notificationId: AlertStatusResponse.primeLimitBit)
+        DismissNotificationRequest(checked: .alert, id: UInt32(AlertStatusResponse.primeLimitBit))
     }
 
     /// Tandem's Mobi app's acknowledgement of the incomplete-fill-tubing alert, from its Fill Tubing screen:
     /// AAMType ALERT, id `AlertStatusResponse.incompleteTubingBit` (14), no extra action.
     public static func acknowledgingIncompleteTubing() -> DismissNotificationRequest {
-        DismissNotificationRequest(kind: .alert, notificationId: AlertStatusResponse.incompleteTubingBit)
+        DismissNotificationRequest(checked: .alert, id: UInt32(AlertStatusResponse.incompleteTubingBit))
     }
 
-    public init(kind: NotificationKind, notificationId: Int, executeExtraAction: Bool = false) {
+    /// Nil for an id outside a u32 (a negative one included), rather than wrapping it into another id. The check
+    /// converts to `UInt32` rather than building `Int(UInt32.max)`, which a 32-bit `Int` can't hold.
+    public init?(kind: NotificationKind, notificationId: Int, executeExtraAction: Bool = false) {
+        guard let id = UInt32(exactly: notificationId) else { return nil }
+        self.init(checked: kind, id: id, executeExtraAction: executeExtraAction)
+    }
+
+    /// For an id already a u32.
+    private init(checked kind: NotificationKind, id: UInt32, executeExtraAction: Bool = false) {
         self.kind = kind
-        self.notificationId = notificationId
+        self.notificationId = Int(exactly: id) ?? -1
         self.cargo = Bytes.combine(
-            Bytes.toUint32(UInt32(truncatingIfNeeded: notificationId)),
+            Bytes.toUint32(id),
             [UInt8(kind.rawValue & 0xFF)],
             [executeExtraAction ? 1 : 0])
     }
     public mutating func parse(_ raw: [UInt8]) {
         let body = removeSignedRequestHmacBytes(raw)
-        let c = body.count == Self.props.size ? body : Bytes.dropFirst(body, 3)
+        let c = body.count == Self.props.size || body.count < 3 ? body : Bytes.dropFirst(body, 3)
         cargo = c
-        notificationId = Int(Bytes.readUint32(c, 0))
+        guard c.count >= 5 else { return }
+        notificationId = Int(exactly: Bytes.readUint32(c, 0)) ?? -1
         kind = NotificationKind(rawValue: Int(c[4])) ?? .alert
     }
 }

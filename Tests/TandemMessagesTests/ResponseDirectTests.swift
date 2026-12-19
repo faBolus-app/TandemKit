@@ -172,11 +172,11 @@ import Testing
 
     /// DismissNotificationRequest cargo: notificationId (uint32) + typeId + executeExtraAction.
     @Test func dismissNotificationCargo() {
-        let m = DismissNotificationRequest(kind: .alert, notificationId: 21)
+        let m = DismissNotificationRequest(kind: .alert, notificationId: 21)!
         #expect(m.cargo == [21, 0, 0, 0, 1, 0])  // id=21, type=alert(1), flag=0
         #expect(DismissNotificationRequest.props.signed)
         #expect(DismissNotificationRequest.props.characteristic == .control)
-        let alarm = DismissNotificationRequest(kind: .alarm, notificationId: 2, executeExtraAction: true)
+        let alarm = DismissNotificationRequest(kind: .alarm, notificationId: 2, executeExtraAction: true)!
         #expect(alarm.cargo == [2, 0, 0, 0, 2, 1])
     }
 

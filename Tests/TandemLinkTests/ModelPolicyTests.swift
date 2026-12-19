@@ -258,7 +258,7 @@ import TandemMessages
         h.apply(.notified(.qualifyingEvents, notice([.pumpCommunicationsSuspended, .bolusChange])))
         #expect(h.state.connection?.requestsPaused == true)
         let read = h.submit(CurrentBolusStatusRequest())
-        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         #expect(h.writes(of: CurrentBolusStatusRequest.self) == 0)
         #expect(h.writes(of: CancelBolusRequest.self) == 0)
         h.advance(by: 600)  // no time limit, and a queued request's deadline hasn't started
@@ -335,7 +335,7 @@ import TandemMessages
         let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
         let bolusWrite = h.lastWrite!
         let read = h.submit(CurrentBolusStatusRequest())
-        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         #expect(h.writes(of: CancelBolusRequest.self) == 1)
         #expect(h.writes(of: CurrentBolusStatusRequest.self) == 0)
         let cancelWrite = h.lastWrite!
@@ -366,7 +366,7 @@ import TandemMessages
         let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
         let bolusWrite = h.lastWrite!
         _ = h.submit(CurrentBolusStatusRequest())
-        _ = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        _ = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         let cancelWrite = h.lastWrite!
         unverified(&h, BolusPermissionResponse(cargo: [0, 7, 0, 0, 0, 0]), txId: bolusWrite.txId)
         guard case .reply = h.results[bolus] else {
@@ -388,7 +388,7 @@ import TandemMessages
     @Test func aDropWithACancelOutLeavesBothUnknown() {
         var h = readyMobi()
         let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
-        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         h.apply(.disconnected(peripheralID: Self.id, drop))
         #expect(h.results[bolus] == .unknown(.connectionLost))
         #expect(h.results[cancel] == .unknown(.connectionLost))
@@ -397,7 +397,7 @@ import TandemMessages
     @Test func aJumpedCancelHasItsOwnDeadline() {
         var h = readyMobi()
         let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery, deadline: 60)
-        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery, deadline: 5)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery, deadline: 5)
         h.advance(by: 5)
         #expect(h.results[cancel] == .unknown(.timedOut))
         #expect(h.results[bolus] == nil)
@@ -407,7 +407,7 @@ import TandemMessages
     @Test func aWriteFailureWithNoTxIdEndsBoth() {
         var h = readyMobi()
         let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
-        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         h.apply(.writeFailed(.control, txId: nil))
         #expect(h.results[bolus] == .unknown(.writeFailed))
         #expect(h.results[cancel] == .unknown(.writeFailed))
@@ -418,7 +418,7 @@ import TandemMessages
         var h = readyMobi()
         let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
         let bolusWrite = h.lastWrite!
-        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         let cancelWrite = h.lastWrite!
         h.notify(
             ControlError(cargo: [CancelBolusRequest.props.opCode, 7]), txId: cancelWrite.txId, signedAt: Self.pumpTime)
@@ -436,7 +436,7 @@ import TandemMessages
         _ = h.submit(BolusPermissionRequest(), allowing: .delivery)
         let bolusWrite = h.lastWrite!
         _ = h.submit(CurrentBolusStatusRequest())
-        _ = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        _ = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         #expect(h.writes(of: CancelBolusRequest.self) == 0)
         h.notify(BolusPermissionResponse(cargo: [0, 7, 0, 0, 0, 0]), txId: bolusWrite.txId, signedAt: Self.pumpTime + 1)
         #expect(h.writes(of: CurrentBolusStatusRequest.self) == 1)  // first in, first out
@@ -528,7 +528,7 @@ import TandemMessages
         var h = readyMobi()
         let bolus = h.submit(BolusPermissionRequest(), allowing: .delivery)
         let bolusWrite = h.lastWrite!
-        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         let cancelWrite = h.lastWrite!
         h.notify(
             ControlError(cargo: [BolusPermissionRequest.props.opCode, 6]), txId: bolusWrite.txId,
@@ -549,7 +549,7 @@ import TandemMessages
         var h = readyMobi()
         let read = h.submit(CurrentBolusStatusRequest())
         let readWrite = h.lastWrite!
-        _ = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        _ = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         let cancelWrite = h.lastWrite!
         h.notify(ErrorResponse(cargo: [CurrentBolusStatusRequest.props.opCode, 0]), txId: readWrite.txId)
         h.notify(
@@ -571,7 +571,7 @@ import TandemMessages
         if probe { h.advance(by: 25) }  // a probe waits for the link to hold
         let read = h.submit(message)
         let readWrite = h.lastWrite!
-        let cancel = h.submit(CancelBolusRequest(bolusId: 7), allowing: .delivery)
+        let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
         let cancelWrite = h.lastWrite!
         #expect(cancelWrite.opCode == CancelBolusRequest.props.opCode)
         h.notify(ErrorResponse(cargo: [type(of: message).props.opCode, code]), txId: readWrite.txId)
@@ -725,8 +725,8 @@ import TandemMessages
     /// is refused before a byte is built, and the write is sent once at its own class.
     @Test func aMobiSendsEachManagementWriteAtItsOwnRisk() throws {
         let writes: [any Message] = [
-            ChangeTimeDateRequest(tandemEpochTime: 540_612_400), StartDexcomG6SensorSessionRequest(sensorCode: 9311),
-            StopDexcomCGMSensorSessionRequest(), SetDexcomG7PairingCodeRequest(pairingCode: 3546),
+            ChangeTimeDateRequest(tandemEpochTime: 540_612_400), StartDexcomG6SensorSessionRequest(sensorCode: 9311)!,
+            StopDexcomCGMSensorSessionRequest(), SetDexcomG7PairingCodeRequest(pairingCode: 3546)!,
             SetG6TransmitterIdRequest(txId: "8L459R"), SuspendPumpingRequest(), ResumePumpingRequest(),
             EnterChangeCartridgeModeRequest(), ExitChangeCartridgeModeRequest(), EnterFillTubingModeRequest(),
             ExitFillTubingModeRequest(), try FillCannulaRequest(primeSize: 300), DisconnectPumpRequest()
@@ -751,7 +751,7 @@ import TandemMessages
         let writes: [any Message] = [
             ChangeTimeDateRequest(tandemEpochTime: 1), SuspendPumpingRequest(), ResumePumpingRequest(),
             try FillCannulaRequest(primeSize: 300), EnterChangeCartridgeModeRequest(), DisconnectPumpRequest(),
-            StartDexcomG6SensorSessionRequest(sensorCode: 9311)
+            StartDexcomG6SensorSessionRequest(sensorCode: 9311)!
         ]
         for message in writes {
             var tslim = readyTslim()
@@ -798,7 +798,7 @@ import TandemMessages
         let refused = tslim.submit(ack, allowing: .delivery)
         #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
         #expect(tslim.writes(of: DismissNotificationRequest.self) == 0)
-        _ = tslim.submit(DismissNotificationRequest(kind: .alarm, notificationId: 9), allowing: .benign)
+        _ = tslim.submit(DismissNotificationRequest(kind: .alarm, notificationId: 9)!, allowing: .benign)
         tslim.advance(by: tslim.state.holdWindow + 1)  // untested on this t:slim, so it waits for the hold
         #expect(tslim.writes(of: DismissNotificationRequest.self) == 1, "the other kinds still go to a t:slim")
     }
@@ -819,7 +819,7 @@ import TandemMessages
         }
         #expect(h.state.sittingOut.isEmpty && h.state.connection?.sittingOut.isEmpty == true)
         let before = h.writes(of: DismissNotificationRequest.self)
-        let alarm = h.submit(DismissNotificationRequest(kind: .alarm, notificationId: 5), allowing: .benign)
+        let alarm = h.submit(DismissNotificationRequest(kind: .alarm, notificationId: 5)!, allowing: .benign)
         #expect(h.results[alarm] == nil)
         #expect(h.writes(of: DismissNotificationRequest.self) == before + 1)
     }
@@ -827,21 +827,21 @@ import TandemMessages
     /// The kind is checked in the bytes: a cargo edited to kind 4, a kind-4 id past 25, an extra action, or an
     /// unknown kind never reaches a t:slim, and only a well-formed acknowledgement reaches a Mobi.
     @Test func theDismissKindIsCheckedInTheBytes() {
-        var edited = DismissNotificationRequest(kind: .alert, notificationId: 9)
+        var edited = DismissNotificationRequest(kind: .alert, notificationId: 9)!
         edited.cargo[4] = 4
         var tslim = readyTslim()
         let refused = tslim.submit(edited, allowing: .benign)
         #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
 
         for bad in [
-            DismissNotificationRequest(kind: .malfunction, notificationId: 30),
-            DismissNotificationRequest(kind: .malfunction, notificationId: 9, executeExtraAction: true)
+            DismissNotificationRequest(kind: .malfunction, notificationId: 30)!,
+            DismissNotificationRequest(kind: .malfunction, notificationId: 9, executeExtraAction: true)!
         ] {
             var mobi = readyMobi()
             let id = mobi.submit(bad, allowing: .benign)
             #expect(mobi.results[id] == .notSent(.signedWriteNotAllowed))
         }
-        var unknownKind = DismissNotificationRequest(kind: .alert, notificationId: 9)
+        var unknownKind = DismissNotificationRequest(kind: .alert, notificationId: 9)!
         unknownKind.cargo[4] = 5
         var mobi = readyMobi()
         let id = mobi.submit(unknownKind, allowing: .benign)
