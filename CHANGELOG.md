@@ -6,7 +6,7 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
-## [0.22.0] — 2026-12-17
+## [0.22.0] — 2026-12-19
 
 Parity with Tandem's Mobi app's settings screens: every write it sends from a screen, for the Mobi, and the
 reads those screens use. Its developer-menu writes, for a Mobi, in DEBUG builds only and off by default.
