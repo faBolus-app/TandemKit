@@ -10,8 +10,9 @@ public enum OperationRisk: Int, Sendable, Comparable, CaseIterable {
     /// Signed control with no therapy effect: dismiss a notification, play the find-my-pump sound,
     /// record carb/BG metadata (does not itself dose).
     case benign = 1
-    /// Therapy-significant configuration that does not itself dispense: max bolus/basal limits,
-    /// Control-IQ settings, time/date, CGM session/alerts, reminders, profile (IDP) edits.
+    /// Therapy-significant configuration that does not itself dispense: time/date, CGM session and alerts,
+    /// reminders, sounds, snooze. (The limits, Control-IQ settings, profile edits, sleep schedule, quick bolus
+    /// and Auto-Off bound or change delivery, so they are `.delivery`.)
     case settings = 2
     /// High-consequence, non-dispensing commands: factory reset, disconnect, shelf mode.
     case destructive = 3

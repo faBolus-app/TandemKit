@@ -295,10 +295,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke CGM-alert read↔write mapping (CGM session)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|CgmOutOfRangeAlertRequest" : {
       "cartridge" : true,
@@ -307,10 +307,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke CGM-alert read↔write mapping (CGM session)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|CgmRiseFallAlertRequest" : {
       "cartridge" : true,
@@ -319,10 +319,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke CGM-alert read↔write mapping (CGM session)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|CgmStatusV2Request" : {
       "cartridge" : true,
@@ -355,10 +355,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: signedWrite)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|ChangeTimeDateRequest" : {
       "cartridge" : true,
@@ -451,10 +451,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|CurrentActiveIdpValuesRequest" : {
       "cartridge" : true,
@@ -547,10 +547,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|DisconnectPumpRequest" : {
       "cartridge" : true,
@@ -1147,10 +1147,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|ResumePumpingRequest" : {
       "cartridge" : true,
@@ -1195,10 +1195,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetAutoOffAlertRequest" : {
       "cartridge" : true,
@@ -1207,10 +1207,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — PumpSettings exposes enabled+duration but not the write's bitmask byte — no clean no-op re-apply",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetBgReminderRequest" : {
       "cartridge" : true,
@@ -1219,10 +1219,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke Reminders read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetDexcomG7PairingCodeRequest" : {
       "cartridge" : true,
@@ -1255,10 +1255,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — edits a live profile segment; capture\/restore via IDPSegment is bespoke + profile-mutating",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetIDPSettingsRequest" : {
       "cartridge" : true,
@@ -1267,10 +1267,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — edits live profile settings; capture\/restore via IDPSettings is bespoke + profile-mutating",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetLowInsulinAlertRequest" : {
       "cartridge" : true,
@@ -1279,10 +1279,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: signedWrite)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetMaxBasalLimitRequest" : {
       "cartridge" : true,
@@ -1291,10 +1291,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: signedWrite)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetMaxBolusLimitRequest" : {
       "cartridge" : true,
@@ -1303,10 +1303,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: signedWrite)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetMissedMealBolusReminderRequest" : {
       "cartridge" : true,
@@ -1315,10 +1315,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke Reminders read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetModesRequest" : {
       "cartridge" : true,
@@ -1327,10 +1327,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetPumpAlertSnoozeRequest" : {
       "cartridge" : true,
@@ -1339,10 +1339,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — no read-back for the snooze setting to capture\/restore",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetPumpSoundsRequest" : {
       "cartridge" : true,
@@ -1351,10 +1351,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke PumpGlobals annunciation read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetQuickBolusSettingsRequest" : {
       "cartridge" : true,
@@ -1363,10 +1363,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs the opaque 5-byte magic echoed from a prior read; bespoke mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetSensorTypeRequest" : {
       "cartridge" : true,
@@ -1375,10 +1375,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "MANUAL — switches the CGM sensor type — disrupts the active sensor; owner decides at the bench, never auto-fired",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetSiteChangeReminderRequest" : {
       "cartridge" : true,
@@ -1387,10 +1387,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke Reminders read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetSleepScheduleRequest" : {
       "cartridge" : true,
@@ -1399,10 +1399,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke ControlIQSleepSchedule read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SetTempRateRequest" : {
       "cartridge" : true,
@@ -1411,10 +1411,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|SnoozeSettingsRequest" : {
       "cartridge" : true,
@@ -1459,10 +1459,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:0|StreamDataPreflightRequest" : {
       "cartridge" : true,
@@ -1855,10 +1855,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke CGM-alert read↔write mapping (CGM session)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|CgmOutOfRangeAlertRequest" : {
       "cartridge" : true,
@@ -1867,10 +1867,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke CGM-alert read↔write mapping (CGM session)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|CgmRiseFallAlertRequest" : {
       "cartridge" : true,
@@ -1879,10 +1879,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke CGM-alert read↔write mapping (CGM session)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|CgmStatusV2Request" : {
       "cartridge" : true,
@@ -1915,10 +1915,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: signedWrite)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|ChangeTimeDateRequest" : {
       "cartridge" : true,
@@ -2011,10 +2011,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|CurrentActiveIdpValuesRequest" : {
       "cartridge" : true,
@@ -2107,10 +2107,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|DisconnectPumpRequest" : {
       "cartridge" : true,
@@ -2707,10 +2707,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|ResumePumpingRequest" : {
       "cartridge" : true,
@@ -2755,10 +2755,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetAutoOffAlertRequest" : {
       "cartridge" : true,
@@ -2767,10 +2767,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — PumpSettings exposes enabled+duration but not the write's bitmask byte — no clean no-op re-apply",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetBgReminderRequest" : {
       "cartridge" : true,
@@ -2779,10 +2779,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke Reminders read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetDexcomG7PairingCodeRequest" : {
       "cartridge" : true,
@@ -2815,10 +2815,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — edits a live profile segment; capture\/restore via IDPSegment is bespoke + profile-mutating",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetIDPSettingsRequest" : {
       "cartridge" : true,
@@ -2827,10 +2827,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — edits live profile settings; capture\/restore via IDPSettings is bespoke + profile-mutating",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetLowInsulinAlertRequest" : {
       "cartridge" : true,
@@ -2839,10 +2839,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: signedWrite)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetMaxBasalLimitRequest" : {
       "cartridge" : true,
@@ -2851,10 +2851,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: signedWrite)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetMaxBolusLimitRequest" : {
       "cartridge" : true,
@@ -2863,10 +2863,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: signedWrite)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetMissedMealBolusReminderRequest" : {
       "cartridge" : true,
@@ -2875,10 +2875,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke Reminders read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetModesRequest" : {
       "cartridge" : true,
@@ -2887,10 +2887,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetPumpAlertSnoozeRequest" : {
       "cartridge" : true,
@@ -2899,10 +2899,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — no read-back for the snooze setting to capture\/restore",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetPumpSoundsRequest" : {
       "cartridge" : true,
@@ -2911,10 +2911,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke PumpGlobals annunciation read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetQuickBolusSettingsRequest" : {
       "cartridge" : true,
@@ -2923,10 +2923,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs the opaque 5-byte magic echoed from a prior read; bespoke mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetSensorTypeRequest" : {
       "cartridge" : true,
@@ -2935,10 +2935,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "MANUAL — switches the CGM sensor type — disrupts the active sensor; owner decides at the bench, never auto-fired",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetSiteChangeReminderRequest" : {
       "cartridge" : true,
@@ -2947,10 +2947,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke Reminders read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetSleepScheduleRequest" : {
       "cartridge" : true,
@@ -2959,10 +2959,10 @@
       "firmware" : "API 3.8",
       "lane" : "signedWrite",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "reversible affordance pending — needs a bespoke ControlIQSleepSchedule read↔write mapping",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "gap",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SetTempRateRequest" : {
       "cartridge" : true,
@@ -2971,10 +2971,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|SnoozeSettingsRequest" : {
       "cartridge" : true,
@@ -3019,10 +3019,10 @@
       "firmware" : "API 3.8",
       "lane" : "delivery",
       "model" : "mobi",
-      "note" : "never sent — not one of TandemKit's allowed signed writes for this model",
+      "note" : "exercisable (lane: delivery)",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
-      "state" : "notApplicable",
-      "timestamp" : "2026-12-16T00:00:00Z"
+      "state" : "untested",
+      "timestamp" : "2026-12-17T00:00:00Z"
     },
     "mobi|API 3.8|cart:1|cgm:1|StreamDataPreflightRequest" : {
       "cartridge" : true,

@@ -35,12 +35,17 @@ public struct SetModesRequest: Message {
     public var cargo: [UInt8]
     public private(set) var bitmap = 0
     public init() { cargo = [] }
-    public init(bitmap: Int) {
-        self.bitmap = bitmap
-        self.cargo = [UInt8(bitmap & 0xFF)]
+    /// Nil for a bitmap that isn't one of the commands above (`ModeCommand`), rather than wrapping it: 256 would
+    /// otherwise go as 0, stop all.
+    public init?(bitmap: Int) {
+        guard let mode = ModeCommand(rawValue: bitmap) else { return nil }
+        self.init(mode: mode)
     }
     /// Convenience: build from a symbolic `ModeCommand` instead of a raw bitmap.
-    public init(mode: ModeCommand) { self.init(bitmap: mode.bitmap) }
+    public init(mode: ModeCommand) {
+        self.bitmap = mode.bitmap
+        self.cargo = [UInt8(mode.bitmap)]
+    }
     /// The decoded mode, or nil if the bitmap isn't a known command.
     public var command: ModeCommand? { ModeCommand.fromBitmap(bitmap) }
     public mutating func parse(_ raw: [UInt8]) {
@@ -61,10 +66,12 @@ public struct SetActiveIDPRequest: Message {
     public private(set) var idpId = 0
     public private(set) var profileIndex = 0
     public init() { cargo = [] }
-    public init(idpId: Int, profileIndex: Int = 0) {
+    /// Nil for an id or index past its byte, rather than wrapping it.
+    public init?(idpId: Int, profileIndex: Int = 0) {
+        guard Bytes.fitByte(idpId, profileIndex) else { return nil }
         self.idpId = idpId
         self.profileIndex = profileIndex
-        self.cargo = [UInt8(idpId & 0xFF), UInt8(profileIndex & 0xFF)]
+        self.cargo = [UInt8(idpId), UInt8(profileIndex)]
     }
     public mutating func parse(_ raw: [UInt8]) {
         let body = removeSignedRequestHmacBytes(raw)

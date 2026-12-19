@@ -114,7 +114,7 @@ import TandemMessages
 
     @Test func neverAllowedWriteIsReportedSoEvenWhenNotReady() {
         var h = LinkHarness()
-        let id = h.submit(SetTempRateRequest(), allowing: .delivery)
+        let id = h.submit(AdditionalBolusRequest(), allowing: .delivery)
         #expect(h.results[id] == .notSent(.signedWriteNotAllowed))
         let blocked = h.submit(CancelBolusRequest(bolusId: 1))
         #expect(h.results[blocked] == .notSent(.writeBlocked(CancelBolusRequest().operationRisk)))
