@@ -129,17 +129,19 @@ public struct ChangeControlIQSettingsRequest: Message {
     }
 
     /// The weight in `weightUnit`. A field `changeMask` names must be in its range (`weightPounds` or
-    /// `weightKilograms`, `totalDailyInsulin`); one it doesn't name goes as given, and may be 0 (not set), as
-    /// Tandem's app sends the values it last read. Either way, nil for a value past its field's width (u16
-    /// weight, byte total), rather than wrapping it.
+    /// `weightKilograms`, `totalDailyInsulin`). One it doesn't name may also be 0 (not set), as Tandem's app
+    /// sends the values it last read, but nothing else outside its range: the pump's handling of a field the
+    /// mask leaves out is on no record, so a weight of 1500 lb never goes out, named or not.
     public init?(
         enabled: Bool, weight: Int, weightUnit: WeightUnit, totalDailyInsulinUnits: Int,
         changeMask: ChangeMask = .enabled
     ) {
         let weights = weightUnit == .pounds ? Self.weightPounds : Self.weightKilograms
-        guard Bytes.fitU16(weight), Bytes.fitByte(totalDailyInsulinUnits),
-            !changeMask.contains(.weight) || weights.contains(weight),
-            !changeMask.contains(.totalDailyInsulin) || Self.totalDailyInsulin.contains(totalDailyInsulinUnits)
+        func allowed(_ value: Int, _ range: ClosedRange<Int>, named: Bool) -> Bool {
+            range.contains(value) || (!named && value == 0)
+        }
+        guard allowed(weight, weights, named: changeMask.contains(.weight)),
+            allowed(totalDailyInsulinUnits, Self.totalDailyInsulin, named: changeMask.contains(.totalDailyInsulin))
         else { return nil }
         self.enabled = enabled
         self.weightLbs = weight

@@ -188,11 +188,18 @@ import Testing
             SetSleepScheduleRequest(
                 slot: 0, enabled: true, activeDays: 128, startMinutes: 0, endMinutes: 60, changes: [])
                 == nil)
-        #expect(
+        func quick(_ units: Int, _ carbs: Int, mask: Int = 1) -> SetQuickBolusSettingsRequest? {
             SetQuickBolusSettingsRequest(
-                enabled: true, increment: .insulinUnits, unitsIncrementMilliunits: 70000,
-                carbsIncrementMilligrams: 2000,
-                changeBitmask: 1) == nil)
+                enabled: true, increment: .insulinUnits, unitsIncrementMilliunits: units,
+                carbsIncrementMilligrams: carbs, changeBitmask: mask)
+        }
+        // Only the steps Tandem's app offers: 0.5, 1, 2 or 5 U, and 2, 5, 10 or 15 g.
+        #expect(quick(70000, 2000) == nil && quick(10000, 2000) == nil && quick(0, 2000) == nil)
+        #expect(quick(750, 2000) == nil && quick(500, 1000) == nil && quick(500, 20000) == nil)
+        #expect(quick(500, 2000, mask: 256) == nil)
+        #expect(
+            [500, 1000, 2000, 5000].allSatisfy { quick($0, 2000) != nil }
+                && [2000, 5000, 10000, 15000].allSatisfy { quick(500, $0) != nil })
         #expect(
             ChangeControlIQSettingsRequest(
                 enabled: true, weight: 68, weightUnit: .kilograms, totalDailyInsulinUnits: 40
@@ -207,8 +214,8 @@ import Testing
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 4) == nil)
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 25) == nil)
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 5) != nil)
-        // Control-IQ: only the fields the mask names are held to the app's ranges; the others go as read, 0
-        // (not set) included, but never past their width.
+        // Control-IQ: a field the mask names is held to the app's range; one it doesn't name may also be 0
+        // (not set), but nothing else outside that range.
         #expect(
             ChangeControlIQSettingsRequest(
                 enabled: true, weightLbs: 150, totalDailyInsulinUnits: 0, changeMask: .weight)?
@@ -223,6 +230,17 @@ import Testing
         #expect(
             ChangeControlIQSettingsRequest(enabled: true, weightLbs: 19, totalDailyInsulinUnits: 0, changeMask: .weight)
                 == nil)
+        // Out of the mask and out of range: a .delivery write would carry weight 1500 lb or a total of 250 U.
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 1500, totalDailyInsulinUnits: 0) == nil)
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 0, totalDailyInsulinUnits: 250) == nil)
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 1500, totalDailyInsulinUnits: 250) == nil)
+        #expect(ChangeControlIQSettingsRequest(enabled: true, weightLbs: 19, totalDailyInsulinUnits: 4) == nil)
+        #expect(
+            ChangeControlIQSettingsRequest(enabled: true, weightLbs: 150, totalDailyInsulinUnits: 75, changeMask: [])
+                != nil)
+        #expect(
+            ChangeControlIQSettingsRequest(
+                enabled: true, weight: 200, weightUnit: .kilograms, totalDailyInsulinUnits: 0) == nil)
         #expect(
             ChangeControlIQSettingsRequest(
                 enabled: true, weightLbs: 150, totalDailyInsulinUnits: 256, changeMask: .weight) == nil)
@@ -302,21 +320,24 @@ import Testing
                 profileBasalRate: basal, profileCarbRatio: 3000, profileTargetBG: target, profileISF: isf,
                 idpStatusId: status)
         }
-        #expect(segment() != nil && segment(basal: 0xFFFF) != nil)
+        // The basal may be at most the highest maximum basal limit, 15 U/hr.
+        #expect(segment() != nil && segment(basal: 0) != nil && segment(basal: 15000) != nil)
+        #expect(segment(basal: 15001) == nil && segment(basal: 0xFFFF) == nil)
         #expect(segment(basal: 66000) == nil && segment(basal: 0x10000) == nil && segment(basal: -1) == nil)
         #expect(segment(idp: 256) == nil && segment(index: 256) == nil && segment(segment: 256) == nil)
         #expect(segment(op: 256) == nil && segment(status: 256) == nil && segment(start: 0x10000) == nil)
         #expect(segment(target: 0x10000) == nil && segment(isf: 0x10000) == nil)
 
-        func create(duration: Int = 300, timeBits: Int = 31, carbEntry: Int = 1, source: Int = 0xFF)
-            -> CreateIDPRequest?
-        {
+        func create(
+            basal: Int = 700, duration: Int = 300, timeBits: Int = 31, carbEntry: Int = 1, source: Int = 0xFF
+        ) -> CreateIDPRequest? {
             CreateIDPRequest(
-                name: "Weekend", firstSegmentProfileCarbRatio: 8000, firstSegmentProfileBasalRate: 700,
+                name: "Weekend", firstSegmentProfileCarbRatio: 8000, firstSegmentProfileBasalRate: basal,
                 firstSegmentProfileTargetBG: 110, firstSegmentProfileISF: 40, profileInsulinDuration: duration,
                 timeSegmentBitmask: timeBits, bolusSettingsBitmask: 5, carbEntry: carbEntry, idpSourceId: source)
         }
-        #expect(create() != nil)
+        #expect(create() != nil && create(basal: 15000) != nil)
+        #expect(create(basal: 15001) == nil && create(basal: -1) == nil)
         #expect(create(duration: 0x10000) == nil && create(timeBits: 256) == nil)
         #expect(create(carbEntry: 256) == nil && create(source: 256) == nil && create(source: -1) == nil)
 

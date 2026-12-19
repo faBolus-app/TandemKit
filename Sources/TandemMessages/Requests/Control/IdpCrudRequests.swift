@@ -19,8 +19,9 @@ public func isValidIDPName(_ name: String) -> Bool {
 }
 
 /// Creates a new IDP with a first time-segment (opcode 0xE6 → 0xE7). 35-byte cargo. modInsulin. Returns nil
-/// for a name that doesn't fit (`isValidIDPName`) or a value past its field's width (u16 or byte), rather than
-/// wrapping it.
+/// for a name that doesn't fit (`isValidIDPName`), a basal above the highest maximum basal limit
+/// (`SetMaxBasalLimitRequest.maxMaxHourlyBasalMilliunits`, 15 U/hr), or a value past its field's width (u16 or
+/// byte), rather than wrapping it.
 public struct CreateIDPRequest: Message {
     public static let props = MessageProps(
         opCode: 0xE6, size: 35, signed: true, type: .request, characteristic: .control, modifiesInsulinDelivery: true,
@@ -34,7 +35,7 @@ public struct CreateIDPRequest: Message {
         profileInsulinDuration: Int, timeSegmentBitmask: Int, bolusSettingsBitmask: Int,
         carbEntry: Int, idpSourceId: Int
     ) {
-        guard isValidIDPName(name),
+        guard isValidIDPName(name), isWithinBasalCeiling(firstSegmentProfileBasalRate),
             Bytes.fitU16(
                 firstSegmentProfileStartTime, firstSegmentProfileBasalRate, firstSegmentProfileTargetBG,
                 firstSegmentProfileISF, profileInsulinDuration),
@@ -103,8 +104,9 @@ public struct RenameIDPRequest: Message {
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }
 
-/// Sets one IDP time-segment's parameters (opcode 0xAA → 0xAB). 17-byte cargo. Nil for a value past its field's
-/// width (byte or u16), rather than wrapping it: a basal of 66000 mU/hr would otherwise go as 464.
+/// Sets one IDP time-segment's parameters (opcode 0xAA → 0xAB). 17-byte cargo. Nil for a basal above the
+/// highest maximum basal limit (`SetMaxBasalLimitRequest.maxMaxHourlyBasalMilliunits`, 15 U/hr) or a value past
+/// its field's width (byte or u16), rather than wrapping it: a basal of 66000 mU/hr would otherwise go as 464.
 public struct SetIDPSegmentRequest: Message {
     // The device-family claim is INHERITED for consistency with sibling IDP-CRUD requests, not
     // independently proven against the upstream annotation (upstream's own @MessageProps carries
@@ -121,7 +123,8 @@ public struct SetIDPSegmentRequest: Message {
         profileStartTime: Int, profileBasalRate: Int, profileCarbRatio: UInt32,
         profileTargetBG: Int, profileISF: Int, idpStatusId: Int
     ) {
-        guard Bytes.fitByte(idpId, profileIndex, segmentIndex, operationId, idpStatusId),
+        guard isWithinBasalCeiling(profileBasalRate),
+            Bytes.fitByte(idpId, profileIndex, segmentIndex, operationId, idpStatusId),
             Bytes.fitU16(profileStartTime, profileBasalRate, profileTargetBG, profileISF)
         else { return nil }
         self.cargo = Bytes.combine(
@@ -160,4 +163,10 @@ public struct SetIDPSettingsRequest: Message {
             [UInt8(profileCarbEntry), UInt8(changeTypeId)])
     }
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
+}
+
+/// A profile basal in milliunits per hour, from 0 to the highest maximum basal limit the delivery-limits write
+/// accepts: no setting of that limit allows a basal above it, so a rate past it can only be a mistake.
+func isWithinBasalCeiling(_ milliunitsPerHour: Int) -> Bool {
+    (0...Int(SetMaxBasalLimitRequest.maxMaxHourlyBasalMilliunits)).contains(milliunitsPerHour)
 }

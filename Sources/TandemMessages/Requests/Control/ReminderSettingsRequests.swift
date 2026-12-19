@@ -129,17 +129,24 @@ public struct SetQuickBolusSettingsRequest: Message {
         case carbGrams = 1
     }
 
+    /// The units steps Tandem's Mobi app offers, in milliunits: its `BolusUnitsIncrementAmount` values (MIN,
+    /// MU1000, MU2000, MAX; read from the app's bytecode, which the decompiled Java leaves out).
+    public static let unitsIncrementsMilliunits: Set<Int> = [500, 1000, 2000, 5000]
+    /// The carbs steps Tandem's Mobi app offers, in milligrams: its `BolusCarbsIncrementAmount` values (MIN,
+    /// MG_5000, MG_10000, MAX), from the same bytecode.
+    public static let carbsIncrementsMilligrams: Set<Int> = [2000, 5000, 10000, 15000]
+
     /// The fields as Tandem's Mobi app builds them (`QuickBolusRequestCargo`, readable Java): enabled, the
-    /// increment type, the units step in milliunits and the carbs step in milligrams (its
-    /// `BolusUnitsIncrementAmount` / `BolusCarbsIncrementAmount` values), and which settings changed. The change
-    /// mask's bits aren't named in readable code beyond the byte it fills. Nil for a step outside a u16 or a
-    /// mask outside a byte, rather than a wrapped value.
+    /// increment type, the units step in milliunits and the carbs step in milligrams, and which settings changed.
+    /// The app always sends both steps, each one of its enum's values (`unitsIncrementsMilliunits`,
+    /// `carbsIncrementsMilligrams`), so any other step is nil: every quick bolus is a whole number of steps. The
+    /// change mask's bits aren't named in readable code beyond the byte it fills; nil for one past its byte.
     public init?(
         enabled: Bool, increment: Increment, unitsIncrementMilliunits: Int, carbsIncrementMilligrams: Int,
         changeBitmask: Int
     ) {
-        guard (0...0xFFFF).contains(unitsIncrementMilliunits), (0...0xFFFF).contains(carbsIncrementMilligrams),
-            (0...0xFF).contains(changeBitmask)
+        guard Self.unitsIncrementsMilliunits.contains(unitsIncrementMilliunits),
+            Self.carbsIncrementsMilligrams.contains(carbsIncrementMilligrams), Bytes.fitByte(changeBitmask)
         else { return nil }
         self.init(
             enabled: enabled, modeRaw: Int(increment.rawValue),

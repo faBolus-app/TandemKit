@@ -31,7 +31,8 @@ reads those screens use.
     StreamDataPreflight and Unregister.
 - Typed forms where Tandem's code names what pumpX2 leaves raw (each failable, nil for a value it would
   otherwise wrap):
-  - `SetQuickBolusSettingsRequest(enabled:increment:unitsIncrementMilliunits:carbsIncrementMilligrams:changeBitmask:)`.
+  - `SetQuickBolusSettingsRequest(enabled:increment:unitsIncrementMilliunits:carbsIncrementMilligrams:changeBitmask:)`:
+    each step must be one Tandem's app offers (0.5, 1, 2 or 5 U; 2, 5, 10 or 15 g).
   - `SetSleepScheduleRequest(slot:enabled:activeDays:startMinutes:endMinutes:changes:)` with `ChangeMask`
     (pumpX2's bits; the app's own builder is native).
   - `ChangeControlIQSettingsRequest(enabled:weight:weightUnit:totalDailyInsulinUnits:changeMask:)` and
@@ -39,8 +40,8 @@ reads those screens use.
     to 1 always; `.weight` is the weight in that unit (`weightLbs` keeps its name for callers). Tandem's app
     sends pounds only, so kilograms are untested on a pump. A field the change mask names must be in the range
     Tandem's Control-IQ screen enters (its input validators: weight 20 to 440 lb, total daily insulin 5 to 200
-    units; 10 to 199 kg is a bound converted here); a field it doesn't name may be anything in width, 0 (not
-    set) included.
+    units; 10 to 199 kg is a bound converted here); a field it doesn't name may also be 0 (not set), but
+    nothing else outside that range.
   - `SetAutoOffAlertRequest(enabled:hours:)`: 5 to 24 hours, bitmask 0x03, as the app sends it.
 - Reads the settings screens use that TandemKit decoded only in part:
   - `ControlIQInfoV2Response.weight`, `.weightUnitRaw`, `.totalDailyInsulinUnits`, `.previousUserModeType`,
@@ -84,7 +85,8 @@ reads those screens use.
   SetIDPSegment, SetIDPSettings, SetActiveIDP and SetSensorType, SetModes' bitmap init (one of its seven
   commands only), and the raw quick-bolus and sleep-schedule inits (which also take nil for a wrong-length
   array, where they stopped the process). A segment basal of 66000 mU/hr went as 464, and SetModes(bitmap: 256)
-  and SetSensorType(256) as 0. Bytes are unchanged for every value they take.
+  and SetSensorType(256) as 0. CreateIDP's and SetIDPSegment's basal may be at most 15 U/hr, SetMaxBasalLimit's
+  highest limit. Bytes are unchanged for every value they take.
 - SetMaxBasalLimit's floor is 0.2 U/hr, the one Tandem's Mobi app's delivery-limits screen enters (its input
   validator, 0.2 to 15 U/hr); it was pumpX2's 1.0. It only goes to a Mobi. A caller that relied on the throw for
   0.2 to 0.99 U/hr now has the write built and sent.
