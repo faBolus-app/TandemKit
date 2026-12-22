@@ -296,7 +296,7 @@ if command == "help" || command == "--help" {
 
 // `bolus settle` needs no pump: it marks the last unsettled bench bolus as checked.
 if command == "bolus", args.dropFirst().first == "settle" {
-    var log = BolusLogFile.load()
+    guard var log = BolusLogFile.load() else { exit(1) }
     let note = args.dropFirst(2).joined(separator: " ")
     guard log.settleLast("settled by hand" + (note.isEmpty ? "" : ": \(note)")), BolusLogFile.save(log) else {
         print("no unsettled bench bolus in \(BolusLogFile.url.path)")
