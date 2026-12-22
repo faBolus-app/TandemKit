@@ -6,13 +6,19 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [0.23.0] — 2026-12-22
+
+A cancel or suspend is always sent, and the older writes refuse a value that doesn't fit. Source-breaking: see Changed.
+
 ### Fixed
 
 - A request that stops insulin is always sent: `CancelBolusRequest`, and on a Mobi `SuspendPumpingRequest`. Two op-77s
   with the undefined code, or one BAD_OPCODE, benched them like any other command, so later ones ended `notSent`
   without reaching the pump: for the connection, or, after BAD_OPCODE, until a retest. An op-77 now answers that
   request only, and a mark an earlier version recorded is ignored. One untried on the pump also no longer waits for
-  the link to hold, except behind an InitiateBolus that waits itself.
+  the link to hold, except behind an InitiateBolus that waits itself. A drop after such a refusal is still the pump's
+  answer, so it doesn't lengthen the wait to reconnect.
+- The bench tool refuses a bolus when its log can't be read, which it took for an empty one.
 
 ### Changed
 
@@ -778,7 +784,8 @@ firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatical
   `TandemBLE` (the CoreBluetooth central), with every outgoing message byte-exact against pumpx2's
   `cliparser` oracle. A signed 0.10 U saline bolus was delivered on a pump.
 
-[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/faBolus-app/TandemKit/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/faBolus-app/TandemKit/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/faBolus-app/TandemKit/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/faBolus-app/TandemKit/compare/v0.19.0...v0.20.0
