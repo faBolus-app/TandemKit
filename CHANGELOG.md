@@ -6,6 +6,14 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Fixed
+
+- A request that stops insulin is always sent: `CancelBolusRequest`, and on a Mobi `SuspendPumpingRequest`. Two op-77s
+  with the undefined code, or one BAD_OPCODE, benched them like any other command, so later ones ended `notSent`
+  without reaching the pump: for the connection, or, after BAD_OPCODE, until a retest. An op-77 now answers that
+  request only, and a mark an earlier version recorded is ignored. One untried on the pump also no longer waits for
+  the link to hold, except behind an InitiateBolus that waits itself.
+
 ### Changed
 
 - **Source-breaking:** the writes on the signed-write tables before 0.22.0 refuse a value past their fields'

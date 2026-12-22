@@ -8,6 +8,8 @@
 # `test` needs JDK 21 for the pumpx2 oracle: set PUMPX2_JAVA, or JAVA_HOME to a JDK 21.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# shellcheck source=scripts/select-xcode.sh
+. ./scripts/select-xcode.sh
 
 gate_build() { swift build --build-tests -Xswiftc -warnings-as-errors; }
 # Same flags as gate_build, so running both doesn't compile everything twice.

@@ -64,7 +64,7 @@ oracle-parity test.**
 
 ## Quality gates
 
-- `./scripts/check.sh` runs every gate; CI runs the same script, one gate per step, on Xcode 27.2.
+- `./scripts/check.sh` runs every gate; CI runs the same script, one gate per step, on Xcode 27.2 and 26.6.
   Each gate fails the build: compiler warnings, `swift test`, the `Bench/` package,
   `xcrun swift-format lint --strict`, SwiftLint, ShellCheck, actionlint and markdownlint. Nothing is grandfathered. A suppression is
   written inline, names the rule and gives a reason.

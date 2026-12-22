@@ -10,15 +10,21 @@ on:
 # always agree.
 jobs:
   swift:
-    name: Build and test (Xcode 27.2)
-    runs-on: xcode-27
+    name: Build and test (Xcode ${{ matrix.xcode }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {xcode: "27.2", runner: xcode-27}
+          - {xcode: "26.6", runner: macos-26}
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app && xcodebuild -version
+      - name: Select Xcode ${{ matrix.xcode }}
+        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app && xcodebuild -version
 
       - name: Set up JDK 21 for the pumpx2 oracle
         uses: actions/setup-java@v4

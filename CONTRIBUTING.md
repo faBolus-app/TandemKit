@@ -28,7 +28,7 @@ or change a message:
 
 ## The gates
 
-`./scripts/check.sh` runs every gate, and CI runs the same script, one gate per step, on Xcode 27.2:
+`./scripts/check.sh` runs every gate, and CI runs the same script, one gate per step, on Xcode 27.2 and 26.6:
 
 | Gate | What fails it |
 | --- | --- |
