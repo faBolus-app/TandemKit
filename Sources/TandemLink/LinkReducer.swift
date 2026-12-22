@@ -743,13 +743,14 @@ private final class Step {
         // A drop inside the settle window is the pump's answer to each op-77 still in its own window. Two
         // can be when a cancel was out beside another request; tying the drop to only one would let a
         // read that makes the pump drop the link cost another connection before it's held back.
-        // A BAD_OPCODE to a request that stops insulin records nothing about the command, but the drop after it is
-        // still the pump's answer: counted as instability, each try would double the wait to reconnect while the
+        // One that would mark any other command unsupported records nothing about a request that stops insulin, but
+        // the drop after it is still the pump's answer: counted as instability, each try would double the wait to reconnect while the
         // bolus the user is trying to stop goes on.
         var answered: (errorReply: ErrorReply, unsupported: Bool)?
         for errorReply in settling where errorReply.settleUntil > now {
             let code = errorReply.error.errorCodeId
-            let unsupported = errorReply.countsForCommand && (code == 6 || (code == 0 && errorReply.untested))
+            let refusesCommand = code == 6 || (code == 0 && errorReply.untested)
+            let unsupported = errorReply.countsForCommand && refusesCommand
             if !errorReply.countsForCommand {
                 // Its own answer only: nothing recorded about the command.
             } else if unsupported {
@@ -762,7 +763,7 @@ private final class Step {
             if let pending = errorReply.pending { complete(pending.request.id, .pumpError(errorReply.error)) }
             // The span names one: an unsupported command if any (the drop is its answer, so it isn't
             // counted as instability), else the latest.
-            let answersDrop = unsupported || (code == 6 && Self.stopsInsulin(errorReply.key))
+            let answersDrop = unsupported || (refusesCommand && Self.stopsInsulin(errorReply.key))
             if answersDrop || answered?.unsupported != true { answered = (errorReply, answersDrop) }
         }
         if let answered {

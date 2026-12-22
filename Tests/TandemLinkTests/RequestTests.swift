@@ -349,20 +349,23 @@ import TandemMessages
         #expect(!h.state.sittingOut.contains(MessageKey(CancelBolusRequest.self)))
     }
 
-    /// A drop right after a BAD_OPCODE to a cancel is the pump's answer to it, not instability: trying again never
-    /// makes the link wait longer to reconnect while the bolus goes on.
-    @Test func aDropAfterARefusedCancelIsntCountedAsInstability() {
-        var h = readyP1()
+    /// A drop right after a refusal of a cancel is the pump's answer to it, not instability: trying again never makes
+    /// the link wait longer to reconnect while the bolus goes on. A BAD_OPCODE is one on any pump, the undefined code
+    /// on a pump with no evidence of a cancel (API 3.2 here).
+    @Test(arguments: [(6, 2, 5), (0, 3, 2)] as [(UInt8, Int, Int)])
+    func aDropAfterARefusedCancelIsntCountedAsInstability(_ code: UInt8, _ major: Int, _ minor: Int) {
+        var h = LinkHarness()
+        h.makeReady(api: (major, minor))
         for _ in 1...4 {
             _ = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
-            h.replyError(code: 6, request: CancelBolusRequest.props.opCode, signedAt: Self.pumpTime)
+            h.replyError(code: code, request: CancelBolusRequest.props.opCode, signedAt: Self.pumpTime)
             h.apply(.disconnected(peripheralID: Self.id, drop))
             #expect(h.state.ladder.flaps == 0)
             #expect(
                 h.state.telemetry.spans.last?.reason
-                    == .afterUnsupportedRequest(MessageKey(CancelBolusRequest.self), errorCode: 6))
+                    == .afterUnsupportedRequest(MessageKey(CancelBolusRequest.self), errorCode: Int(code)))
             h.connectAndAuthenticate()
-            h.answerHandshake(pumpTime: Self.pumpTime)
+            h.answerHandshake(api: (major, minor))
         }
         #expect(h.state.support.recorded[LinkHarness.p1Unit]?[MessageKey(CancelBolusRequest.self)] == nil)
     }
