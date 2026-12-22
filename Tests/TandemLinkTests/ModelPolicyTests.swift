@@ -824,6 +824,25 @@ import TandemMessages
         #expect(h.writes(of: DismissNotificationRequest.self) == before + 1)
     }
 
+    /// A Mobi has no screen to stop insulin from: a refused suspend never stops the next one going out, and a t:slim is
+    /// still never sent one.
+    @Test func aRefusedSuspendNeverStopsTheNextOne() {
+        var h = readyMobi()
+        for (index, code) in ([0, 0, 0, 6, 6] as [UInt8]).enumerated() {
+            let suspend = h.submit(SuspendPumpingRequest(), allowing: .delivery)
+            #expect(h.writes(of: SuspendPumpingRequest.self) == index + 1)
+            h.replyError(code: code, request: SuspendPumpingRequest.props.opCode, signedAt: Self.pumpTime)
+            h.advance(by: 2)
+            #expect(
+                h.results[suspend] == .pumpError(ErrorResponse(cargo: [SuspendPumpingRequest.props.opCode, code])))
+        }
+        #expect(h.state.sittingOut.isEmpty)
+
+        var tslim = readyTslim()
+        let refused = tslim.submit(SuspendPumpingRequest(), allowing: .delivery)
+        #expect(tslim.results[refused] == .notSent(.signedWriteNotAllowed))
+    }
+
     /// The kind is checked in the bytes: a cargo edited to kind 4, a kind-4 id past 25, an extra action, or an
     /// unknown kind never reaches a t:slim, and only a well-formed acknowledgement reaches a Mobi.
     @Test func theDismissKindIsCheckedInTheBytes() {

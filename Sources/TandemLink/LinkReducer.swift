@@ -311,21 +311,28 @@ private final class Step {
             return complete(request.id, .notSent(.characteristicUnavailable))
         }
         let key = request.key
-        if state.sittingOut.contains(key) { return complete(request.id, .notSent(.sittingOut)) }
+        let stops = alwaysSent(message)
+        if !stops, state.sittingOut.contains(key) { return complete(request.id, .notSent(.sittingOut)) }
         // The matrix decides, not the API version: a minApi above the pump's version leaves the
         // read untested, so it's probed once instead of never sent.
         let entry = state.support.entry(
             for: key, unit: identity.unit, model: identity.model, apiVersion: identity.apiVersion)
-        if entry.status == .unsupported { return complete(request.id, .notSent(.unsupported)) }
+        if !stops, entry.status == .unsupported { return complete(request.id, .notSent(.unsupported)) }
         let untested = entry.status == .untested
         if untested, !message.signed, connection.probingStopped {
             return complete(request.id, .notSent(.probeStopped))
         }
         // A developer write always waits for the link to hold, as an untested write does, whatever this app has
-        // recorded about it: one answer must not let the next go in the burst after connecting.
+        // recorded about it: one answer must not let the next go in the burst after connecting. A request that
+        // stops insulin goes at once, tried on this pump before or not, except behind an InitiateBolus that waits
+        // itself: it must never reach the pump ahead of the bolus it is meant to stop.
+        let waitsForHold =
+            stops
+            ? connection.queue.contains { $0.waitsForHold && $0.request.message is InitiateBolusRequest }
+            : untested || SupportMatrix.developerWrites.contains(key)
         let pending = Pending(
             request: request, untested: untested, attemptsLeft: message.signed ? 0 : config.readRetries,
-            waitsForHold: untested || SupportMatrix.developerWrites.contains(key))
+            waitsForHold: waitsForHold)
         if jumpsQueue(message) {
             state.connection?.queue.insert(pending, at: 0)
         } else {
@@ -338,6 +345,17 @@ private final class Step {
     /// waits for its reply: a bolus cancel on a pump whose policy says so.
     func jumpsQueue(_ message: any Message) -> Bool {
         policy.cancelJumpsQueue && message is CancelBolusRequest
+    }
+
+    /// A request that stops insulin, a bolus cancel or a suspend, is always sent, whatever the pump answered to
+    /// earlier ones: an op-77 answers that request only, and never marks the command unsupported or makes it sit
+    /// out, nor does such a mark recorded by an earlier version hold one back. The most a refused one can cost is a
+    /// connection; one never sent leaves insulin going in that the user asked to stop, and a pump with no screen of
+    /// its own has no other way to stop it. Which pumps take a suspend at all is still the signed-write table's.
+    func alwaysSent(_ message: any Message) -> Bool { Self.stopsInsulin(MessageKey(message)) }
+
+    static func stopsInsulin(_ key: MessageKey) -> Bool {
+        key == MessageKey(CancelBolusRequest.self) || key == MessageKey(SuspendPumpingRequest.self)
     }
 
     func cancel(_ id: RequestID) {
@@ -418,6 +436,8 @@ private final class Step {
             let key = pending.request.key
             if connection.unavailable.contains(pending.request.message.characteristic) {
                 refused[pending.request.id] = .characteristicUnavailable
+            } else if alwaysSent(pending.request.message) {
+                continue
             } else if state.sittingOut.contains(key) {
                 refused[pending.request.id] = .sittingOut
             } else if state.support.entry(
@@ -723,10 +743,14 @@ private final class Step {
         // A drop inside the settle window is the pump's answer to each op-77 still in its own window. Two
         // can be when a cancel was out beside another request; tying the drop to only one would let a
         // read that makes the pump drop the link cost another connection before it's held back.
+        // One that would mark any other command unsupported records nothing about a request that stops insulin, but
+        // the drop after it is still the pump's answer: counted as instability, each try would double the wait to reconnect while the
+        // bolus the user is trying to stop goes on.
         var answered: (errorReply: ErrorReply, unsupported: Bool)?
         for errorReply in settling where errorReply.settleUntil > now {
             let code = errorReply.error.errorCodeId
-            let unsupported = errorReply.countsForCommand && (code == 6 || (code == 0 && errorReply.untested))
+            let refusesCommand = code == 6 || (code == 0 && errorReply.untested)
+            let unsupported = errorReply.countsForCommand && refusesCommand
             if !errorReply.countsForCommand {
                 // Its own answer only: nothing recorded about the command.
             } else if unsupported {
@@ -739,7 +763,8 @@ private final class Step {
             if let pending = errorReply.pending { complete(pending.request.id, .pumpError(errorReply.error)) }
             // The span names one: an unsupported command if any (the drop is its answer, so it isn't
             // counted as instability), else the latest.
-            if unsupported || answered?.unsupported != true { answered = (errorReply, unsupported) }
+            let answersDrop = unsupported || (refusesCommand && Self.stopsInsulin(errorReply.key))
+            if answersDrop || answered?.unsupported != true { answered = (errorReply, answersDrop) }
         }
         if let answered {
             let key = answered.errorReply.key
@@ -1210,7 +1235,8 @@ private final class Step {
             ErrorReply(
                 key: MessageKey(inFlight.message), error: error, pending: pending, untested: untested,
                 signed: inFlight.message.signed, settleUntil: now + config.errorSettleWindow,
-                countsForCommand: !SupportMatrix.isMalfunctionAcknowledgement(inFlight.message)))
+                countsForCommand: !SupportMatrix.isMalfunctionAcknowledgement(inFlight.message)
+                    && !alwaysSent(inFlight.message)))
         startSettleWindow()
     }
 
@@ -1250,7 +1276,7 @@ private final class Step {
         var retry: Pending?
         switch code {
         case _ where !errorReply.countsForCommand:
-            break  // a malfunction acknowledgement's refusal says nothing about DismissNotification's other kinds
+            break  // a malfunction acknowledgement's, or one that stops insulin: its own answer only
         case 6:
             // BAD_OPCODE: the pump says the command isn't there.
             recordEvidence(.unsupported, for: errorReply.key, note: "op-77 BAD_OPCODE")

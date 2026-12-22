@@ -308,6 +308,101 @@ import TandemMessages
         #expect(h.writes(of: CurrentBatteryV1Request.self) == 2)
     }
 
+    // MARK: A cancel is always sent
+
+    static let cancelRefusal: [UInt8] = [CancelBolusRequest.props.opCode, 0]
+
+    /// However often the pump answers a cancel with an op-77, and whatever its code, each answers that cancel only
+    /// and the next one still goes, on this connection and the next.
+    @Test func aRefusedCancelNeverStopsTheNextOne() {
+        var h = readyP1()
+        var sent = 0
+        for code: UInt8 in [0, 0, 0, 6, 6, 2] {
+            let cancel = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
+            sent += 1
+            #expect(h.writes(of: CancelBolusRequest.self) == sent)
+            h.replyError(code: code, request: CancelBolusRequest.props.opCode, signedAt: Self.pumpTime)
+            h.advance(by: 2)
+            #expect(
+                h.results[cancel] == .pumpError(ErrorResponse(cargo: [CancelBolusRequest.props.opCode, code])))
+        }
+        #expect(h.state.sittingOut.isEmpty)
+        #expect(h.state.support.recorded[LinkHarness.p1Unit]?[MessageKey(CancelBolusRequest.self)] == nil)
+        h.apply(.disconnected(peripheralID: Self.id, drop))
+        h.connectAndAuthenticate()
+        h.answerHandshake(pumpTime: Self.pumpTime)
+        _ = h.submit(CancelBolusRequest(bolusId: 8)!, allowing: .delivery)
+        #expect(h.writes(of: CancelBolusRequest.self) == sent + 1)
+    }
+
+    /// The link dropping after each refusal doesn't stop the next cancel either.
+    @Test(arguments: [0, 6] as [UInt8]) func aCancelThatDropsTheLinkIsStillSentOnTheNext(_ code: UInt8) {
+        var h = readyP1()
+        for sent in 1...4 {
+            _ = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
+            #expect(h.writes(of: CancelBolusRequest.self) == sent)
+            h.replyError(code: code, request: CancelBolusRequest.props.opCode, signedAt: Self.pumpTime)
+            h.apply(.disconnected(peripheralID: Self.id, drop))  // inside the settle window
+            h.connectAndAuthenticate()
+            h.answerHandshake(pumpTime: Self.pumpTime)
+        }
+        #expect(!h.state.sittingOut.contains(MessageKey(CancelBolusRequest.self)))
+    }
+
+    /// A drop right after a refusal of a cancel is the pump's answer to it, not instability: trying again never makes
+    /// the link wait longer to reconnect while the bolus goes on. A BAD_OPCODE is one on any pump, the undefined code
+    /// on a pump with no evidence of a cancel (API 3.2 here).
+    @Test(arguments: [(6, 2, 5), (0, 3, 2)] as [(UInt8, Int, Int)])
+    func aDropAfterARefusedCancelIsntCountedAsInstability(_ code: UInt8, _ major: Int, _ minor: Int) {
+        var h = LinkHarness()
+        h.makeReady(api: (major, minor))
+        for _ in 1...4 {
+            _ = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
+            h.replyError(code: code, request: CancelBolusRequest.props.opCode, signedAt: Self.pumpTime)
+            h.apply(.disconnected(peripheralID: Self.id, drop))
+            #expect(h.state.ladder.flaps == 0)
+            #expect(
+                h.state.telemetry.spans.last?.reason
+                    == .afterUnsupportedRequest(MessageKey(CancelBolusRequest.self), errorCode: Int(code)))
+            h.connectAndAuthenticate()
+            h.answerHandshake(api: (major, minor))
+        }
+        #expect(h.state.support.recorded[LinkHarness.p1Unit]?[MessageKey(CancelBolusRequest.self)] == nil)
+    }
+
+    /// A pairing kept from a version that recorded a cancel as unsupported still sends one.
+    @Test func aCancelRecordedUnsupportedEarlierIsStillSent() {
+        var support = SupportMatrix()
+        support.record(
+            .unsupported, for: MessageKey(CancelBolusRequest.self), on: LinkHarness.p1Unit, note: "an earlier version")
+        var h = LinkHarness()
+        h.makeReady(support: support)
+        _ = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
+        #expect(h.writes(of: CancelBolusRequest.self) == 1)
+    }
+
+    /// On a pump with no evidence of a cancel (API 3.2 here) one goes at once, not after the link has held; but
+    /// never ahead of an InitiateBolus that is itself waiting for the hold.
+    @Test func anUntriedCancelDoesntWaitForTheHoldUnlessItsBolusDoes() throws {
+        var h = LinkHarness()
+        h.makeReady(api: (3, 2))
+        _ = h.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
+        #expect(h.writes(of: CancelBolusRequest.self) == 1)
+
+        var both = LinkHarness()
+        both.makeReady(api: (3, 2))
+        let bolus = try InitiateBolusRequest(
+            validating: 1000, bolusID: 7, bolusTypeBitmask: 8, foodVolume: 0, correctionVolume: 0, bolusCarbs: 0,
+            bolusBG: 0, bolusIOB: 0, extendedVolume: 0, extendedSeconds: 0, extended3: 0)
+        _ = both.submit(bolus, allowing: .delivery)
+        _ = both.submit(CancelBolusRequest(bolusId: 7)!, allowing: .delivery)
+        #expect(both.writes(of: InitiateBolusRequest.self) == 0)
+        #expect(both.writes(of: CancelBolusRequest.self) == 0)
+        both.advance(by: both.state.holdWindow + 1)
+        #expect(both.writes(of: InitiateBolusRequest.self) == 1)
+        #expect(both.writes(of: CancelBolusRequest.self) == 0, "the bolus is on the wire, and goes first")
+    }
+
     /// A read that sat out one connection is sent again on the next: the pump fumbling it once mustn't
     /// lose it (IOB, the alerts, history) until the app relaunches.
     @Test func aReadThatSatOutIsTriedAgainOnTheNextConnection() {

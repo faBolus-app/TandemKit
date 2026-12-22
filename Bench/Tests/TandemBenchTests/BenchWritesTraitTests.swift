@@ -138,6 +138,17 @@ import Testing
         #expect(BenchBolusLog(entries: settled).refusal(now: now.addingTimeInterval(3600)) == nil)
     }
 
+    /// A log that is there but doesn't read may hold an unsettled bolus: it is never taken for an empty one.
+    @Test func aLogThatDoesntReadIsNeverEmpty() throws {
+        #expect(BenchBolusLog.read(nil)?.entries.isEmpty == true)
+        #expect(BenchBolusLog.read(Data()) == nil)
+        #expect(BenchBolusLog.read(Data(#"{"entries": [{"bolusId": 7"#.utf8)) == nil)
+        let log = BenchBolusLog(entries: [.init(date: Date(), serial: 1, kind: "units", bolusId: 7)])
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        #expect(BenchBolusLog.read(try encoder.encode(log)) == log)
+    }
+
     /// Two runs at once: each keeps the other's entries, and a settled outcome isn't lost to a stale copy.
     @Test func savingMergesWithTheCopyOnDisk() {
         let t = Date(timeIntervalSince1970: 1_800_000_000)

@@ -266,6 +266,15 @@ public struct BenchBolusLog: Codable, Sendable, Equatable {
 
     public init(entries: [Entry] = []) { self.entries = entries }
 
+    /// The log a file holds: empty when there is no file yet, nil when there is one that doesn't read. That one may
+    /// hold a bolus with no settled outcome, so it never counts as an empty log.
+    public static func read(_ data: Data?) -> BenchBolusLog? {
+        guard let data else { return BenchBolusLog() }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode(BenchBolusLog.self, from: data)
+    }
+
     /// Why no bolus may go out now, or nil.
     public func refusal(now: Date) -> String? {
         if let open = entries.last(where: { $0.outcome == nil }) {

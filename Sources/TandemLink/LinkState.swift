@@ -254,6 +254,7 @@ struct ErrorReply: Sendable {
     var settleUntil: LinkTime
     /// Whether this op-77 is evidence about the command (`key`). A malfunction acknowledgement shares
     /// DismissNotification's opcode with the kinds a Mobi is on record taking; its refusal is its own answer
-    /// and never marks the command unsupported or makes it sit out.
+    /// and never marks the command unsupported or makes it sit out. Nor does one to a request
+    /// that stops insulin: the next is always sent.
     var countsForCommand = true
 }

@@ -54,17 +54,27 @@ enum BolusLogFile {
             ".tandemkit-bench/bench-boluses.json")
     }
 
-    static func load() -> BenchBolusLog {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        guard let data = try? Data(contentsOf: url), let log = try? decoder.decode(BenchBolusLog.self, from: data)
-        else { return BenchBolusLog() }
+    /// Nil, said, when there is a log that can't be read: no bolus goes then, and nothing is written over it.
+    static func load() -> BenchBolusLog? {
+        var data: Data?
+        if FileManager.default.fileExists(atPath: url.path) {
+            // A file that is there but can't be opened reads as a log that doesn't decode.
+            data = (try? Data(contentsOf: url)) ?? Data()
+        }
+        guard let log = BenchBolusLog.read(data) else {
+            // Printed, not said: `bolus settle` has no transcript.
+            print(
+                "the bench bolus log at \(url.path) can't be read: check the pump's last bolus, then repair the file or "
+                    + "move it away")
+            return nil
+        }
         return log
     }
 
     /// Fails loudly: a bolus is never sent unless its entry was written first.
     static func save(_ log: BenchBolusLog) -> Bool {
-        let log = log.merging(load())
+        guard let stored = load() else { return false }
+        let log = log.merging(stored)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -240,7 +250,7 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
             "RESULT not sent: --before-reply needs a pump whose link writes a cancel while a request waits (a Mobi); "
                 + "this one's waits its turn")
     }
-    var log = BolusLogFile.load()
+    guard var log = BolusLogFile.load() else { return say("RESULT not sent: the bolus log can't be read") }
     if let why = log.refusal(now: Date()) { return say("RESULT not sent: \(why)") }
     if kind == .correction, bg <= 0 { return say("RESULT not sent: a correction needs --bg") }
     let reservoir = s.reply(await s.request(InsulinStatusRequest()), as: InsulinStatusResponse.self)
