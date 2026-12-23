@@ -97,9 +97,9 @@ public struct LinkState: Sendable {
 }
 
 /// The failures in a row that double the reconnect cooldown: drops (one after the link held included)
-/// and failed connects. It resets only after an authenticated hold, or when the caller connects afresh;
-/// a rescan never resets it. t:connect resets on every connect instead, which on iOS, where a pending
-/// connect doesn't fail, would leave a pump that connects and drops at once retried at the base forever.
+/// and failed connects. It resets only after an authenticated hold, or when the caller connects afresh; a
+/// rescan never resets it. Resetting on every connect would, on iOS, where a pending connect doesn't fail,
+/// leave a pump that connects and drops at once retried at the base forever.
 public struct ReconnectLadder: Sendable, Equatable {
     /// Failures in a row since the link last held.
     public internal(set) var flaps = 0

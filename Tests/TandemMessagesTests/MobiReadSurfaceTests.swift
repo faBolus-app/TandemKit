@@ -2,8 +2,7 @@ import Foundation
 import Testing
 @testable import TandemMessages
 
-/// What a Mobi's status reads carry, decoded as Tandem's Mobi app decodes them, against the captures of a real
-/// Mobi where there are any (pumpX2's, MIT).
+/// What a Mobi's status reads carry, against the captures of a real Mobi where there are any (pumpX2's, MIT).
 @Suite struct MobiReadSurfaceTests {
     private func frame(_ hex: String) throws -> [UInt8] { Array(try Hex.decode(hex).dropFirst(2)) }
 
@@ -33,7 +32,7 @@ import Testing
         #expect(status.isCartridgeInstalled && status.isReadyForTherapy && !status.isEstimateState)
     }
 
-    /// Bits 11 and 12 aren't read, as in Tandem's app; each other bit sets one flag, and a short cargo none.
+    /// Bits 11 and 12 aren't read; each other bit sets one flag, and a short cargo none.
     @Test func eachPumpStatusBitIsOneFlag() {
         let flags: [(UInt32, KeyPath<PumpStatusResponse, Bool>)] = [
             (0, \.isDeliveringTherapy), (1, \.canResumeTherapy), (2, \.canAutoResume), (3, \.isBolusAllowed),

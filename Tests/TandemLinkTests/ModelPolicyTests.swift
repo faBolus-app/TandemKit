@@ -81,8 +81,8 @@ import TandemMessages
         }
     }
 
-    /// Tandem's Mobi app's window: 3.8 up to below 4.0. A Mobi at 3.5 or 3.6 (on record) is refused, and so
-    /// is one updated to 4.0, until the window is widened on evidence.
+    /// A Mobi's API window: 3.8 up to below 4.0. A Mobi at 3.5 or 3.6 (on record) is refused, and so is one
+    /// updated to 4.0, until the window is widened on evidence.
     @Test func aMobiOutsideItsApiWindowIsRefused() {
         for api in [(3, 5), (3, 6), (4, 0)] {
             var h = LinkHarness.withMobi()
@@ -317,7 +317,7 @@ import TandemMessages
         #expect(h.state.connection?.requestsPaused == false)
     }
 
-    /// A t:slim ignores bit 19, as t:connect does.
+    /// Bit 19 is ignored on a t:slim.
     @Test func aTslimIgnoresBit19() {
         var h = readyTslim()
         h.apply(.notified(.qualifyingEvents, notice(.pumpCommunicationsSuspended)))
@@ -891,9 +891,9 @@ import TandemMessages
         return false
     }
 
-    /// The pump answers a clock change from the clock it set (Tandem's Mobi app's capture). That reply is
-    /// fresh, and so is every signed reply after it: the link follows the new clock, so a time zone change
-    /// doesn't leave every later outcome, a bolus's included, unknown.
+    /// The pump answers a clock change from the clock it set (a recorded capture). That reply is fresh, and
+    /// so is every signed reply after it: the link follows the new clock, so a time zone change doesn't
+    /// leave every later outcome, a bolus's included, unknown.
     @Test func aClockChangeMovesTheClockTheRepliesAreCheckedAgainst() {
         var h = readyMobi()
         let later = Self.pumpTime + 3 * 3600

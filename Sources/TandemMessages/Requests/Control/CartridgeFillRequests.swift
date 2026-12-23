@@ -94,10 +94,10 @@ public struct FillCannulaRequest: Message {
     }
 }
 
-/// Suspends the prime/tubing step (opcode 0xEE → 0xEF). Tandem's Mobi app sends it before ChangeCartridge when
-/// its LoadStatus read shows a tubing fill under way and not yet suspended (empty cargo; `EmptyRequestMessage`).
-/// It stops insulin moving through the tubing, so it needs a `.delivery` grant; pumpX2 doesn't mark it
-/// `modifiesInsulinDelivery`, and the bytes stay pumpX2's.
+/// Suspends the prime/tubing step (opcode 0xEE → 0xEF). For before ChangeCartridge, when the LoadStatus read
+/// shows a tubing fill under way and not yet suspended (empty cargo; `EmptyRequestMessage`). No record of a real
+/// Mobi accepting it. It stops insulin moving through the tubing, so it needs a `.delivery` grant; pumpX2
+/// doesn't mark it `modifiesInsulinDelivery`, and the bytes stay pumpX2's.
 public struct PrimeTubingSuspendRequest: Message {
     public static let props = MessageProps(
         opCode: 0xEE, size: 0, signed: true, type: .request,

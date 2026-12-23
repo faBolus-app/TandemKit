@@ -41,7 +41,7 @@ whether the change came from upstream `main` or `dev`.
 **(d) Review dose-path changes in full.** An adopted change lands on `main` by pull request, with its test
 and a code review. A change that sets `modifiesInsulinDelivery: true`, or touches a bolus or status-read
 path, gets a second, independent review. Pump behavior the change relies on that no hardware has confirmed
-goes in faBolus's `docs/UNVERIFIED-GUESSES.md`.
+goes in faBolus's `docs/ASSUMPTIONS.md`.
 
 **(e) Move the baselines only after the pull request merges.** Bump the pumpx2 submodule
 (`vendor/pumpx2-oracle`) and its row in `PINNED.md`, and the controlX2 commits under "Upstream controlX2

@@ -321,7 +321,7 @@ struct OracleParityTests {
     }
 
     @Test func setAutoOffAlertRequestMatchesOracle() throws {
-        // In hours, 5 to 24, as Tandem's Mobi app sends it (pumpX2 says minutes; the bytes are the same).
+        // In hours, 5 to 24 (pumpX2 says minutes; the bytes are the same).
         let oracle = try oracleSignedPackets("SetAutoOffAlertRequest", txId: 19, json: "[true, 12, 0]")
         let swift = try swiftSignedPackets(
             try #require(SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 12, bitmask: 0)), txId: 19)

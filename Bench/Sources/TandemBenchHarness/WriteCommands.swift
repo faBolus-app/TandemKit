@@ -243,8 +243,8 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
             Double(form.wholeMilliunits) / 1000)
         : String(format: "%.2f U", Double(o.milliunits) / 1000)
     guard await s.whenReady() else { return say("RESULT not sent: the link wasn't ready") }
-    // The early cancel relies on the link writing a cancel while InitiateBolus waits, which only the model's
-    // policy does (a Mobi's, as Tandem's Mobi app writes its cancel). On another the cancel would wait its turn.
+    // The early cancel relies on the link writing a cancel while InitiateBolus waits, which only a Mobi's policy
+    // does. On another the cancel would wait its turn.
     if f.cancelBeforeReply, !BenchLinkSetup.configuration().policy(for: s.model).cancelJumpsQueue {
         return say(
             "RESULT not sent: --before-reply needs a pump whose link writes a cancel while a request waits (a Mobi); "
@@ -301,8 +301,7 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
 
     // The entries, with the bytes every pumpX2 capture has (a BG from source REMOTE, 1; the carb entry's third
     // byte 1): the BG first, then the carbs. By default before InitiateBolus, as the app sends them to a t:slim
-    // (PumpSession's BolusCommands); with `--entries after`, once InitiateBolus is answered, as Tandem's Mobi
-    // app sends them.
+    // (PumpSession's BolusCommands); with `--entries after`, once InitiateBolus is answered.
     let pumpTime = clock?.pumpTimeSinceReset ?? 0
     let sendsBg = kind == .correction || (kind == .carb || kind == .extended) && bg > 0
     let sendsCarbs = kind == .carb
@@ -333,7 +332,7 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
     }
     if !f.entriesAfter, sendsBg || sendsCarbs {
         if s.model == .mobi {
-            say("  the BG and carb entries go before InitiateBolus (the t:slim order); `--entries after` sends Mobi's")
+            say("  the BG and carb entries go before InitiateBolus (the t:slim order); see `--entries after`")
         }
         if let why = await sendEntries() {
             await release("an entry wasn't accepted")
@@ -464,8 +463,8 @@ func bolus(_ s: BenchSession, kind: BenchBolusKind, _ o: BolusOptions) async {
         s.transport.onControlWritten = nil
         say("  the early cancel wasn't sent: InitiateBolus's write was never seen")
     }
-    // Tandem's Mobi app sends the entries once InitiateBolus is answered, accepted or not. Not after an unknown
-    // outcome: the app also sends them after a timeout, but here they would go out on a later connection.
+    // The entries go once InitiateBolus is answered, accepted or not. Not after an unknown outcome: they would
+    // go out on a later connection.
     if f.entriesAfter {
         switch initiate {
         case .reply, .pumpError:
@@ -652,7 +651,8 @@ func waitUntilDelivering(_ s: BenchSession, id: Int) async {
 
 /// The cancel-overlap check (bench step 15): a CurrentBolusStatus read whose write the transport holds
 /// back. The link gives up on it after 2 s and sends the cancel; the held read goes out just before the
-/// cancel's write, so the pump has it outstanding when the cancel arrives, as when Mobi writes a cancel.
+/// cancel's write, so the pump has it outstanding when the cancel arrives, as when the link writes a Mobi's
+/// cancel.
 @MainActor
 func holdAStatusRead(_ s: BenchSession) async {
     s.transport.hold.hold(next: .currentStatus)
@@ -769,7 +769,7 @@ func verdictText(_ r: RequestResult) -> String {
 
 // MARK: Bolus permission, held and released with no bolus
 
-/// Guess 37: does the pump take back a granted permission (notice bit 31), when it lapses or when its own
+/// Assumption 37: does the pump take back a granted permission (notice bit 31), when it lapses or when its own
 /// bolus screen opens? This sends BolusPermission and BolusPermissionRelease and nothing else: no carb or
 /// BG entry and no InitiateBolus, so nothing can be delivered, whatever is in the cartridge.
 @MainActor
@@ -817,8 +817,8 @@ func permission(_ s: BenchSession, seconds: Double) async {
     let until = s.link.now + seconds
     while s.link.now < until, revokedAt == nil { await s.pause(1) }
     if let revokedAt { say(String(format: "  bit 31 arrived %.1f s after the request", revokedAt - start)) }
-    // Why the pump changed the permission, as Tandem's Mobi app asks on each bit 31. An unsigned read; on a
-    // pump that hasn't answered it before it's a careful probe.
+    // Why the pump changed the permission, asked on each bit 31. An unsigned read; on a pump that hasn't
+    // answered it before it's a careful probe.
     if reasonPending {
         reasonPending = false
         let result = await s.request(
@@ -880,7 +880,7 @@ func pumping(_ s: BenchSession, suspend: Bool) async {
     await s.pause(5)
     await basal("5 s after")
     if suspend, case .reply = result {
-        say("  the pump stays suspended until `resume` (or Tandem's app); a long suspend raises its resume alarm")
+        say("  the pump stays suspended until `resume`; a long suspend raises its resume alarm")
     }
     say("RESULT \(name): \(verdictText(result))\(status.map { ", status \($0)" } ?? "")")
 }

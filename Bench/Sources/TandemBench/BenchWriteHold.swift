@@ -2,7 +2,7 @@ import Foundation
 import TandemMessages
 
 /// The cancel-overlap check's write order: whether a t:slim answers a control request written while a
-/// request on another characteristic still waits for its reply, as Mobi writes its cancel.
+/// request on another characteristic still waits for its reply, as the link writes a Mobi's cancel.
 ///
 /// The link sends one request at a time, and the bench doesn't change that. Instead the bench transport
 /// holds one request's write back: the link gives up on it at its short deadline and sends the next, and

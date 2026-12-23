@@ -7,8 +7,8 @@ import Testing
 /// The bench bolus's options for the Mobi's dose-path checks: the extended bolus and its cap, and which
 /// options go together.
 @Suite struct BenchBolusOptionTests {
-    /// The extended bolus is Tandem's Mobi app's captured form at 0.05 U now and 0.05 U later: mask 12, the now
-    /// part as the total, the later part as extended volume, the duration in seconds, the BG, nothing else.
+    /// The extended bolus is the captured form at 0.05 U now and 0.05 U later: mask 12, the now part as the
+    /// total, the later part as extended volume, the duration in seconds, the BG, nothing else.
     @Test func theExtendedBolusIsTheCapturedFormAtTheBenchDose() throws {
         let r = try BenchBolusKind.extended.request(bolusId: 501, carbs: 9, bg: 170, extendedMinutes: 20)
         let captured = try InitiateBolusRequest(
@@ -23,11 +23,11 @@ import Testing
         #expect(r.operationRisk == .delivery)
     }
 
-    /// Tandem's Mobi app's duration bounds: at least 15 minutes and at most 15 U/h later, at most 8 hours
-    /// (2 under Control-IQ 1.0) and at least 0.1 U/h later.
+    /// The duration bounds: at least 15 minutes and at most 15 U/h later, at most 8 hours (2 under
+    /// Control-IQ 1.0) and at least 0.1 U/h later.
     @Test func extendedDurationsAreTheAppsBounds() {
         #expect(BenchExtendedBolus.Form.short.minutes == 15...30)
-        // The bench keeps to Control-IQ 1.0's 2 hours, the strictest limit; with it off the app goes to 8 hours.
+        // The bench keeps to Control-IQ 1.0's 2 hours, the strictest limit; with it off the bound is 8 hours.
         #expect(BenchExtendedBolus.capabilityMaxMinutes == 120)
         #expect(BenchExtendedBolus.minutes(laterMilliunits: 250) == 15...120)
         #expect(BenchExtendedBolus.minutes(laterMilliunits: 250, capabilityMaxMinutes: 480) == 15...150)
@@ -42,8 +42,8 @@ import Testing
     }
 
     /// The two-hour form: 0.05 U now and 0.2 U later over exactly 120 minutes, 0.25 U in all. 0.2 U over 2 h is
-    /// 0.1 U/h, the app's lowest later rate, and 2 h is its Control-IQ 1.0 limit: the longest duration the app
-    /// offers for 0.2 U, and nothing smaller could go 2 h.
+    /// 0.1 U/h, the lowest later rate allowed, and 2 h is the Control-IQ 1.0 limit: the longest duration for
+    /// 0.2 U, and nothing smaller could go 2 h.
     @Test func theTwoHourFormIsTheSmallestLaterPartForTwoHours() throws {
         let form = BenchExtendedBolus.Form.twoHours
         #expect(form.laterMilliunits == 200 && form.wholeMilliunits == 250 && form.minutes == 120...120)

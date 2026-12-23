@@ -8,10 +8,9 @@ import TandemMessages
 /// capture's form (mask 1, the whole dose as food, carbs and BG filled in). Correction-only is in no
 /// capture: its mask is the library's rule for a dose with no carbs and a correction (FOOD2 | CORRECTION,
 /// 10), and the bench run is what confirms the pump takes it. Every mask comes from
-/// `InitiateBolusRequest.typeBitmask`, the one the app uses too. `cancel` is a units-only bolus
-/// cancelled as soon as the pump accepts it. `extended` is Tandem's Mobi app's captured extended form, at the
-/// bench's larger finished doses (`BenchExtendedBolus`).
-/// A bench dose outside 0.05 to 1 U.
+/// `InitiateBolusRequest.typeBitmask`, the one the app uses too. `cancel` is a units-only bolus cancelled as
+/// soon as the pump accepts it. `extended` is the captured extended form, at the bench's larger finished
+/// doses (`BenchExtendedBolus`). A bench dose outside 0.05 to 1 U.
 public struct BenchDoseOutOfRange: Error, Equatable {
     public let milliunits: UInt32
 }
@@ -56,7 +55,7 @@ public enum BenchBolusKind: String, CaseIterable, Sendable {
         case .correction:
             return "no capture: mask 10 (FOOD2 | CORRECTION), the dose as correction, with the BG; this run confirms it"
         case .extended:
-            return "Tandem's Mobi app capture form (0.5 U half over 2 h: mask 12, the now part as the total, the later "
+            return "pumpX2 capture form (0.5 U half over 2 h: mask 12, the now part as the total, the later "
                 + "part as extended volume, its duration in seconds, the BG; no food, correction or carbs)"
         }
     }
@@ -87,28 +86,28 @@ public enum BenchBolusKind: String, CaseIterable, Sendable {
     }
 }
 
-/// The bench's extended bolus: 0.05 U now and a later part, in one of two allowed forms, each the
-/// only finished doses above 0.05 U. The cargo is the form of Tandem's Mobi app's captured extended
-/// InitiateBolus (the now part as the total, the later part as extended volume, the duration in seconds, mask
-/// 12), so the library's bytes are the captured ones.
+/// The bench's extended bolus: 0.05 U now and a later part, in one of two allowed forms, each the only
+/// finished doses above 0.05 U. The cargo is the form of the captured extended InitiateBolus (the now part as
+/// the total, the later part as extended volume, the duration in seconds, mask 12), so the library's bytes
+/// are the captured ones.
 public enum BenchExtendedBolus {
     public static let nowMilliunits: UInt32 = 50
-    /// The longest extended duration Tandem's Mobi app offers under Control-IQ 1.0, the strictest of its limits
-    /// (8 hours with Control-IQ off or 1.5). The bench keeps to it, so every duration it sends is one the app
-    /// offers whatever Control-IQ is set to.
+    /// The longest extended duration under Control-IQ 1.0, the strictest limit (8 hours with Control-IQ off or
+    /// 1.5; not confirmed on a pump). The bench keeps to it, so every duration it sends is within the limit
+    /// whatever Control-IQ is set to.
     public static let capabilityMaxMinutes = 120
 
     public enum Form: String, Sendable, Equatable, CaseIterable {
         /// 0.05 U later over 15 to 30 minutes: 0.10 U in all. The default.
         case short
         /// 0.2 U later over exactly 2 hours: 0.25 U in all, for the two-hour step only. 0.2 U is the smallest
-        /// later part the app offers for 2 hours (a later rate of at least 0.1 U/h).
+        /// later part allowed here for 2 hours (a later rate of at least 0.1 U/h).
         case twoHours = "two-hours"
 
         public var laterMilliunits: UInt32 { self == .short ? 50 : 200 }
         public var wholeMilliunits: UInt32 { nowMilliunits + laterMilliunits }
 
-        /// The durations the bench sends for this form, each inside what the app offers for its later part.
+        /// The durations the bench sends for this form, each inside the bounds for its later part.
         public var minutes: ClosedRange<Int> {
             switch self {
             case .short: return BenchExtendedBolus.minutes(laterMilliunits: laterMilliunits) ?? 15...15
@@ -117,11 +116,11 @@ public enum BenchExtendedBolus {
         }
     }
 
-    /// The durations Tandem's Mobi app offers for a later part of `laterMilliunits`, in whole minutes: at least
-    /// 15 minutes and a later rate of at most 15 U/h, at most `capabilityMaxMinutes` (8 hours with Control-IQ off,
-    /// 2 under Control-IQ 1.0) and a later rate of at least 0.1 U/h. Nil when no duration fits. These are the
-    /// app's bounds; whether the pump takes a duration outside them isn't on record, so the harness doesn't
-    /// send one.
+    /// The durations allowed for a later part of `laterMilliunits`, in whole minutes: at least 15 minutes and a
+    /// later rate of at most 15 U/h, at most `capabilityMaxMinutes` (8 hours with Control-IQ off, 2 under
+    /// Control-IQ 1.0) and a later rate of at least 0.1 U/h. Nil when no duration fits. These bounds are not
+    /// confirmed on a pump: whether it takes a duration outside them isn't on record, so the harness doesn't send
+    /// one.
     public static func minutes(
         laterMilliunits: UInt32, capabilityMaxMinutes: Int = BenchExtendedBolus.capabilityMaxMinutes
     ) -> ClosedRange<Int>? {
@@ -134,7 +133,7 @@ public enum BenchExtendedBolus {
     public static func request(bolusId: Int, bg: Int, minutes: Int, form: Form = .short) throws
         -> InitiateBolusRequest
     {
-        // The form's own durations, and, as a second check, the app's bounds for its later part.
+        // The form's own durations, and, as a second check, the bounds for its later part.
         let appOffers = Self.minutes(laterMilliunits: form.laterMilliunits)
         guard form.minutes.contains(minutes), appOffers?.contains(minutes) == true else {
             throw BenchExtendedDurationOutOfRange(minutes: minutes, allowed: form.minutes)
@@ -145,7 +144,7 @@ public enum BenchExtendedBolus {
     }
 }
 
-/// An extended duration outside what Tandem's Mobi app offers for the bench's later part.
+/// An extended duration outside the bounds for the bench's later part.
 public struct BenchExtendedDurationOutOfRange: Error, Equatable {
     public let minutes: Int
     public let allowed: ClosedRange<Int>
@@ -174,7 +173,7 @@ public struct BenchBolusFlags: Sendable, Equatable {
     public var overlap = false
     public var onceDelivering = false
     public var drop: BenchDrop?
-    /// The BG and carb entries after InitiateBolus's answer, as Tandem's Mobi app sends them.
+    /// The BG and carb entries after InitiateBolus's answer.
     public var entriesAfter = false
     /// Release the permission, then send InitiateBolus with the released id.
     public var releasedId = false
@@ -218,7 +217,7 @@ public struct BenchBolusFlags: Sendable, Equatable {
             if let m = extendedMinutes, !extendedForm.minutes.contains(m) {
                 let range = extendedForm.minutes
                 return
-                    "--minutes must be \(range.lowerBound) to \(range.upperBound): what Tandem's Mobi app offers for "
+                    "--minutes must be \(range.lowerBound) to \(range.upperBound): the durations allowed for "
                     + "0.05 U later"
             }
             let longest = Double(extendedForm.minutes.upperBound * 60)

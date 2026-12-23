@@ -17,7 +17,7 @@ import TandemMessages
         h.makeReady()
         h.advance(by: 10)
         h.apply(.disconnected(peripheralID: Self.id, drop))
-        // As t:connect waits after a connection error, a held drop included.
+        // Every drop waits a cooldown, a held drop included.
         #expect(h.phase == .backingOff)
         #expect(!h.commands.contains(.connect(Self.id)))
         #expect(h.timers[.backoff] == h.now + 1)
@@ -31,7 +31,7 @@ import TandemMessages
     }
 
     @Test func supervisionTimeoutWaitsThreeSeconds() {
-        // The drop at the edge of range: t:connect's base for a link-layer timeout.
+        // The drop at the edge of range has its own base.
         var h = LinkHarness()
         h.makeReady()
         h.advance(by: 60)

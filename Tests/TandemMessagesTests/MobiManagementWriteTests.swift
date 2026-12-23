@@ -3,9 +3,9 @@ import Testing
 @testable import TandemMessages
 
 /// The Mobi's management writes and the extended bolus against the requests a real Mobi is on record
-/// accepting. The captures are pumpX2's (MIT): Tandem's Mobi app sending each request, and the Mobi's
-/// status-0 reply. The extended bolus and its cancel are also in jwoglom/TandemKit's tests (MIT), which record
-/// them as captured from a Mobi.
+/// accepting. The captures are pumpX2's (MIT): each request sent to a Mobi, and its status-0 reply. The
+/// extended bolus and its cancel are also in jwoglom/TandemKit's tests (MIT), which record them as captured
+/// from a Mobi.
 ///
 /// A capture's HMAC was made with that phone's pairing key, which isn't known, so it can't be rebuilt: each
 /// test builds our packets at the capture's txId and signed stamp and compares every byte before the HMAC
@@ -18,9 +18,9 @@ import Testing
     }
 
     /// Our packets for `message` at the capture's txId and stamp against the capture: the same frame up to
-    /// the 20-byte HMAC and the 2-byte CRC, and the same packet headers when ours is split the way Tandem's
-    /// app splits a write, into 18-byte chunks. TandemKit, like pumpX2, sends control writes in 40-byte
-    /// chunks; a real Mobi took those from a third-party iOS app whose driver splits them the same way.
+    /// the 20-byte HMAC and the 2-byte CRC, and the same packet headers when ours is split as in the
+    /// capture, into 18-byte chunks. TandemKit, like pumpX2, sends control writes in 40-byte chunks; a real
+    /// Mobi took those from a third-party iOS app whose driver splits them the same way.
     private func expectMatchesCapture(
         _ message: some Message, _ captured: [String], sourceLocation: SourceLocation = #_sourceLocation
     ) throws {
@@ -44,7 +44,7 @@ import Testing
         #expect(Array(capturedFrame[3..<(3 + cargoLength)]) == message.cargo, sourceLocation: sourceLocation)
     }
 
-    // MARK: Requests captured from Tandem's Mobi app
+    // MARK: Captured requests
 
     /// 0.5 U, half now and half over 2 h (pumpX2 `testInitiateBolusRequest_Mobi_Extended`, 2024-03-28; also
     /// jwoglom/TandemKit's `testInitiateBolusRequest_Mobi_Extended`). The now part is `totalVolume`, the later
@@ -79,7 +79,7 @@ import Testing
     }
 
     /// The pump clock: the cargo is seconds since 2008, five hours and 22 s behind the request's stamp (the
-    /// phone's UTC in Tandem's app), as pump-local time would be (pumpX2 `testChangeTimeDateRequest_raw`).
+    /// phone's UTC), as pump-local time would be (pumpX2 `testChangeTimeDateRequest_raw`).
     @Test func changeTimeDateMatchesTheMobiCapture() throws {
         let captured = ["0143d6431c30173920965d39207d921e9438912a", "0043998f1154a96aa50bda699dfde690a9"]
         try expectMatchesCapture(ChangeTimeDateRequest(tandemEpochTime: 540_612_400), captured)
@@ -181,7 +181,7 @@ import Testing
         #expect(parsed.message.cargo.first == 0, "\(type): status \(String(describing: parsed.message.cargo.first))")
     }
 
-    /// The Mobi's reply to Tandem's app cancelling the extended bolus 501 above: status 0, no error
+    /// The Mobi's reply to the cancel of the extended bolus 501 above: status 0, no error
     /// (jwoglom/TandemKit `testCancelBolusResponse_Mobi_extendedbolus`).
     @Test func theMobiCancelledTheExtendedBolus() throws {
         let parsed = try ResponseParser.parse(

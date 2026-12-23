@@ -10,10 +10,9 @@ import Foundation
 /// Notification category. Raw value is the `notificationTypeId` in DismissNotificationRequest.
 public enum NotificationKind: Int, Sendable {
     case reminder = 0, alert = 1, alarm = 2, cgmAlert = 3
-    /// A malfunction, as Tandem's Mobi app acknowledges one (AAMType MALFUNCTION, ordinal 4; pumpX2's
-    /// ActiveAamBitsResponse numbers it the same). Only a DismissNotification to a Mobi carries it: the link
-    /// refuses it to any other pump. Malfunction notifications are still listed with kind `.alarm` and
-    /// `dismissable: false`, as before.
+    /// A malfunction, to be acknowledged (4, as pumpX2's ActiveAamBitsResponse numbers it). Only a
+    /// DismissNotification to a Mobi carries it: the link refuses it to any other pump. Malfunction
+    /// notifications are still listed with kind `.alarm` and `dismissable: false`, as before.
     case malfunction = 4
 }
 
@@ -78,11 +77,10 @@ public struct AlertStatusResponse: ResponseMessage {
     }
     public mutating func parse(_ raw: [UInt8]) { self = AlertStatusResponse(cargo: raw) }
 
-    /// The incomplete-fill-tubing alert's bit (Tandem's `AlertStatusType.INCOMPLETE_TUBING`, pumpX2's
-    /// `INCOMPLETE_FILL_TUBING_ALERT`).
+    /// The incomplete-fill-tubing alert's bit (pumpX2's `INCOMPLETE_FILL_TUBING_ALERT`).
     public static let incompleteTubingBit = 14
-    /// The prime-limit alert's bit, the "Release the Pump Button" pause in a tubing fill (Tandem's
-    /// `AlertStatusType.PRIME_LIMIT`, firmware `aaAlert_PRIME_LIMIT`).
+    /// The prime-limit alert's bit, the pause in a tubing fill that asks for the pump button to be released
+    /// (firmware `aaAlert_PRIME_LIMIT`).
     public static let primeLimitBit = 49
 
     public var isIncompleteTubing: Bool { bitmap & (1 << UInt64(Self.incompleteTubingBit)) != 0 }
@@ -212,7 +210,7 @@ public struct CGMAlertStatusResponse: ResponseMessage {
         25: ("Sensor reuse", "Sensor reuse detected."),
         26: ("Temperature", "CGM temperature out of range."),
         27: ("Failed connection", "The CGM connection failed."),
-        // 28, 29, 31 and 32 are t:connect's names; it gives 39 no name of its own.
+        // The names of 28, 29, 31 and 32 are not confirmed on a pump; 39 has no name.
         28: ("Check sensor", "Check the CGM sensor."),
         29: ("CGM alert", "An alert from the CGM sensor (ESA)."),
         31: ("Grace period started", "The sensor session ended and its grace period started."),
@@ -290,15 +288,14 @@ public struct DismissNotificationRequest: Message {
     public private(set) var notificationId: Int = 0
     public private(set) var kind: NotificationKind = .alert
     public init() { cargo = [] }
-    /// The malfunction ids Tandem's Mobi app acknowledges: a malfunction's bit, 0 to 25. It sends nothing for
-    /// a HighestAAM id of 26 or more.
+    /// The malfunction ids that can be acknowledged: a malfunction's bit, 0 to 25. A HighestAAM id of 26 or
+    /// more is never sent.
     public static let malfunctionIds = 0...25
 
-    /// A Mobi's malfunction acknowledgement, as Tandem's Mobi app sends it from the malfunction screen's
-    /// Dismiss: the malfunction's bit, kind 4, no extra action (`AcknowledgeAAMRequestCargo`, readable Java).
-    /// Nil for an id outside `malfunctionIds`. No real Mobi is on record accepting it; the bytes are the app's.
-    /// The link's record is per opcode, so it goes out as DismissNotification does on a Mobi (at once, not
-    /// held for the link as an untested write is), and a refusal of it is that request's answer only.
+    /// A Mobi's malfunction acknowledgement: the malfunction's bit, kind 4, no extra action. Nil for an id
+    /// outside `malfunctionIds`. No real Mobi is on record accepting it. The link's record is per opcode, so it
+    /// goes out as DismissNotification does on a Mobi (at once, not held for the link as an untested write is),
+    /// and a refusal of it is that request's answer only.
     public init?(malfunctionId: Int) {
         guard Self.malfunctionIds.contains(malfunctionId) else { return nil }
         self.init(kind: .malfunction, notificationId: malfunctionId)
@@ -311,16 +308,15 @@ public struct DismissNotificationRequest: Message {
         self.init(malfunctionId: id)
     }
 
-    /// Tandem's Mobi app's acknowledgement of the prime-limit alert, the "Release the Pump Button" pause in a
-    /// tubing fill: AAMType ALERT, id `AlertStatusResponse.primeLimitBit` (49), no extra action
-    /// (`LoadSequenceScreenViewModel`, readable; the id is `AlertStatusType.aamID`, the alert's bit, a 64-bit
-    /// shift). An ordinary alert dismissal, so both models' tables have it.
+    /// The acknowledgement of the prime-limit alert, the pause in a tubing fill that asks for the pump button
+    /// to be released: kind alert, id `AlertStatusResponse.primeLimitBit` (49, the alert's bit), no extra
+    /// action. An ordinary alert dismissal, so both models' tables have it.
     public static func acknowledgingPrimeLimit() -> DismissNotificationRequest {
         DismissNotificationRequest(checked: .alert, id: UInt32(AlertStatusResponse.primeLimitBit))
     }
 
-    /// Tandem's Mobi app's acknowledgement of the incomplete-fill-tubing alert, from its Fill Tubing screen:
-    /// AAMType ALERT, id `AlertStatusResponse.incompleteTubingBit` (14), no extra action.
+    /// The acknowledgement of the incomplete-fill-tubing alert: kind alert, id
+    /// `AlertStatusResponse.incompleteTubingBit` (14), no extra action.
     public static func acknowledgingIncompleteTubing() -> DismissNotificationRequest {
         DismissNotificationRequest(checked: .alert, id: UInt32(AlertStatusResponse.incompleteTubingBit))
     }

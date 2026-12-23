@@ -20,12 +20,11 @@ public struct HistoryLogStatusRequest: EmptyCurrentStatusRequest {
 /// Requests the `numberOfLogs` history-log entries up to sequence number `startLog` (opcode 60):
 /// `startLog` is the newest entry wanted, and the pump streams from it down, newest first. The pump
 /// acks with `HistoryLogResponse` (61) and streams the entries as `HistoryLogStreamResponse` frames.
-/// `numberOfLogs` is a single byte; t:connect asks for at most 250.
+/// `numberOfLogs` is a single byte; ask for at most 250.
 ///
-/// t:connect and Mobi send the newest entry, and in the 2023 capture
-/// (`vendor/pumpx2-oracle/scripts/discord-switchkill/2023`) every request names the pump's newest
-/// entry and the pump streams down from it. A page below the newest entry hasn't been tested on a
-/// pump.
+/// In the 2023 capture (`vendor/pumpx2-oracle/scripts/discord-switchkill/2023`) every request names the
+/// pump's newest entry and the pump streams down from it. A page below the newest entry hasn't been tested
+/// on a pump.
 public struct HistoryLogRequest: Message {
     public static let props = MessageProps(
         opCode: 60, size: 5, type: .request,

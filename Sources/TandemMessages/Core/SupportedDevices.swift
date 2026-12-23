@@ -52,7 +52,7 @@ public extension ApiVersion {
     static let v2_5 = ApiVersion(major: 2, minor: 5)
     /// v3.0 stub. Upstream `API_V3`.
     static let v3 = ApiVersion(major: 3, minor: 0)
-    /// v3.1: the version from which t:connect asks a t:slim for LastBolusStatus C.
+    /// v3.1: the version from which a t:slim is asked for LastBolusStatus C.
     static let v3_1 = ApiVersion(major: 3, minor: 1)
     /// v3.2 — software v7.7, 6-char numeric pairing PIN. Upstream `API_V3_2`.
     static let v3_2 = ApiVersion(major: 3, minor: 2)
@@ -66,7 +66,7 @@ public extension ApiVersion {
     static let mobi_v3_8 = ApiVersion(major: 3, minor: 8)
     /// Mobi software v7.9.2.0. Upstream `MOBI_API_V3_11`.
     static let mobi_v3_11 = ApiVersion(major: 3, minor: 11)
-    /// v4.0: the first API version Tandem's Mobi app refuses (it connects to a Mobi only below it).
+    /// v4.0: the link connects to a Mobi only below this version.
     static let v4 = ApiVersion(major: 4, minor: 0)
     /// Sentinel for messages known to the app but unparseable by any known firmware. Upstream
     /// `API_FUTURE` (99,99) — a `minApi: .future` floor is above every known pump, so such a

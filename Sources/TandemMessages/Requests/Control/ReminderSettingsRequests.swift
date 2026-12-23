@@ -14,8 +14,8 @@ public struct SetBgReminderRequest: Message {
     public private(set) var enabledBGReminder = false
     public private(set) var reminderMinutes: UInt32 = 0
     public init() { cargo = [] }
-    /// Nil for a field that doesn't fit its width, rather than wrapping it, or a type other than Tandem's high 0,
-    /// low 1 and after-bolus 2.
+    /// Nil for a field that doesn't fit its width, rather than wrapping it, or a type other than high 0, low 1
+    /// and after-bolus 2.
     public init?(
         reminderType: Int, enabledBGReminder: Bool, reminderThreshold: Int, reminderMinutes: UInt32, bitmask: Int
     ) {
@@ -68,8 +68,8 @@ public struct SetMissedMealBolusReminderRequest: Message {
     public private(set) var reminderIndex = 0, startTime = 0, endTime = 0, selectedDays = 0, bitmask = 0
     public private(set) var enabledReminder = false
     public init() { cargo = [] }
-    /// Nil for a field that doesn't fit, rather than wrapping it: Tandem's four slots (0 to 3), times as minutes
-    /// since midnight (0 to 1439), seven day bits (0 to 127), a bitmask within a byte.
+    /// Nil for a field that doesn't fit, rather than wrapping it: four slots (0 to 3), times as minutes since
+    /// midnight (0 to 1439), seven day bits (0 to 127), a bitmask within a byte.
     public init?(
         reminderIndex: Int, enabledReminder: Bool, startTime: Int, endTime: Int, selectedDays: Int, bitmask: Int
     ) {
@@ -99,8 +99,8 @@ public struct SetPumpAlertSnoozeRequest: Message {
     public private(set) var snoozeEnabled = false
     public private(set) var snoozeDurationMins = 0
     public init() { cargo = [] }
-    /// Nil for a duration that doesn't fit its byte, rather than wrapping it. Tandem's Mobi app offers off
-    /// (sent as `[0, 0]`), 10, 20 and 30 minutes.
+    /// Nil for a duration that doesn't fit its byte, rather than wrapping it. Meant for 10, 20 and 30
+    /// minutes, and off, sent as `[0, 0]`.
     public init?(snoozeEnabled: Bool, snoozeDurationMins: Int) {
         guard (0...0xFF).contains(snoozeDurationMins) else { return nil }
         self.snoozeEnabled = snoozeEnabled
@@ -123,24 +123,21 @@ public struct SetQuickBolusSettingsRequest: Message {
     public private(set) var modeRaw = 0
     public private(set) var magic: [UInt8] = []
     public init() { cargo = [] }
-    /// Tandem's Mobi app's increment the pump button steps by (`BolusIncrement`, readable Java).
+    /// The increment the pump button steps by.
     public enum Increment: UInt8, Sendable {
         case insulinUnits = 0
         case carbGrams = 1
     }
 
-    /// The units steps Tandem's Mobi app offers, in milliunits: its `BolusUnitsIncrementAmount` values (MIN,
-    /// MU1000, MU2000, MAX).
+    /// The units steps taken, in milliunits.
     public static let unitsIncrementsMilliunits: Set<Int> = [500, 1000, 2000, 5000]
-    /// The carbs steps Tandem's Mobi app offers, in milligrams: its `BolusCarbsIncrementAmount` values (MIN,
-    /// MG_5000, MG_10000, MAX).
+    /// The carbs steps taken, in milligrams.
     public static let carbsIncrementsMilligrams: Set<Int> = [2000, 5000, 10000, 15000]
 
-    /// The fields as Tandem's Mobi app builds them (`QuickBolusRequestCargo`, readable Java): enabled, the
-    /// increment type, the units step in milliunits and the carbs step in milligrams, and which settings changed.
-    /// The app always sends both steps, each one of its enum's values (`unitsIncrementsMilliunits`,
-    /// `carbsIncrementsMilligrams`), so any other step is nil: every quick bolus is a whole number of steps. The
-    /// change mask's bits aren't named in readable code beyond the byte it fills; nil for one past its byte.
+    /// The typed fields: enabled, the increment type, the units step in milliunits and the carbs step in
+    /// milligrams, and which settings changed. Both steps are always sent, each one of
+    /// `unitsIncrementsMilliunits` and `carbsIncrementsMilligrams`, and any other step is nil: every quick bolus
+    /// is a whole number of steps. The change mask's bits aren't named; nil for one past its byte.
     public init?(
         enabled: Bool, increment: Increment, unitsIncrementMilliunits: Int, carbsIncrementMilligrams: Int,
         changeBitmask: Int
@@ -178,8 +175,8 @@ public struct SetSleepScheduleRequest: Message {
     public private(set) var slot = 0, flag = 0
     public private(set) var schedule: [UInt8] = []
     public init() { cargo = [] }
-    /// Which fields of the schedule the pump applies (pumpX2's `ChangeBitmask`, from Tandem's Mobi app's
-    /// captured requests; the app's own builder is native). `base` goes with every request.
+    /// Which fields of the schedule the pump applies (pumpX2's `ChangeBitmask`, from captured requests).
+    /// `base` goes with every request.
     public struct ChangeMask: OptionSet, Sendable, Hashable {
         public let rawValue: UInt8
         public init(rawValue: UInt8) { self.rawValue = rawValue }

@@ -6,13 +6,13 @@ import Foundation
 /// bench-validate the insulin-affecting ones. Ports of the `request/control/*IDP*` classes.
 
 /// The most UTF-8 bytes a profile name takes. Its field is 17 bytes in CreateIDP and 16 plus a zero in
-/// RenameIDP; Tandem's Mobi app writes 16 bytes and a zero in both, so the pump always finds the end of the
+/// RenameIDP; both are written here as at most 16 bytes and a zero, so the pump always finds the end of the
 /// name.
 public let idpNameMaxBytes = 16
 
 /// Whether `name` fits a profile name field whole: at most `idpNameMaxBytes` UTF-8 bytes, and no zero byte,
-/// which would end the name early on the pump. Tandem's Mobi app cuts a longer name at 16 bytes, which can
-/// split a character; a request here refuses it instead, so the pump never gets a name the user didn't give.
+/// which would end the name early on the pump. Cutting a longer name at 16 bytes could split a character, so
+/// a request here refuses it instead: the pump never gets a name the user didn't give.
 public func isValidIDPName(_ name: String) -> Bool {
     let bytes = Array(name.utf8)
     return bytes.count <= idpNameMaxBytes && !bytes.contains(0)

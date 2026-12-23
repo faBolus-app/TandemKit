@@ -15,8 +15,8 @@ public struct CgmHighLowAlertRequest: Message {
     public private(set) var alertType = 0, threshold = 0, repeatDurationMinutes = 0, bitmask = 0
     public private(set) var enableAlert = false
     public init() { cargo = [] }
-    /// Nil for a field that doesn't fit its width, rather than wrapping it, or an alert type other than Tandem's
-    /// high 0 and low 1.
+    /// Nil for a field that doesn't fit its width, rather than wrapping it, or an alert type other than high 0
+    /// and low 1.
     public init?(alertType: Int, threshold: Int, repeatDurationMinutes: Int, enableAlert: Bool, bitmask: Int) {
         guard (0...1).contains(alertType), (0...0xFFFF).contains(threshold),
             (0...0xFFFF).contains(repeatDurationMinutes), (0...0xFF).contains(bitmask)
@@ -62,7 +62,7 @@ public struct CgmRiseFallAlertRequest: Message {
     public private(set) var enable = false
     public init() { cargo = [] }
     /// Nil for a rate or bitmask that doesn't fit its byte, rather than wrapping it, or an alert type other than
-    /// Tandem's rise 0 and fall 1.
+    /// rise 0 and fall 1.
     public init?(alertType: Int, enable: Bool, mgPerDl: Int, bitmask: Int) {
         guard (0...1).contains(alertType), (0...0xFF).contains(mgPerDl), (0...0xFF).contains(bitmask) else {
             return nil
@@ -87,9 +87,8 @@ public struct ChangeControlIQSettingsRequest: Message {
         opCode: 0xCA, size: 6, signed: true, type: .request, characteristic: .control, risk: .delivery,
         responseOpCode: 0xCB)
 
-    /// Byte 3, the weight's unit: the ordinal of Tandem's `WeightUnit` (NOT_SET 0, POUNDS 1, KILOGRAMS 2,
-    /// UNKNOWN 3), which its `ControlIqSettingsRequestCargo` writes there (readable Java). pumpX2 writes 1 always.
-    /// Tandem's Mobi app sends pounds only, and every capture is pounds; `kilograms` is untested on a pump.
+    /// Byte 3, the weight's unit: 0 not set, 1 pounds, 2 kilograms, 3 unknown. pumpX2 writes 1 always, and every
+    /// capture is pounds; `kilograms` is untested on a pump.
     public enum WeightUnit: UInt8, Sendable {
         case pounds = 1
         case kilograms = 2
@@ -104,12 +103,11 @@ public struct ChangeControlIQSettingsRequest: Message {
         public static let totalDailyInsulin = ChangeMask(rawValue: 4)
     }
 
-    /// The ranges Tandem's Mobi app's Control-IQ screen enters (its input validators, `rangeTo(20.0, 440.0)`
-    /// and `rangeTo(5.0, 200.0)`, whole numbers): weight in pounds, total daily insulin in units. The pump's
-    /// own ranges are on no record.
+    /// The ranges taken here, in whole numbers: weight 20 to 440 pounds, total daily insulin 5 to 200 units.
+    /// The pump's own ranges are on no record.
     public static let weightPounds = 20...440
     public static let totalDailyInsulin = 5...200
-    /// `weightPounds` in kilograms, rounded inward: a bound chosen here, not Tandem's (its app has no kilograms).
+    /// `weightPounds` in kilograms, rounded inward: a bound chosen here, not the pump's.
     public static let weightKilograms = 10...199
 
     public var cargo: [UInt8]
@@ -129,7 +127,7 @@ public struct ChangeControlIQSettingsRequest: Message {
     }
 
     /// The weight in `weightUnit`. A field `changeMask` names must be in its range (`weightPounds` or
-    /// `weightKilograms`, `totalDailyInsulin`). One it doesn't name may also be 0 (not set), as Tandem's app
+    /// `weightKilograms`, `totalDailyInsulin`). One it doesn't name may also be 0 (not set), since a caller
     /// sends the values it last read, but nothing else outside its range: the pump's handling of a field the
     /// mask leaves out is on no record, so a weight of 1500 lb never goes out, named or not.
     public init?(

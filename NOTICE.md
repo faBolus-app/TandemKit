@@ -11,8 +11,8 @@ protocol reverse-engineered by **[pumpX2](https://github.com/jwoglom/pumpx2)** (
 MIT License). Outgoing messages are validated byte-for-byte against pumpX2's `cliparser` oracle,
 which is included as a git submodule under `vendor/pumpx2-oracle` (retains its own MIT LICENSE). pumpX2's
 copyright and license notice, which goes with the port, is in [`LICENSES/pumpx2.txt`](LICENSES/pumpx2.txt).
-pumpX2's captures of Tandem's apps talking to real pumps, a Mobi's management writes and their replies
-among them, are fixed test vectors in TandemKit's tests under the same notice.
+pumpX2's captures from real pumps, a Mobi's management writes and their replies among them, are fixed test
+vectors in TandemKit's tests under the same notice.
 
 ## jwoglom/TandemKit (test vectors)
 

@@ -54,7 +54,7 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | mobi | API 3.8 | `ControlIQInfoV1Request` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `ControlIQInfoV2Request` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `ControlIQSleepScheduleRequest` | read | • `untested` | exercisable (lane: read) |
-| mobi | API 3.8 | `CreateHistoryLogRequest` | read | ➖ `notApplicable` | never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on |
+| mobi | API 3.8 | `CreateHistoryLogRequest` | read | ➖ `notApplicable` | never sent — a developer write, which the bench doesn't turn on |
 | mobi | API 3.8 | `CreateIDPRequest` | delivery | • `untested` | exercisable (lane: delivery) |
 | mobi | API 3.8 | `CurrentActiveIdpValuesRequest` | read | • `untested` | exercisable (lane: read) |
 | mobi | API 3.8 | `CurrentBasalStatusRequest` | read | • `untested` | exercisable (lane: read) |
@@ -318,7 +318,7 @@ This matrix accumulates ACROSS bench sessions. Each session fills only the cells
 | tslim | API 3.4 | `ControlIQInfoV1Request` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `ControlIQInfoV2Request` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `ControlIQSleepScheduleRequest` | read | • `untested` | exercisable (lane: read) |
-| tslim | API 3.4 | `CreateHistoryLogRequest` | read | ➖ `notApplicable` | never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on |
+| tslim | API 3.4 | `CreateHistoryLogRequest` | read | ➖ `notApplicable` | never sent — a developer write, which the bench doesn't turn on |
 | tslim | API 3.4 | `CreateIDPRequest` | delivery | ➖ `notApplicable` | never sent — not one of TandemKit's allowed signed writes for this model |
 | tslim | API 3.4 | `CurrentActiveIdpValuesRequest` | read | • `untested` | exercisable (lane: read) |
 | tslim | API 3.4 | `CurrentBasalStatusRequest` | read | • `untested` | exercisable (lane: read) |

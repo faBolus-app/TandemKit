@@ -2,15 +2,15 @@ import Foundation
 import Testing
 @testable import TandemMessages
 
-/// The reads Tandem's Mobi app's settings screens use, where TandemKit decoded less than the app reads; checked
-/// against pumpX2's captured replies (MIT).
+/// The reads behind the settings writes, decoded further than pumpX2 does; checked against pumpX2's captured
+/// replies (MIT).
 @Suite struct MobiParityReadTests {
     private func parse(_ hex: String) throws -> any Message {
         try ResponseParser.parse(frame: Array(try Hex.decode(hex).dropFirst(2)), characteristic: .currentStatus).message
     }
 
-    /// ControlIqInfoB (op 179): the Control-IQ settings screen's weight, unit and total daily insulin, and the
-    /// bytes pumpX2 leaves unnamed (pumpX2 `testControlIQInfoV2Response_standard`).
+    /// ControlIQInfoV2 (op 179): the weight, unit and total daily insulin, and the bytes pumpX2 leaves unnamed
+    /// (pumpX2 `testControlIQInfoV2Response_standard`).
     @Test func controlIQInfoCarriesTheSettings() throws {
         let info = try #require(
             try parse("005ab35a13019600014b000102000300000000000000000034ef") as? ControlIQInfoV2Response)
@@ -22,8 +22,7 @@ import Testing
         #expect(Int(ChangeControlIQSettingsRequest.WeightUnit.pounds.rawValue) == info.weightUnitRaw)
     }
 
-    /// Reminders (op 89): the nine reminder records behind the reminder screens (pumpX2
-    /// `testRemindersResponse1`).
+    /// Reminders (op 89): the nine reminder records (pumpX2 `testRemindersResponse1`).
     @Test func remindersCarryTheNineRecords() throws {
         let hex =
             "000459046914000000000000000001037800000000000000000000ec04000000000000000003000000000000000000000000"
@@ -67,7 +66,7 @@ import Testing
     }
 }
 
-/// The write replies as Tandem's Mobi app reads them: what counts as accepted, and fail-closed short replies.
+/// The write replies: what counts as accepted, and fail-closed short replies.
 @Suite struct MobiParityReplyTests {
     /// An IDP write is done only on ACK with status type 2, as pumpX2's captured replies read (`00 02`).
     @Test func anIDPWriteIsAcceptedOnlyOnStatusTypeTwo() {
@@ -138,8 +137,8 @@ import Testing
         #expect(ok.allSatisfy { $0 == 0 })
     }
 
-    /// A sensor-type change is accepted only when byte 1, Tandem's status acknowledgement, is 0 too: `00 02` is
-    /// an invalid type, `00 01` a session active.
+    /// A sensor-type change is accepted only when byte 1, the status acknowledgement, is 0 too: `00 02` is an
+    /// invalid type, `00 01` a session active.
     @Test func aSensorTypeChangeIsAcceptedOnlyWithASuccessAcknowledgement() {
         #expect(SetSensorTypeResponse(cargo: [0, 0]).accepted)
         #expect(!SetSensorTypeResponse(cargo: [0, 2]).accepted)
@@ -152,10 +151,9 @@ import Testing
                 .allSatisfy { $0 != 0 })
     }
 
-    /// The pump-sounds form with Tandem's names: the button and fill-tubing sounds default to 0, as in pumpX2's
-    /// captures of the app (the one with a status-0 reply among them), with their bits clear; this app version
-    /// sends 4 there (`unchangedOption`), which no record shows a Mobi taking. The CGM bit is 0x80, as the
-    /// captures show (`… 00 02 90`: the CGM and alert bits).
+    /// The typed pump-sounds form: the button and fill-tubing sounds default to 0, as in pumpX2's captures (the
+    /// one with a status-0 reply among them), with their bits clear; no record shows a Mobi taking 4 there
+    /// (`unchangedOption`). The CGM bit is 0x80, as the captures show (`… 00 02 90`: the CGM and alert bits).
     @Test func thePumpSoundsFormFollowsTandemsBuilder() {
         let mobi = SetPumpSoundsRequest(
             quickBolus: 3, bolus: 3, reminder: 3, alert: 3, alarm: 3, cgmProfile: 2, changes: [.alerts, .cgm])
