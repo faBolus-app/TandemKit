@@ -78,7 +78,7 @@ The 2026-07-18 entries are the primary pump.
   (FOOD2) accepted, LastBolusStatus reported 0.10 U (id 1774), and the pump's screen agreed. A signed
   CancelBolus round-trips. Every outgoing message was byte-exact against the oracle.
 - **Still to run as of 2026-07-18**, on a pump with a saline cartridge: a cancel mid-delivery, to check partial-delivery
-  reporting, and an accuracy check at a larger dose (faBolus `docs/UNVERIFIED-GUESSES.md` #21); and
+  reporting, and an accuracy check at a larger dose (faBolus `docs/ASSUMPTIONS.md` #21); and
   whether the pump echoes the request txId in `frame[1]` on a delivery reply.
 
 The 2026-08-07 entries are the spare pump, `[t:slim X2 · API 2.5 · V1/16-char]`, with no cartridge and no

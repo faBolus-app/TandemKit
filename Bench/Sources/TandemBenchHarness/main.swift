@@ -244,7 +244,7 @@ func parseJob(_ command: String, _ rest: [String]) -> Job {
         }
         if let chunk, !(1...40).contains(chunk) { fail("--chunk must be 1 to 40") }
         if !(0...300).contains(carbs) { fail("--carbs must be 0 to 300") }
-        // 20-600 is the meter range a t:slim takes on its own screen; outside 40-400 is guess 28's question.
+        // 20-600 is the meter range a t:slim takes on its own screen; outside 40-400 is assumption 28's question.
         if bg != 0, !(20...600).contains(bg) { fail("--bg must be 20 to 600") }
         var flags = BenchBolusFlags(kind: kind)
         flags.noCartridge = on.contains("--no-cartridge")

@@ -1190,7 +1190,7 @@ public struct ProfileStatusResponse: ResponseMessage {
 /// Unverified against a pump capture: the byte-4 offset is confirmed only on the primary pinned pump (`t:slim
 /// X2 · Control-IQ+ 7.10.2`). On a Mobi, targetBg may be at byte 5 (unverified), and the wire layout may
 /// differ by t:slim SOFTWARE VERSION as well as by pump family (t:slim vs Mobi). Byte-4 trust is GATED — not
-/// asserted — until confirmed live per (pump family, firmware version) (faBolus docs/UNVERIFIED-GUESSES.md
+/// asserted — until confirmed live per (pump family, firmware version) (faBolus docs/ASSUMPTIONS.md
 /// #7); if a genuine byte-5 variant is captured, decoding must become variant-aware keyed on (pump family,
 /// firmware version). Nothing may rely on it for dosing until then.
 public struct CurrentActiveIdpValuesResponse: ResponseMessage {

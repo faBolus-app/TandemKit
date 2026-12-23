@@ -37,7 +37,7 @@ or change a message:
 - Keep `TandemMessages` free of platform imports.
 - Match the oracle exactly, and cite the Java class a type is ported from in its doc comment.
 - If a field isn't confirmed on a pump, say so in its doc comment, and record it in faBolus's
-  `docs/UNVERIFIED-GUESSES.md` if the app reads it.
+  `docs/ASSUMPTIONS.md` if the app reads it.
 
 ## The link and the support matrix
 

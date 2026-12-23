@@ -361,7 +361,7 @@ func cgm(_ s: BenchSession, minutes: Double) async {
 // MARK: therapy
 
 /// The reads behind the home screen's basal and IOB and the calculator's profile values, decoded next to
-/// the raw reply the session prints: guesses 7 (the target BG at byte 4), 16 and 35 (IOB and its time
+/// the raw reply the session prints: assumptions 7 (the target BG at byte 4), 16 and 35 (IOB and its time
 /// left) and 34 (a temp rate).
 @MainActor
 func therapy(_ s: BenchSession, minutes: Double) async {

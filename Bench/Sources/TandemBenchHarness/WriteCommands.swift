@@ -769,7 +769,7 @@ func verdictText(_ r: RequestResult) -> String {
 
 // MARK: Bolus permission, held and released with no bolus
 
-/// Guess 37: does the pump take back a granted permission (notice bit 31), when it lapses or when its own
+/// Assumption 37: does the pump take back a granted permission (notice bit 31), when it lapses or when its own
 /// bolus screen opens? This sends BolusPermission and BolusPermissionRelease and nothing else: no carb or
 /// BG entry and no InitiateBolus, so nothing can be delivered, whatever is in the cartridge.
 @MainActor

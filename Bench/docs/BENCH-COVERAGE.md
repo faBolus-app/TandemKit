@@ -71,7 +71,7 @@ record from a large capture, and that record may not share the request's meaning
 names. The bytes TandemKit sends match pumpX2's captures (a carb bolus has mask 1, a dose in units mask 8).
 On a saline bench with a t:slim X2 at API 4.0, masks 8, 1 and 10 (a correction with a BG entry) were
 accepted and delivered. A carb bolus with a correction (mask 3) has only been seen in a capture. faBolus
-tracks this as guess #4 in its `docs/UNVERIFIED-GUESSES.md`.
+tracks this as entry #4 in its `docs/ASSUMPTIONS.md`.
 
 ## How the committed matrix is kept
 
