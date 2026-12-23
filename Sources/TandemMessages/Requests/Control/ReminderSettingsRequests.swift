@@ -130,10 +130,10 @@ public struct SetQuickBolusSettingsRequest: Message {
     }
 
     /// The units steps Tandem's Mobi app offers, in milliunits: its `BolusUnitsIncrementAmount` values (MIN,
-    /// MU1000, MU2000, MAX; read from the app's bytecode, which the decompiled Java leaves out).
+    /// MU1000, MU2000, MAX).
     public static let unitsIncrementsMilliunits: Set<Int> = [500, 1000, 2000, 5000]
     /// The carbs steps Tandem's Mobi app offers, in milligrams: its `BolusCarbsIncrementAmount` values (MIN,
-    /// MG_5000, MG_10000, MAX), from the same bytecode.
+    /// MG_5000, MG_10000, MAX).
     public static let carbsIncrementsMilligrams: Set<Int> = [2000, 5000, 10000, 15000]
 
     /// The fields as Tandem's Mobi app builds them (`QuickBolusRequestCargo`, readable Java): enabled, the

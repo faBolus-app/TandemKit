@@ -505,8 +505,8 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// Real Mobis, at whatever firmware answered: the records span API 3.5 to 3.8.
     static let mobi = SupportEvidence.Scope.model(.mobi)
 
-    /// Class-level evidence by command. Sources: the T-1 bench matrix on P1 (2026-08-23/24, kept on
-    /// the `archive/experimental/2026-10-31` tag), the 2026-08-07 P1 probe, and the old app's use of P2
+    /// Class-level evidence by command. Sources: the T-1 bench matrix on P1 (2026-08-23/24), the
+    /// 2026-08-07 P1 probe, and the old app's use of P2
     /// (with a cartridge, and its 2026-08-29 diagnostics export, which listed a read as rejected after
     /// any error, not only BAD_OPCODE).
     static let classEvidence: [MessageKey: [SupportEvidence]] = {

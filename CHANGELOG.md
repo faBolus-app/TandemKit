@@ -154,14 +154,14 @@ The writes Tandem's Mobi app sends in its cartridge and tubing-fill flow beyond 
 
 - PrimeTubingSuspend (op 238) on the Mobi's signed-write table, as an untested write. Tandem's Mobi app sends
   it before ChangeCartridge when its LoadStatus read shows a tubing fill under way and not suspended (its load
-  sequence, readable Java; empty cargo, the bytes pumpX2 builds, oracle-checked). No real Mobi is on record
+  sequence; empty cargo, the bytes pumpX2 builds, oracle-checked). No real Mobi is on record
   taking it, so it waits for the link to hold. A t:slim never gets it. `LoadStatusResponse.needsPrimeTubingSuspend`
   is the app's rule for when: byte 1 PRIME_TUBING (2) and byte 2 not SUSPENDED (4).
 - The tubing fill's alert acknowledgements, as Tandem's Mobi app sends them from its Fill Tubing screen:
   `DismissNotificationRequest.acknowledgingPrimeLimit()` (the "Release the Pump Button" pause; AAMType ALERT,
   id 49, cargo `31 00 00 00 01 00`) and `.acknowledgingIncompleteTubing()` (id 14). Both are alert-kind
   dismissals with no extra action. Tandem's app maps the alert to its bit (`AlertStatusType.aamID`, a 64-bit
-  shift in its smali), so these aren't new kinds. `AlertStatusResponse.primeLimitBit` /
+  shift), so these aren't new kinds. `AlertStatusResponse.primeLimitBit` /
   `.incompleteTubingBit` and `isPrimeLimit` / `isIncompleteTubing` say which to acknowledge, and bit 49 now
   has a name in the alert list, for both models (the same firmware alert, `aaAlert_PRIME_LIMIT`). These are
   ordinary alert dismissals, which both models' tables already allow, so they aren't limited to the Mobi.
@@ -180,7 +180,7 @@ A Mobi's malfunction acknowledgement, and bench tooling for a Mobi (`Bench/`, ne
 
 - A Mobi's malfunction acknowledgement: `NotificationKind.malfunction` (4) and
   `DismissNotificationRequest(acknowledging: HighestAamResponse)` / `DismissNotificationRequest(malfunctionId:)`,
-  which build Tandem's Mobi app's cargo `[id u32 LE][4][0]` (`AcknowledgeAAMRequestCargo`, readable Java;
+  which build Tandem's Mobi app's cargo `[id u32 LE][4][0]` (`AcknowledgeAAMRequestCargo`;
   MALFUNCTION is AAMType ordinal 4, as pumpX2's ActiveAamBitsResponse numbers it). The id is the malfunction's
   bit, 0 to 25 (`DismissNotificationRequest.malfunctionIds`); Tandem's app sends nothing for 26 or more. The
   oracle builds the same signed packets from the raw cargo (pumpX2 names kinds 0 to 3 only). No real Mobi is
@@ -733,8 +733,7 @@ The bench tools for the t:slim bench runs, and a fix to the 6-digit pairing. faB
 
 ## [0.4.0] — 2026-11-01
 
-The library as the rebuilt faBolus app uses it. faBolus 0.4.0 pins this release. The last `main` before
-it is tagged `v1-final`.
+The library as the rebuilt faBolus app uses it. faBolus 0.4.0 pins this release.
 
 ### Added
 
@@ -763,26 +762,13 @@ it is tagged `v1-final`.
 - The HMAC on an op-77 error reply on the CONTROL characteristic is verified, like every signed reply.
 - `Packetize` rejects input it can't frame.
 
-## [v1-final] — 2026-10-31
+## Before 0.4.0
 
-The last `main` before the rebuild. Since 0.2.0 it added legacy (16-character) pairing for older
-firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatically from the code) and the
-26-byte CONTROL form of the op-77 error reply, both checked on an API 2.5 t:slim X2.
-
-## [0.2.0] — 2026-07-20
-
-### Changed
-
-- The top-level `build/` directory is git-ignored.
-
-## [0.1.0] — 2026-07-18
-
-### Added
-
-- The protocol stack: `TandemMessages` (framing, opcodes, request and response models, packetization),
-  `TandemAuth` (6-digit EC-JPAKE pairing and per-command HMAC signing, through vendored Mbed TLS) and
-  `TandemBLE` (the CoreBluetooth central), with every outgoing message byte-exact against pumpx2's
-  `cliparser` oracle. A signed 0.10 U saline bolus was delivered on a pump.
+Earlier versions of the library aren't part of this repository. They held the protocol stack `TandemMessages`
+(framing, message models, packetization), `TandemAuth` (6-digit EC-JPAKE pairing and HMAC signing, through vendored
+Mbed TLS) and `TandemBLE` (the CoreBluetooth central), then legacy 16-character pairing for older firmware
+(`PairingAuth.createV1`, `LegacyPairingCoordinator`) and the 26-byte CONTROL form of the op-77 error reply, both checked
+on an API 2.5 t:slim X2. A signed 0.10 U saline bolus was delivered on a pump.
 
 [Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.23.0...HEAD
 [0.23.0]: https://github.com/faBolus-app/TandemKit/compare/v0.22.0...v0.23.0
@@ -805,7 +791,4 @@ firmware (`PairingAuth.createV1`, `LegacyPairingCoordinator`, chosen automatical
 [0.7.0]: https://github.com/faBolus-app/TandemKit/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/faBolus-app/TandemKit/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/faBolus-app/TandemKit/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/faBolus-app/TandemKit/compare/v1-final...v0.4.0
-[v1-final]: https://github.com/faBolus-app/TandemKit/compare/v0.2.0...v1-final
-[0.2.0]: https://github.com/faBolus-app/TandemKit/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/faBolus-app/TandemKit/releases/tag/v0.1.0
+[0.4.0]: https://github.com/faBolus-app/TandemKit/releases/tag/v0.4.0

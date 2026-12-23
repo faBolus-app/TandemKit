@@ -6,11 +6,9 @@ faBolus is one user of it. Contributions are welcome by pull request into `main`
 ## Branches and releases
 
 `main` is the only long-lived branch. Work happens on a short-lived branch with a pull request into
-`main`. Releases are `vX.Y.Z` tags, each with an entry in [CHANGELOG.md](CHANGELOG.md). Two other kinds of
-tag are history: `v1-final` marks the library as the earlier faBolus app used it, and `archive/<branch>`
-tags keep deleted side branches. faBolus's
-[`BRANCHES.md`](https://github.com/faBolus-app/faBolus/blob/main/BRANCHES.md) describes how the three
-faBolus repositories move together.
+`main`. Releases are `vX.Y.Z` tags, each with an entry in [CHANGELOG.md](CHANGELOG.md). faBolus's
+[CONTRIBUTING.md](https://github.com/faBolus-app/faBolus/blob/main/CONTRIBUTING.md) says how the three faBolus
+repositories fit together.
 
 ## The rule: byte-exact against the oracle
 

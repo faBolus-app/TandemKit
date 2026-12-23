@@ -314,7 +314,7 @@ public struct DismissNotificationRequest: Message {
     /// Tandem's Mobi app's acknowledgement of the prime-limit alert, the "Release the Pump Button" pause in a
     /// tubing fill: AAMType ALERT, id `AlertStatusResponse.primeLimitBit` (49), no extra action
     /// (`LoadSequenceScreenViewModel`, readable; the id is `AlertStatusType.aamID`, the alert's bit, a 64-bit
-    /// shift in its smali). An ordinary alert dismissal, so both models' tables have it.
+    /// shift). An ordinary alert dismissal, so both models' tables have it.
     public static func acknowledgingPrimeLimit() -> DismissNotificationRequest {
         DismissNotificationRequest(checked: .alert, id: UInt32(AlertStatusResponse.primeLimitBit))
     }
