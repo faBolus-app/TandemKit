@@ -72,7 +72,7 @@ Every entry names the pump, firmware and pairing scheme, e.g. `[t:slim X2 · CIQ
   CancelBolus round-trips. Every outgoing message was byte-exact against the oracle.
 - **Still to run**, on a pump with a saline cartridge: a cancel mid-delivery, to check partial-delivery
   reporting, and an accuracy check at a larger dose (faBolus `docs/UNVERIFIED-GUESSES.md` #21); and
-  whether the pump echoes the request txId in `frame[1]` on a delivery reply (`WIP-REGISTER.md`).
+  whether the pump echoes the request txId in `frame[1]` on a delivery reply.
 
 The 2026-08-07 entries are the spare pump, `[t:slim X2 · API 2.5 · V1/16-char]`, with no cartridge and no
 CGM.

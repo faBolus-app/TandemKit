@@ -1754,7 +1754,7 @@ public enum BolusEndReason: Int, Sendable, CaseIterable {
 /// pumpX2's tests carry readings there (209 and 174) beside an `isf` of 30.
 ///
 /// `maxBolusHourlyTotal`@20 / `maxBolusEventsExceeded`@24 / `maxIobEventsExceeded`@25 are
-/// ADDITIVE (WIP-REGISTER.md Adoption Candidate #4, dose-path-adjacent, HIGH priority) — oracle
+/// ADDITIVE (dose-path-adjacent) — oracle
 /// offsets confirmed against the vendored `vendor/pumpx2-oracle` Java source
 /// (`BolusCalcDataSnapshotResponse.java:72-74`: `maxBolusHourlyTotal = Bytes.readUint32(raw, 20)`,
 /// `maxBolusEventsExceeded = raw[24] != 0`, `maxIobEventsExceeded = raw[25] != 0`). Only the
