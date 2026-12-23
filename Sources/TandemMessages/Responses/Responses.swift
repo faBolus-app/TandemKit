@@ -1177,12 +1177,11 @@ public struct ProfileStatusResponse: ResponseMessage {
 ///
 /// Ground truth is the real hardware capture `7017000073002c012800` (present in upstream's own
 /// test suite, cited in `gh pr diff 102 --repo jwoglom/pumpx2`): bytes `73 00` at offset 4 decode
-/// to targetBg == 115 (a sane IDP target). Independently re-derived by Codex (OWNER-DECISIONS.md
-/// 2026-08-16, HIGH confidence for the observed 10-byte layout). The earlier byte@5 read decoded
+/// to targetBg == 115 (a sane IDP target). The earlier byte@5 read decoded
 /// this capture as 0 (garbage); the old overlapping upstream `readShort(raw,5)` decoded it as 11264.
 /// `Bytes.readShort(raw, 4)` (not `Int(raw[4])`) is used so a future targetBg > 255 is not truncated.
 ///
-/// NO CLEAN ORACLE BACKING (owner-acknowledged, deliberate): the pinned cliparser oracle is itself
+/// NO CLEAN ORACLE BACKING (by design): the pinned cliparser oracle is itself
 /// DEFECTIVE for this field — its `buildCargo` writes targetBg at byte 5 with byte 4 = padding and
 /// its parse reads `readShort(raw,5)` (asserting 11264) — so no OracleRunner vector can validate the
 /// byte-4 offset by construction. The capture-based `ResponseDirectTests.currentActiveIdpValuesCaptureTargetBgAtByte4`

@@ -287,7 +287,7 @@ behaviour are unchanged. Not breaking for consumers.
   disagree (CONTROL bit 22 or 27) and the bitmask is in native code. The t:slim still never gets it (P1
   refused it).
 - Captures in jwoglom/TandemKit's tests (MIT) that it records as from a Mobi, the extended bolus and its
-  cancel reply, are fixed test vectors, attributed in `NOTICE.md`, `THIRD_PARTY.md` and `docs/SBOM.md`.
+  cancel reply, are fixed test vectors, attributed in `NOTICE.md`, `docs/THIRD_PARTY.md` and `docs/SBOM.md`.
 
 ### Changed
 
@@ -362,16 +362,16 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
 - `ModelLinkPolicy` (`LinkConfiguration.policies`, `policy(for:)`), what differs by model. A pump whose
   model isn't known gets the t:slim's. The Mobi's:
   - pairing: J-PAKE only; a 16-character code for a Mobi is refused before a byte is sent;
-  - API window: 3.8 up to below 4.0, as Tandem's Mobi app (owner, for connecting and delivering); a Mobi
+  - API window: 3.8 up to below 4.0, as Tandem's Mobi app; a Mobi
     outside it is refused;
   - reconnect: the first drop of a ready link since it last held reconnects at once, as jwoglom's driver
-    does (owner); a second drop before it holds, a failed connect and an empty rescan still climb the
+    does; a second drop before it holds, a failed connect and an empty rescan still climb the
     ladder;
   - bit 19 (`pumpCommunicationsSuspended`): pauses every request not yet written, a cancel included, with
     no time limit, until the next notice without the bit; a disconnect or authenticating ends it; requests
-    already written run on, exactly as Tandem's Mobi app (owner). `Connection.requestsPaused`;
+    already written run on, exactly as Tandem's Mobi app. `Connection.requestsPaused`;
   - cancel: a `CancelBolusRequest` goes to the head of the queue and is written while another request
-    still waits for its reply, in its own slot, as Tandem's Mobi app (owner). Each reply answers its own
+    still waits for its reply, in its own slot, as Tandem's Mobi app. Each reply answers its own
     request by txId; a drop, a write failure with no txId, or a deadline leaves each unknown;
   - reply matching: an op-77 answers the request on the wire only if its first byte names that request's
     opcode, since other apps' replies reach every subscribed app on iOS;

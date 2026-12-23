@@ -91,7 +91,7 @@ and their changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## The cliparser oracle
 
-pumpx2 is pinned as a submodule at `vendor/pumpx2-oracle` (the commit is in [`PINNED.md`](PINNED.md)), and
+pumpx2 is pinned as a submodule at `vendor/pumpx2-oracle` (the commit is in [`docs/PINNED.md`](docs/PINNED.md)), and
 its `cliparser` JAR is the oracle the parity tests compare against.
 
 Build it with JDK 21, which the parity tests need too:
@@ -132,7 +132,7 @@ parity. `PUMPX2_ALLOW_ORACLE_SKIP=1` skips it for local Swift-only work, never i
 | `Bench/` | The bench package: harness, planner and coverage matrix. |
 | `vendor/` | Submodules: pumpx2 (the oracle) and Mbed TLS. |
 | `scripts/` | The gates (`check.sh`), formatting, the SBOM check, and helpers for porting a pumpx2 message. |
-| `docs/` | The SBOM and the runbook for adopting upstream pumpx2 changes. |
+| `docs/` | The pinned upstream and hardware log (`PINNED.md`), the third-party index, the SBOM, and the runbook for adopting upstream pumpx2 changes. |
 
 ## The app built on this
 
@@ -144,7 +144,7 @@ needs no programming, is at <https://fabolus.org/>.
 
 TandemKit is a port of James Woglom's ([@jwoglom](https://github.com/jwoglom)) pumpx2. His
 reverse-engineering is the foundation of this library. See [NOTICE.md](NOTICE.md) and
-[THIRD_PARTY.md](THIRD_PARTY.md).
+[docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
 
 ## License and trademark
 

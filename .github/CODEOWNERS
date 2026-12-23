@@ -19,9 +19,9 @@
 # The build graph + vendoring + the oracle pin (no .unsafeFlags here: apps pin TandemKit releases by version).
 /Package.swift                 @zgranowitz
 /.gitmodules                   @zgranowitz
-/PINNED.md                     @zgranowitz
+/docs/PINNED.md                @zgranowitz
 
-# CI, the branch model, governance, and provenance — how the project proves itself.
+# CI, contribution rules and provenance.
 /.github/                      @zgranowitz
 /CONTRIBUTING.md               @zgranowitz
 /docs/SBOM.md                  @zgranowitz

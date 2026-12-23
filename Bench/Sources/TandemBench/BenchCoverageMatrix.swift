@@ -5,8 +5,8 @@ import TandemMessages
 // BenchCoverageMatrix — the PURE, testable, resumable coverage model for the saline-bench harness.
 //
 // A bench session can only fill the cells its CURRENT hardware config allows (which pump model +
-// firmware, cartridge present?, CGM present?). Coverage therefore accumulates ACROSS sessions run
-// whenever the owner can obtain a given config. This file models that: a persistent matrix keyed by
+// firmware, cartridge present?, CGM present?). Coverage therefore accumulates ACROSS sessions, run
+// as each config becomes available. This file models that: a persistent matrix keyed by
 // (pump model × firmware/SW × cartridge-state × CGM-state × command), a pure classifier that decides
 // each cell's disposition for a given session config, and a merge that folds a new session's results
 // into the accumulated matrix without ever letting a "can't test here" placeholder clobber a real result.

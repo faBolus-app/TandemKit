@@ -5,8 +5,8 @@
 #   1. docs/SBOM.md exists.
 #   2. Every git submodule (.gitmodules) has a row in the SBOM.
 #   3. Every SPDX license string in the SBOM is on the allowlist.
-#   4. Every third-party provenance marker in Sources/ traces to an SBOM-listed upstream
-#      (the forcing function that catches an un-attributed port — cf. the faBolus xDrip lesson).
+#   4. Every third-party provenance marker in Sources/ traces to an SBOM-listed upstream, so an
+#      unattributed port is noticed.
 #
 # It scans only the COMMITTED source tree + docs; it needs no submodule checkout. CI runs it as a
 # step of the lint job, so a failure fails the build; the provenance-marker scan (4) only warns.

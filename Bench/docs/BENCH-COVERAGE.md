@@ -77,7 +77,7 @@ Tandem's app. faBolus tracks this as guess #4 in its `docs/UNVERIFIED-GUESSES.md
 
 The committed `COVERAGE-MATRIX.json` (the accumulator) and `COVERAGE-MATRIX.md` (its rendering) are generated;
 don't edit them by hand. They hold five session configs (`BenchCoverageArtifact.sessions`): the T-1 run on P1
-(the t:slim X2 at API 2.5 with legacy pairing in [`PINNED.md`](../../PINNED.md)), and the planned saline sessions on a t:slim at API 3.4 and a Mobi at API 3.8, each with and without a CGM.
+(the t:slim X2 at API 2.5 with legacy pairing in [`PINNED.md`](../../docs/PINNED.md)), and the planned saline sessions on a t:slim at API 3.4 and a Mobi at API 3.8, each with and without a CGM.
 Regenerate them after anything the planner reads changes:
 
 ```bash

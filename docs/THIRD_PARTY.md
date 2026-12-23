@@ -1,13 +1,13 @@
 # Third-party components
 
-TandemKit is MIT-licensed first-party software (see [`LICENSE`](LICENSE)). This file indexes, by name,
+TandemKit is MIT-licensed first-party software (see [`LICENSE`](../LICENSE)). This file indexes, by name,
 the third-party and vendored components it builds on. The canonical sources are:
 
-- [`LICENSE`](LICENSE): the project's own MIT license.
-- [`NOTICE.md`](NOTICE.md): the attribution text (pumpX2, jwoglom/TandemKit, Mbed TLS, trademarks).
-- [`docs/SBOM.md`](docs/SBOM.md): the Software Bill of Materials, checked in CI by
-  [`scripts/check-sbom.sh`](scripts/check-sbom.sh).
-- [`LICENSES/`](LICENSES/): the upstream copyright and license notices that go with the port and the test
+- [`LICENSE`](../LICENSE): the project's own MIT license.
+- [`NOTICE.md`](../NOTICE.md): the attribution text (pumpX2, jwoglom/TandemKit, Mbed TLS, trademarks).
+- [`SBOM.md`](SBOM.md): the Software Bill of Materials, checked in CI by
+  [`scripts/check-sbom.sh`](../scripts/check-sbom.sh).
+- [`LICENSES/`](../LICENSES/): the upstream copyright and license notices that go with the port and the test
   vectors.
 
 ## Component summary
@@ -19,10 +19,10 @@ the third-party and vendored components it builds on. The canonical sources are:
 | pumpx2-oracle | jwoglom/pumpx2 (© 2022 James Woglom) | MIT | `vendor/pumpx2-oracle` (submodule) | The `cliparser` byte-parity oracle. Tests only, never shipped. |
 | Mbed TLS | Mbed-TLS/mbedtls (v3.6.7) | Apache-2.0 OR GPL-2.0-or-later | `vendor/mbedtls` (submodule) | EC-JPAKE (secp256r1 / SHA-256) for the modern pairing handshake, compiled into `CMbedTLSJPAKE`. Used as Apache-2.0 (see `NOTICE.md`). |
 
-See [`docs/SBOM.md`](docs/SBOM.md) for the authoritative table and [`NOTICE.md`](NOTICE.md) for the
+See [`SBOM.md`](SBOM.md) for the authoritative table and [`NOTICE.md`](../NOTICE.md) for the
 full prose.
 
 ## Trademarks
 
 Not affiliated with, endorsed by, or a product of **Tandem Diabetes Care** or **Dexcom**. Tandem,
-t:slim X2, Mobi, and Dexcom are trademarks of their respective owners. See [`NOTICE.md`](NOTICE.md).
+t:slim X2, Mobi, and Dexcom are trademarks of their respective owners. See [`NOTICE.md`](../NOTICE.md).

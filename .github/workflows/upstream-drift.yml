@@ -1,25 +1,17 @@
 name: Upstream drift alarm
 
-# Detects when jwoglom/pumpx2 changes protocol-relevant files vs. our pinned submodule
-# commit. Never auto-merges — for a dosing path, every upstream change is reviewed and
-# re-validated by hand (see README "Staying synced with upstream").
+# Detects when jwoglom/pumpx2 changes protocol-relevant files relative to the pinned submodule commit, and
+# when jwoglom/controlx2 moves past the commits recorded in docs/PINNED.md. It watches `main` and `dev` (the
+# branch upstream merges to first) of both, and lists their open pull requests. Nothing is adopted
+# automatically: every upstream change is reviewed and validated by hand, as docs/UPSTREAM-SYNC-RUNBOOK.md
+# describes.
 #
-# EXTENDED (09.8-03): now also watches jwoglom/pumpx2's + jwoglom/controlx2's `dev` branches (the
-# active integration branches upstream authors merge to first) and controlx2's `main`, reports
-# drift as two branch-LINKED tiers, and surfaces every open PR on both repos every cycle as a
-# heads-up — independent of whether anything drifted. See docs/UPSTREAM-SYNC-RUNBOOK.md for the
-# triage steps, the DEV-NOT-TRUSTED rule, and the dev->main promotion rule. Cadence raised from
-# weekly to daily (observed dev velocity: 42+ commits/24h on pumpx2 dev, 09.8-01/09.8-02).
-#   - main tier: pumpx2 main + controlx2 main <-> TandemKit main <-> faBolus main
-#   - dev  tier: pumpx2 dev  + controlx2 dev  <-> TandemKit dev  <-> faBolus dev
-# The ONLY write API this workflow calls anywhere is the issue-create API below — it never opens,
-# approves, or merges a PR. Cross-repo upstream reads (git ls-remote, the public REST API for open
-# PRs) are unauthenticated — no PAT, no elevated permissions.
+# The only write this workflow makes is creating an issue; it never opens, approves or merges a pull
+# request. Its reads of the upstream repositories are unauthenticated.
 
 on:
   schedule:
-    # Daily 13:00 UTC. Previously weekly (Mondays only) — too slow: 09.8-01 observed pumpx2 dev
-    # move 42 commits in ~24h, which a weekly cadence would have missed entirely.
+    # Daily at 13:00 UTC: pumpx2's dev branch can move dozens of commits in a day.
     - cron: '0 13 * * *'
   workflow_dispatch:
 
@@ -58,7 +50,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: pumpx2 dev — compare pinned commit to upstream dev (in-flight, D-02a)
+      - name: pumpx2 dev — compare pinned commit to upstream dev
         id: driftdev
         run: |
           set -euo pipefail
@@ -79,18 +71,18 @@ jobs:
             echo "dev_changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: controlX2 — compare tracked SHAs (PINNED.md) to upstream main + dev
+      - name: controlX2 — compare tracked SHAs (docs/PINNED.md) to upstream main + dev
         id: controlx2
         run: |
           set -euo pipefail
           # controlX2 is a full Android app, never vendored/compiled — track it with a lightweight
-          # tracked-SHA baseline read straight out of PINNED.md's '## Upstream controlX2 watch'
+          # tracked-SHA baseline read straight out of docs/PINNED.md's '## Upstream controlX2 watch'
           # table instead of a git submodule pin.
-          # The backticks below are literal Markdown code marks in PINNED.md, not command substitution.
+          # The backticks below are literal Markdown code marks in docs/PINNED.md, not command substitution.
           # shellcheck disable=SC2016
-          BASELINE_DEV=$(grep -A2 'Last-reviewed dev commit' PINNED.md | grep -oE '`[0-9a-f]{7,40}`' | head -1 | tr -d '`' || true)
+          BASELINE_DEV=$(grep -A2 'Last-reviewed dev commit' docs/PINNED.md | grep -oE '`[0-9a-f]{7,40}`' | head -1 | tr -d '`' || true)
           # shellcheck disable=SC2016
-          BASELINE_MAIN=$(grep -A2 'Last-reviewed main commit' PINNED.md | grep -oE '`[0-9a-f]{7,40}`' | head -1 | tr -d '`' || true)
+          BASELINE_MAIN=$(grep -A2 'Last-reviewed main commit' docs/PINNED.md | grep -oE '`[0-9a-f]{7,40}`' | head -1 | tr -d '`' || true)
           UPSTREAM_DEV=$(git ls-remote https://github.com/jwoglom/controlx2 dev | cut -f1)
           UPSTREAM_MAIN=$(git ls-remote https://github.com/jwoglom/controlx2 main | cut -f1)
           {
@@ -112,10 +104,9 @@ jobs:
             echo "controlx2_main_changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Surface open PRs on both upstreams (heads-up, every cycle — D-02a)
-        # No `if:` gate on drift — this runs every cycle so in-flight PRs are always visible,
-        # even when nothing has landed on main or dev yet (D-02a: a PREVIEW superset of what
-        # eventually lands on dev, not a substitute for watching dev).
+      - name: Surface open PRs on both upstreams (every run)
+        # Runs every time, whether or not anything drifted, so open PRs are visible before they land. It
+        # doesn't replace watching dev: a PR can be abandoned, rebased or split.
         id: openprs
         run: |
           set -euo pipefail
@@ -130,7 +121,7 @@ jobs:
           echo "pr_count=$COUNT" >> "$GITHUB_OUTPUT"
           { echo 'pr_lines<<EOF'; printf '%s\n' "$LINES"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
 
-      - name: Open/flag drift issue (two branch-linked tiers + open-PR heads-up)
+      - name: Open a drift issue
         if: >-
           steps.drift.outputs.changed == 'true' ||
           steps.driftdev.outputs.dev_changed == 'true' ||
@@ -146,7 +137,7 @@ jobs:
             const openPrs = ${{ toJSON(steps.openprs.outputs) }};
 
             const mainTier = [
-              '### Main tier (pumpx2 main + controlx2 main <-> TandemKit main <-> faBolus main)',
+              '### Upstream main (pumpx2 and controlx2)',
               '',
               `- pumpx2 main: pinned \`${drift.pinned}\` vs upstream \`${drift.upstream}\` — ${drift.changed === 'true' ? '**CHANGED**' : 'unchanged'}`,
               drift.changed === 'true' ? ['```', drift.files, '```'].join('\n') : '',
@@ -154,17 +145,17 @@ jobs:
             ].filter(Boolean).join('\n');
 
             const devTier = [
-              '### Dev tier (pumpx2 dev + controlx2 dev <-> TandemKit dev <-> faBolus dev) — IN-FLIGHT, NOT YET MERGED TO MAIN',
+              '### Upstream dev (pumpx2 and controlx2): not yet merged to upstream main',
               '',
               `- pumpx2 dev: pinned \`${drift.pinned}\` vs upstream dev \`${driftDev.upstream_dev}\` — ${driftDev.dev_changed === 'true' ? '**CHANGED**' : 'unchanged'}`,
               driftDev.dev_changed === 'true' ? ['```', driftDev.dev_files, '```'].join('\n') : '',
               `- controlx2 dev: last-reviewed \`${cx2.baseline_dev}\` vs upstream dev \`${cx2.upstream_dev}\` — ${cx2.controlx2_dev_changed === 'true' ? '**CHANGED**' : 'unchanged'}`,
               '',
-              '**DEV-NOT-TRUSTED:** every item in this tier is a triage CANDIDATE, never adopted on sight. See docs/UPSTREAM-SYNC-RUNBOOK.md.',
+              'Every item here is a candidate for triage, never adopted on sight. See docs/UPSTREAM-SYNC-RUNBOOK.md.',
             ].filter(Boolean).join('\n');
 
             const prSection = [
-              '### Open PRs — in-flight, not yet merged upstream — review only, do not adopt without stabilization',
+              '### Open upstream pull requests: for review only, not for adoption until merged',
               '',
               openPrs.pr_count === '0' ? '_none open_' : openPrs.pr_lines,
             ].join('\n');
@@ -180,7 +171,7 @@ jobs:
               '',
               '**Do not auto-merge.** This issue is informational only. Triage per',
               'docs/UPSTREAM-SYNC-RUNBOOK.md, hand-port relevant deltas with oracle-parity tests,',
-              're-run validation, then bump the baseline (PINNED.md) only after the adoption PR merges.',
+              're-run validation, then bump the baseline (docs/PINNED.md) only after the adoption PR merges.',
             ].join('\n');
 
             await github.rest.issues.create({

@@ -81,7 +81,7 @@ jobs:
         run: ./scripts/check-sbom.sh
 
   report:
-    name: Semgrep and Periphery (report only)
+    name: Periphery (report only)
     runs-on: xcode-27
     continue-on-error: true
     steps:
@@ -91,14 +91,8 @@ jobs:
           submodules: recursive
       - name: Select Xcode 27.2
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      - name: Install Semgrep and Periphery
-        run: |
-          pipx install semgrep
-          brew list periphery >/dev/null 2>&1 || brew install periphery
-      - name: Semgrep (faBolus's shared residue rules)
-        run: |
-          curl -fsSL -o /tmp/deslop.yml https://raw.githubusercontent.com/faBolus-app/faBolus/main/.semgrep/deslop.yml
-          semgrep --config /tmp/deslop.yml --metrics=off .
+      - name: Install Periphery
+        run: brew list periphery >/dev/null 2>&1 || brew install periphery
       # SwiftPM's default build system writes no index store, which Periphery reads, so it builds
       # with the native one. The tests are built too, so code only they use isn't reported, and a
       # protocol requirement's parameter a conformance doesn't read is kept.

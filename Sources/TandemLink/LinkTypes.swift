@@ -98,7 +98,7 @@ public struct ModelLinkPolicy: Sendable, Equatable {
     /// on it refuses.
     public var requiresModelNumber: Bool
     /// The API versions the link connects to, nil for any. Tandem's Mobi app refuses a Mobi outside
-    /// 3.8 up to below 4.0 (owner, for connecting and delivering); nothing limits a t:slim.
+    /// 3.8 up to below 4.0, and so does the link; nothing limits a t:slim.
     public var apiWindow: Range<ApiVersion>?
     /// How long an authenticated, handshaken link must stay up before it counts as held: the ladder
     /// resets, so a later drop waits only its base cooldown, and probes may run.
@@ -161,11 +161,11 @@ public struct ModelLinkPolicy: Sendable, Equatable {
         apiWindow: nil,
         // Guess: well past P1's drop 2.0 s after pairing, so that drop stays a flap.
         holdWindow: 10,
-        // t:connect's ladder after every drop (owner).
+        // t:connect's ladder after every drop.
         reconnectsAtOnceAfterDrop: false,
-        // t:connect only logs bit 19 (owner: ignored on a t:slim).
+        // t:connect only logs bit 19, so it's ignored on a t:slim.
         pausesOnBit19: false,
-        // A cancel waits behind an unanswered request, as t:connect's does (owner).
+        // A cancel waits behind an unanswered request, as t:connect's does.
         cancelJumpsQueue: false,
         errorNamesRequest: false, requiresSignedReplies: true)
 
@@ -176,11 +176,11 @@ public struct ModelLinkPolicy: Sendable, Equatable {
         // Guess, until an iOS soak: past the ~15 s at which pumpX2 records a Mobi renegotiating its link
         // on Android, so a drop there isn't taken for a link that held.
         holdWindow: 20,
-        // As jwoglom's driver does on iOS (owner). Bounding it to the first drop in a row is ours.
+        // As jwoglom's driver does on iOS. Bounding it to the first drop in a row is ours.
         reconnectsAtOnceAfterDrop: true,
-        // Exactly as Tandem's Mobi app (owner). What sets bit 19 on a Mobi, and for how long, is unrecorded.
+        // Exactly as Tandem's Mobi app. What sets bit 19 on a Mobi, and for how long, is unrecorded.
         pausesOnBit19: true,
-        // As Tandem's Mobi app writes its TerminateBolus at the head of its queue (owner). What a Mobi does
+        // As Tandem's Mobi app writes its TerminateBolus at the head of its queue. What a Mobi does
         // with two control requests outstanding is unrecorded.
         cancelJumpsQueue: true,
         // Guess, as jwoglom's driver matches it: no Mobi op-77 is on record.
