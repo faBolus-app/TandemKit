@@ -2,8 +2,10 @@
 
 Machine-checkable provenance for every third-party / vendored component TandemKit ships or builds
 against. [`scripts/check-sbom.sh`](../scripts/check-sbom.sh) fails if a vendored submodule is missing a
-row here, if a license string is outside the SPDX allowlist, or if a source file carries a third-party
-provenance marker that no row backs. CI runs it as a step of the lint job (see `.github/workflows/ci.yml`).
+row here, if a license string is outside the SPDX allowlist, or if pumpX2 or Mbed TLS isn't listed. It
+warns, without failing, when a file in `Sources/` carries a provenance marker ("Ported from", "Adapted
+from", and the like) that doesn't name a pumpX2 `.java` origin. CI runs it as a step of the lint job (see
+`.github/workflows/ci.yml`).
 
 Format per row: component · version/revision · SPDX license · source · how TandemKit uses it.
 

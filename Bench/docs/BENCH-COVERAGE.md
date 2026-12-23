@@ -5,8 +5,9 @@ has, whether a bench session has exercised it on a real pump, in each hardware c
 oracle's byte-parity tests, which prove the bytes TandemKit composes match pumpX2's: coverage is about what a
 real pump accepts and does. For running the bench today see [`../README.md`](../README.md).
 
-> SAFETY: bench pumps only, never connected to a person. A cartridge on the bench is saline, attested by
-> the person at the bench, and every write the harness sends checks the pump's serial first.
+> [!CAUTION]
+> Bench pumps only, never connected to a person. A cartridge on the bench holds saline, attested by the
+> person at the bench, and every bench write checks the pump's serial number first.
 
 ## What the matrix holds
 
@@ -42,52 +43,41 @@ over a placeholder (`BenchCoverageMatrix.shouldReplace`).
 `BenchCommandCatalog` derives every fact from the command's `MessageProps`, so it can't drift as messages are
 added:
 
-+ `modifiesDelivery` ← `props.modifiesInsulinDelivery`
-+ `requiresCartridge` ← `modifiesDelivery`
-+ `applicablePumpModels` ← `props.supportedDevices ?? [all]`
-+ `minApi` ← `props.minApi`
-+ `requiresCGM` ← a name-token predicate (`cgm`/`egv`/`dexcom`/`sensor`/`transmitter`/`g6`/`g7`)
-+ `lane` ← AUTHORIZATION → `pairing`; `modifiesInsulinDelivery` → `delivery`; signed or CONTROL →
+- `modifiesDelivery` ← `props.modifiesInsulinDelivery`
+- `requiresCartridge` ← `modifiesDelivery`
+- `applicablePumpModels` ← `props.supportedDevices ?? [all]`
+- `minApi` ← `props.minApi`
+- `requiresCGM` ← a name-token predicate (`cgm`/`egv`/`dexcom`/`sensor`/`transmitter`/`g6`/`g7`)
+- `lane` ← AUTHORIZATION → `pairing`; `modifiesInsulinDelivery` → `delivery`; signed or CONTROL →
   `signedWrite`; else `read`
 
 A signed write outside the session model's table is `notApplicable` ("never sent"): the link refuses it
 before a byte is built. On a Mobi that table has the eight writes it shares with the t:slim, its thirteen
-management writes and Find My Pump; the other delivery commands pumpX2 tags as Mobi-only (SetModes,
-SetTempRate, the IDP edits, AdditionalBolus) are on no table and are never sent.
+management writes, its settings writes (temp rate, Control-IQ modes and settings, sleep schedule, the
+profile edits, limits, quick bolus, snooze and sounds) and the untested writes (Find My Pump, reminders,
+alerts and the like). Commands pumpX2 tags as Mobi-only that are on no table, AdditionalBolus among them,
+are never sent.
 
 `BenchAffordanceCatalog` says how each state-changing command could be exercised and restored (deliver and
 read back, a reversible pair, capture and re-apply, a benign probe), or why it can't be (`manualOnly`:
 destructive or session-disrupting; `bespokePending`: no driver built). The planner reads it to tell an
 exercisable signed write from a `gap`; nothing drives it automatically any more.
 
-> ### ⚠️ BENCH-CONFIRM (dose path): InitiateBolus (opcode-158) bolus-type bitmask
->
-> **CONFIRM-only — do NOT change any code now.** `InitiateBolusRequest.swift` labels the opcode-158
-> request's bolus-type bits `FOOD1(1) / CORRECTION(2) / EXTENDED(4) / FOOD2(8)` (pre-#120 names). Upstream
-> pumpX2 PR #120 (`c07687db`) re-labeled the bits from a 48k-record capture to
-> `NOW(1) / LATER(2) / OVERRIDE(4) / CORRECTION(8) / CARB(16) / EATING_SOON(32)` — **but that came from
-> opcode-280 HISTORY records, which may not share the opcode-158 REQUEST's bitmask meaning.**
->
-> There is **NO demonstrated regression**: the wire bytes TandemKit emits are byte-verified against
-> upstream's two real InitiateBolus captures (carb bolus → mask `1`; no-carb correction → mask `8`), and the
-> byte-parity oracle is green. This is a confirmation gap, not a code gap — porting #120's labels blindly
-> onto the request would be an unverified guess.
->
-> **At the bench, for each dose type — {units-only, carb, correction, extended} — capture BOTH:**
->
-> 1. what TandemKit SENDS (the emitted `bolusTypeBitmask`; the harness logs it in the InitiateBolus oracle), and
-> 2. what the pump RECORDS in its history log (`BolusDeliveryHistoryLog` bolus-type),
->
-> then confirm the emitted mask is what the pump expects for that dose type. Only after this confirmation on
-> real hardware should any re-labeling of the opcode-158 bits be considered. Until then the current
-> byte-locked masks stand (they match every captured vector). Tracked as faBolus `docs/UNVERIFIED-GUESSES.md` #4; it
-> does not block the reversible-affordance coverage above.
+### InitiateBolus bolus-type bits
+
+`InitiateBolusRequest` names the request's bolus-type bits `FOOD1` (1), `CORRECTION` (2), `EXTENDED` (4)
+and `FOOD2` (8), after pumpX2's names. Upstream pumpX2 later renamed the bits of the history-log bolus
+record from a large capture, and that record may not share the request's meaning, so the request keeps its
+names. The bytes TandemKit sends match pumpX2's captures of Tandem's app (a carb bolus has mask 1, a dose in
+units mask 8). On a saline bench with a t:slim X2 at API 4.0, masks 8, 1 and 10 (a correction with a BG
+entry) were accepted and delivered. A carb bolus with a correction (mask 3) has only been seen from
+Tandem's app. faBolus tracks this as guess #4 in its `docs/UNVERIFIED-GUESSES.md`.
 
 ## How the committed matrix is kept
 
 The committed `COVERAGE-MATRIX.json` (the accumulator) and `COVERAGE-MATRIX.md` (its rendering) are generated;
-don't edit them by hand. They hold five session configs (`BenchCoverageArtifact.sessions`): the T-1 run on P1,
-and the planned saline sessions on a t:slim at API 3.4 and a Mobi at API 3.8, each with and without a CGM.
+don't edit them by hand. They hold five session configs (`BenchCoverageArtifact.sessions`): the T-1 run on P1
+(the t:slim X2 at API 2.5 with legacy pairing in [`PINNED.md`](../../PINNED.md)), and the planned saline sessions on a t:slim at API 3.4 and a Mobi at API 3.8, each with and without a CGM.
 Regenerate them after anything the planner reads changes:
 
 ```bash
@@ -117,8 +107,7 @@ covers what its config allows:
 | M-2, M-3 | Mobi · saline cartridge · with or without a CGM | M-1's reads, then `permission`, `suspend` and `resume`, `userinteraction`, `clearcheck`, `settime`, and `bolus` behind its caps; with a CGM, `snapshot` and `cgm` |
 
 On a Mobi every read without a real Mobi's answer on record is a careful probe, and the first op-77 ends
-probing for the connection: run a command again on a new connection for the reads after it. The Mobi
-sessions follow the Mobi bench plan, which orders them and holds what they still can't do.
+probing for the connection: run a command again on a new connection for the reads after it.
 
 ## History: how T-1 was gathered
 
