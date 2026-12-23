@@ -118,7 +118,7 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// agree, and the matrix is persisted with the pairing.
     public static let observationsKept = 8
     /// How many `droppedAfterError` observations in a row make a command unsupported on a unit. One
-    /// leaves it suspected, so it is probed again on a later connection (owner, 2026-10-31: a drop
+    /// leaves it suspected, so it is probed again on a later connection (a drop
     /// must not block a command by accident). BAD_OPCODE is the pump saying so, and counts at once.
     public static let strikesToUnsupported = 2
 
@@ -203,7 +203,7 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     }
 
     /// Forgets what this app recorded about `key` on `unit`, so the next request for it is a probe
-    /// again. For a developer setting that retests a command (owner, 2026-10-31); the compiled-in class
+    /// again. For a developer setting that retests a command; the compiled-in class
     /// evidence stays.
     public mutating func forget(_ key: MessageKey, on unit: PumpUnit) {
         recorded[unit]?[key] = nil

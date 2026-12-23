@@ -478,7 +478,7 @@ private final class Step {
         }
         // The deadline runs from here. Waiting in the queue is bounded by whatever it waits on: the
         // request ahead (its own deadline), the settle window, the hold, or a subscription coming back,
-        // except the bit-19 pause on a pump whose policy honours it, which has no limit (owner, as Tandem's
+        // except the bit-19 pause on a pump whose policy honours it, which has no limit (as in Tandem's
         // Mobi app): a caller that can't wait forever bounds the request itself and cancels it.
         startTimer(.request(pending.request.id), after: pending.request.deadline)
         transport(.write(message.characteristic, packets.map { $0.build() }))
@@ -1245,7 +1245,7 @@ private final class Step {
         startTimer(.settle, after: config.errorSettleWindow)
     }
 
-    /// The first probe that draws an op-77 ends probing on this connection (owner, 2026-10-31); untested
+    /// The first probe that draws an op-77 ends probing on this connection, by design; untested
     /// reads still queued are refused.
     func stopProbing() {
         guard let connection = state.connection, !connection.probingStopped else { return }

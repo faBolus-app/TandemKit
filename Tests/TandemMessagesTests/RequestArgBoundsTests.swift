@@ -6,7 +6,7 @@ import TandemMessages
 /// Max-bolus floor is 1.0 U (1000 mU), matching pumpX2; the max-basal floor is 0.2 U/hr, Tandem's Mobi app's.
 @Suite struct RequestArgBoundsTests {
 
-    // MARK: - SetTempRateRequest (unconditional — no owner-decision dependency)
+    // MARK: - SetTempRateRequest
 
     @Test func tempRateRejectsPercentThatWouldTruncateToZero() {
         // Today: Bytes.firstTwoBytesLittleEndian(65536) masks to 0x0000 -> silently becomes 0%.
@@ -41,7 +41,7 @@ import TandemMessages
         #expect(req.cargo == Bytes.combine(Bytes.toUint32(UInt32(30 * 60_000)), Bytes.firstTwoBytesLittleEndian(150)))
     }
 
-    // MARK: - FillCannulaRequest (unconditional)
+    // MARK: - FillCannulaRequest
 
     @Test func fillCannulaRejectsZero() {
         // 0 is upstream-invalid (pumpX2 requires primeSizeMilliUnits > 0) — never a valid "no-op" fill.
@@ -69,7 +69,7 @@ import TandemMessages
         #expect(req.cargo == Bytes.firstTwoBytesLittleEndian(300))
     }
 
-    // MARK: - SetMaxBolusLimitRequest / SetMaxBasalLimitRequest (owner decision: option-a, ALIGN UP)
+    // MARK: - SetMaxBolusLimitRequest / SetMaxBasalLimitRequest
 
     @Test func maxBolusLimitRejectsBelowNewFloor() {
         // Below the app's OLD 0.05u/50mU floor -> also below the kit's new 1000 mU floor.

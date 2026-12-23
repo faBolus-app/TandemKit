@@ -87,7 +87,7 @@ public enum BenchBolusKind: String, CaseIterable, Sendable {
     }
 }
 
-/// The bench's extended bolus: 0.05 U now and a later part, in one of two forms the owner allowed, each the
+/// The bench's extended bolus: 0.05 U now and a later part, in one of two allowed forms, each the
 /// only finished doses above 0.05 U. The cargo is the form of Tandem's Mobi app's captured extended
 /// InitiateBolus (the now part as the total, the later part as extended volume, the duration in seconds, mask
 /// 12), so the library's bytes are the captured ones.

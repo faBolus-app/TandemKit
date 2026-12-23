@@ -1,7 +1,7 @@
 # Pinned upstream
 
 The Swift port tracks a specific, known-good commit of the upstream protocol library. Upstream changes
-are reviewed and checked again before they're adopted; [`docs/UPSTREAM-SYNC-RUNBOOK.md`](docs/UPSTREAM-SYNC-RUNBOOK.md)
+are reviewed and checked again before they're adopted; [`UPSTREAM-SYNC-RUNBOOK.md`](UPSTREAM-SYNC-RUNBOOK.md)
 says how.
 
 | What | Value |
@@ -53,14 +53,14 @@ Pairing uses the EC-JPAKE handshake (`TandemAuth.JpakeAuth`, mbedTLS secp256r1/S
 A second t:slim X2 runs older firmware (before v7.7, API 2.5) and pairs with a 16-character code through
 the legacy CentralChallenge → PumpChallenge handshake (`PairingAuth.createV1`, `LegacyPairingCoordinator`;
 `PairingAuth.detectType` picks the scheme from the code). It is the pump `SupportMatrix` calls P1, and the
-one the committed bench coverage matrix ([`Bench/docs/BENCH-COVERAGE.md`](Bench/docs/BENCH-COVERAGE.md))
+one the committed bench coverage matrix ([`Bench/docs/BENCH-COVERAGE.md`](../Bench/docs/BENCH-COVERAGE.md))
 records.
 
 ## Validation log
 
 The first hardware runs, July and August 2026, made with an earlier version of the bench harness. Every
 entry names the pump, firmware and pairing scheme, e.g. `[t:slim X2 · CIQ+ 7.10.2 · JPAKE]`. Later bench
-results, among them a saline bench on a t:slim X2 at API 4.0, are in [CHANGELOG.md](CHANGELOG.md) (0.13.0
+results, among them a saline bench on a t:slim X2 at API 4.0, are in [CHANGELOG.md](../CHANGELOG.md) (0.13.0
 onward) and in `SupportMatrix`'s compiled-in evidence.
 
 The 2026-07-18 entries are the primary pump.

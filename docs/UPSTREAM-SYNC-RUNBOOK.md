@@ -2,7 +2,7 @@
 
 What to do when `.github/workflows/upstream-drift.yml` opens an issue titled "Upstream pumpx2/controlx2
 drift detected". The workflow runs daily (and on `workflow_dispatch`). It compares the pinned pumpx2
-submodule and the controlX2 commits recorded in [`PINNED.md`](../PINNED.md) with upstream `main` and `dev`,
+submodule and the controlX2 commits recorded in [`PINNED.md`](PINNED.md) with upstream `main` and `dev`,
 and lists the open pull requests on both repositories. It only opens issues: it never opens, approves or
 merges a pull request.
 
@@ -40,7 +40,7 @@ whether the change came from upstream `main` or `dev`.
 
 **(d) Review dose-path changes in full.** An adopted change lands on `main` by pull request, with its test
 and a code review. A change that sets `modifiesInsulinDelivery: true`, or touches a bolus or status-read
-path, gets a second, adversarial review. Pump behavior the change relies on that no hardware has confirmed
+path, gets a second, independent review. Pump behavior the change relies on that no hardware has confirmed
 goes in faBolus's `docs/UNVERIFIED-GUESSES.md`.
 
 **(e) Move the baselines only after the pull request merges.** Bump the pumpx2 submodule

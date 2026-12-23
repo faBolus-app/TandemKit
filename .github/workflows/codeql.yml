@@ -1,7 +1,6 @@
 # CodeQL — semantic security analysis (taint, injection, unsafe API, cleartext handling).
 #
-# This is a SECURITY layer, not a style or slop gate. CodeQL does not find phase-ticket comments or
-# vacuous tests; Semgrep and SwiftLint cover those in ci.yml.
+# This is a security layer, not a style gate; swift-format and SwiftLint run in ci.yml.
 #
 # Triage rule for this repo: do NOT "fix" a construct the pump protocol requires. Queries in the
 # crypto/randomness family will fire on TandemAuth's EC-JPAKE pairing and on the HMAC packetizer.

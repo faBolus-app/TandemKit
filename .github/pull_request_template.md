@@ -1,6 +1,6 @@
 <!--
 TandemKit is the Tandem pump protocol library (messages, auth, link, BLE). A wrong byte can misdose
-insulin. Fill in what applies; delete what doesn't. See CONTRIBUTING.md and AGENTS.md.
+insulin. Fill in what applies; delete what doesn't. See CONTRIBUTING.md.
 -->
 
 ## What & why

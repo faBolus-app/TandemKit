@@ -187,7 +187,7 @@ import TandemMessages
     }
 
     @Test func successfulProbesContinueInSequenceAndAreRecorded() {
-        // Owner, 2026-10-31: probes run one after another after the hold; only an op-77 stops them.
+        // By design, probes run one after another after the hold; only an op-77 stops them.
         var h = readyP2()
         h.advance(by: 10)
         let a = h.submit(CurrentBatteryV2Request())
@@ -242,7 +242,7 @@ import TandemMessages
     }
 
     /// P1 answers an unsupported command with `00 00` and drops. One such drop could be a fluke, so
-    /// it takes two (owner, 2026-10-31) before the command is unsupported; neither climbs the ladder.
+    /// it takes two before the command is unsupported; neither climbs the ladder.
     @Test func errorZeroThenDropNeedsTwoStrikes() {
         var h = readyP1()
         let unsupported: (LinkHarness) -> SupportStatus? = { h in
