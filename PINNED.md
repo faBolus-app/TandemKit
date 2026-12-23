@@ -27,10 +27,15 @@ tracked for reference.
 | Reviewed date | 2026-08-16 |
 | Review notes | The 10-commit `dev` delta was app and UI only, with no protocol change. |
 
-## Pump firmware
+## Bench pumps
 
-Recorded from the pump's Pump Info screen (2026-07-18). A firmware update can change the protocol, so
-results here are tied to this firmware.
+A firmware update can change the protocol, so every result below is tied to the pump and firmware it was
+seen on. The two t:slim X2 pumps here are different firmware families, and a result on one doesn't carry
+over to the other.
+
+### Primary pump: 6-digit pairing
+
+Recorded from the pump's Pump Info screen (2026-07-18).
 
 | Field | Value |
 | --- | --- |
@@ -43,20 +48,22 @@ results here are tied to this firmware.
 
 Pairing uses the EC-JPAKE handshake (`TandemAuth.JpakeAuth`, mbedTLS secp256r1/SHA-256).
 
-## Spare bench pump: legacy pairing (added 2026-08-07)
+### Spare pump: legacy pairing (added 2026-08-07)
 
-A second t:slim X2 on the bench runs older firmware (before v7.7, API 2.5) and pairs with a 16-character
-code through the legacy CentralChallenge → PumpChallenge handshake (`PairingAuth.createV1`,
-`LegacyPairingCoordinator`; `PairingAuth.detectType` picks the scheme from the code).
-
-The two pumps are different firmware families, and a result on one doesn't carry over to the other. The
-bench harness records a `PumpFirmwareProfile` (API version, pump software version, pairing scheme) at the
-start of each run, and every entry below names the pump it was seen on.
+A second t:slim X2 runs older firmware (before v7.7, API 2.5) and pairs with a 16-character code through
+the legacy CentralChallenge → PumpChallenge handshake (`PairingAuth.createV1`, `LegacyPairingCoordinator`;
+`PairingAuth.detectType` picks the scheme from the code). It is the pump `SupportMatrix` calls P1, and the
+one the committed bench coverage matrix ([`Bench/docs/BENCH-COVERAGE.md`](Bench/docs/BENCH-COVERAGE.md))
+records.
 
 ## Validation log
 
-Every entry names the pump, firmware and pairing scheme, e.g. `[t:slim X2 · CIQ+ 7.10.2 · JPAKE]`. The
-2026-07-18 entries are the primary pump.
+The first hardware runs, July and August 2026, made with an earlier version of the bench harness. Every
+entry names the pump, firmware and pairing scheme, e.g. `[t:slim X2 · CIQ+ 7.10.2 · JPAKE]`. Later bench
+results, among them a saline bench on a t:slim X2 at API 4.0, are in [CHANGELOG.md](CHANGELOG.md) (0.13.0
+onward) and in `SupportMatrix`'s compiled-in evidence.
+
+The 2026-07-18 entries are the primary pump.
 
 - **2026-07-18: read-only monitor on hardware.** `TandemBenchHarness monitor`: scan, connect, discover,
   6-digit JPAKE pairing (signing key derived), and status reads parsed. Insulin remaining (70 U) and
@@ -70,7 +77,7 @@ Every entry names the pump, firmware and pairing scheme, e.g. `[t:slim X2 · CIQ
 - **2026-07-18: signed bolus delivered.** `bolus 100` delivered 0.10 U: permission, signed InitiateBolus
   (FOOD2) accepted, LastBolusStatus reported 0.10 U (id 1774), and the pump's screen agreed. A signed
   CancelBolus round-trips. Every outgoing message was byte-exact against the oracle.
-- **Still to run**, on a pump with a saline cartridge: a cancel mid-delivery, to check partial-delivery
+- **Still to run as of 2026-07-18**, on a pump with a saline cartridge: a cancel mid-delivery, to check partial-delivery
   reporting, and an accuracy check at a larger dose (faBolus `docs/UNVERIFIED-GUESSES.md` #21); and
   whether the pump echoes the request txId in `frame[1]` on a delivery reply.
 
@@ -88,7 +95,7 @@ CGM.
   (errorCode 0, UNDEFINED_ERROR; requestCodeId 0, so the pump doesn't name the failing opcode) and the
   pump disconnects (`CBError` 7). It was matched to the request by txId: the pump echoed the request's
   txId on the error frame. The `ErrorResponse` layout is byte-exact against the oracle.
-- **2026-08-07: stable read sweep.** With that read skipped (advertised `tslim X2 ***693`), the link stays
+- **2026-08-07: stable read sweep.** With that read skipped, the link stays
   up. These parse: IOB, insulin remaining (0 U), battery (100%), basal (0.0 U/hr), last bolus (0.0 U,
   id 0), and the bolus-calculator snapshot (carb ratio 11.0 g/U, ISF 70 mg/dL/U, target 110 mg/dL, carb
   entry on, max bolus 6.0 U).

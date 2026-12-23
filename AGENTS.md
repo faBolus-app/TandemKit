@@ -2,8 +2,8 @@
 
 Working notes for agents and humans. Swift port of the Tandem t:slim X2 / Mobi Bluetooth protocol
 (from jwoglom's pumpX2), consumed by faBolus. **A wrong byte can misdose insulin.** Companion map:
-[`llms.txt`](llms.txt). Branch policy is canonical in [`../faBolus/BRANCHES.md`](../faBolus/BRANCHES.md);
-this repo's [`BRANCHES.md`](BRANCHES.md) is a pointer.
+[`llms.txt`](llms.txt). Contributor guide: [`CONTRIBUTING.md`](CONTRIBUTING.md), which also covers
+branches and releases.
 
 ## The golden rule
 
@@ -14,7 +14,7 @@ oracle-parity test.**
 ## Commands
 
 - **Every gate:** `./scripts/check.sh` (CI runs the same script)
-- **Full suite (Xcode):** `swift test`
+- **Library tests (Xcode):** `swift test`
 - **CLT-only wrapper:** `./scripts/test.sh`
 - **Bench package:** `swift test --package-path Bench`
 - **Single test:** `swift test --filter <Name>`
@@ -28,9 +28,13 @@ oracle-parity test.**
 - `Sources/TandemMessages/Core/SupportMatrix.swift` — which commands a pump answers (supported,
   unsupported, untested), with evidence per pump unit and firmware and per model (a Mobi's only from
   records of real Mobis), and the signed writes that are ever sent, one table keyed by model
-  (`allowedSignedWrites`; the link refuses every other signed write). The `BenchWrites` package trait,
-  which only `Bench/Package.swift` enables, adds one more for bench runs (`benchSignedWrites`:
-  ChangeTimeDate); without it it doesn't exist, so no app has it.
+  (`allowedSignedWrites`; the link refuses every other signed write). The t:slim's table is the remote
+  bolus family; the Mobi's adds its management writes, the settings writes on record, and the writes
+  Tandem's Mobi app sends that no Mobi record shows (`mobiUntested`). Tandem's developer-menu writes
+  (`developerWrites`) go only to a Mobi, only in DEBUG builds, and only with
+  `LinkConfiguration.allowsDeveloperWrites` on. The `BenchWrites` package trait, which only
+  `Bench/Package.swift` enables, adds one more for bench runs (`benchSignedWrites`: ChangeTimeDate);
+  without it it doesn't exist, so no app has it.
 - `Sources/TandemAuth/` — `PairingCoordinator`, `JpakeAuth` / `EcJpakeContext` (EC-JPAKE via vendored
   mbedTLS), `Crypto`.
 - `Sources/TandemLink/` — the connection state machine: `LinkReducer.reduce(state, input)` returns the
@@ -43,9 +47,12 @@ oracle-parity test.**
 - `Sources/TandemBLE/` — `PumpConnection` runs the reducer and performs its effects through a
   `LinkTransport` (`CoreBluetoothTransport`). `send(_:allowing:)` grants risk per call, so no
   elevation can stick; a message above it is refused before a byte is built.
-- `Tests/TandemMessagesTests/` — `OracleParityTests`, `ResponseParityTests`, `ResponseDirectTests`.
-- `Tests/TandemLinkTests/` — every transition, the replay of P1's reconnect-loop logs (`Fixtures/`) and
-  the request rules. `Tests/TandemBLETests/` — `PumpConnection` over a scripted CoreBluetooth stand-in.
+- `Tests/TandemMessagesTests/` — `OracleParityTests`, `ResponseParityTests`, `ResponseDirectTests`, and
+  the Mobi write and read tests (`MobiManagementWriteTests`, `MobiParityWriteTests`, `MobiParityReadTests`
+  and others).
+- `Tests/TandemLinkTests/` — every transition, the replay of a real reconnect loop on an API 2.5 t:slim
+  (`Fixtures/`), the per-model policy and the request rules.
+- `Tests/TandemBLETests/` — `PumpConnection` over a scripted CoreBluetooth stand-in.
 - `Bench/` — a separate package for bench runs against a real pump; the library never links it.
 
 ## How to add a message
@@ -53,7 +60,10 @@ oracle-parity test.**
 1. Add request/response under `Sources/TandemMessages/` with correct `MessageProps`.
 2. Register the response type in `ResponseParser`.
 3. Add a byte-exact test from an oracle vector (or a direct byte test if the oracle cannot construct it).
-4. Signed / insulin-affecting messages must set `modifiesInsulinDelivery: true`.
+4. An insulin-affecting message sets `modifiesInsulinDelivery: true` (its risk is then `.delivery`). Any
+   other signed or control message is `.settings` unless it declares a `risk:`; declare `.benign` only for
+   one with no therapy effect.
+5. A new signed write is refused until it's on `SupportMatrix.allowedSignedWrites` for a model.
 
 ## Conventions
 
@@ -65,9 +75,10 @@ oracle-parity test.**
 ## Quality gates
 
 - `./scripts/check.sh` runs every gate; CI runs the same script, one gate per step, on Xcode 27.2 and 26.6.
-  Each gate fails the build: compiler warnings, `swift test`, the `Bench/` package,
-  `xcrun swift-format lint --strict`, SwiftLint, ShellCheck, actionlint and markdownlint. Nothing is grandfathered. A suppression is
-  written inline, names the rule and gives a reason.
+  Each gate fails the build: compiler warnings, `swift test`, the `Bench/` package, the release
+  configuration, `xcrun swift-format lint --strict`, SwiftLint, ShellCheck, actionlint and markdownlint.
+  CI also runs `scripts/check-sbom.sh`. Nothing is grandfathered. A suppression is written inline, names
+  the rule and gives a reason.
 - `./scripts/format.sh` formats in place with the toolchain's swift-format. `.swift-format` turns off
   every rule except `DoNotUseSemicolons`, so it reflows layout but never rewrites code. Leave the rules
   off: `GroupNumericLiterals` would punch underscores through the capability bitmasks in

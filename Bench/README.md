@@ -1,5 +1,9 @@
 # TandemKit bench tooling
 
+> [!CAUTION]
+> Bench pumps only, never connected to a person. A bolus or a resume is sent only once the person at the
+> bench attests that the cartridge holds saline, or, for a bolus, that the pump has no cartridge.
+
 A separate SwiftPM package so none of this can be linked into an app. It depends on the parent
 package's library products and adds:
 
@@ -23,10 +27,11 @@ swift test --package-path Bench
 
 Hardware runs go through the executable, not `swift test`: macOS aborts a process that touches
 CoreBluetooth without a Bluetooth usage string, and only the executable embeds one (see
-`Package.swift`):
+`Package.swift`). Run it from a terminal that has Bluetooth permission, with the pump's pairing code in
+`PUMP_PAIRING_CODE`:
 
 ```bash
-swift run --package-path Bench TandemBenchHarness monitor
+PUMP_PAIRING_CODE=<code> swift run --package-path Bench TandemBenchHarness monitor
 ```
 
 `swift run --package-path Bench TandemBenchHarness help` lists every command. Each one prints the
@@ -76,6 +81,8 @@ The bench writes and the bench bolus check the pump's serial number before anyth
 | `bolus cancel --overlap` | The same cancel, written while a CurrentBolusStatus read still waits for its reply, as Mobi writes a cancel: the bench transport holds the read's write back, the link gives up on it after 2 s, and the held write goes out just before the cancel's. `OVERLAP PASSED` when the pump answers both and the link holds. The cancel goes 2 s later than plain `bolus cancel`. |
 | `bolus cancel --once-delivering` | The cancel waits until the pump reports the bolus delivering (status 1). A plain cancel lands in the ~15 s of status 2, before anything moves; this one stops a bolus part way. Up to 40 s, then it cancels anyway. |
 
+`bolus settle [note]` marks the last unsettled bench bolus settled, after you have checked the pump.
+
 ChangeTimeDate is outside the t:slim's allowed signed writes (a Mobi's own table has it). The bench
 builds TandemKit with the `BenchWrites` trait, which adds exactly that one, and never a write that changes
 delivery; an app's dependency names no trait, so its build has it only for a Mobi. The bolus masks come from
@@ -92,9 +99,11 @@ the connection. The pairing file keeps the model the link identified, so a later
 against it. With a Mobi identified, the Mobi's link policy applies: J-PAKE pairing only (a 6-digit code),
 the API window 3.8 up to below 4.0 (a Mobi outside it is refused before the link is ready), and the Mobi's
 signed-write table: the eight it shares with the t:slim, its thirteen management writes (the clock, the
-Dexcom G6 and G7 session, suspend and resume, the cartridge change and fills, unpairing) and Find My Pump
-as an untested write. The harness sends only these of them: `dismiss`, `clearcheck`, `userinteraction`,
-`settime`, `permission`, `bolus`, `suspend` and `resume`.
+Dexcom G6 and G7 session, suspend and resume, the cartridge change and fills, unpairing), the settings
+writes a real Mobi is on record accepting (temp rate, Control-IQ, sleep schedule, profiles, limits, quick
+bolus, snooze, sounds), and the writes Tandem's Mobi app sends that no Mobi record shows (Find My Pump,
+the reminders and alerts among them). Of these the harness sends only the writes behind `dismiss`,
+`clearcheck`, `userinteraction`, `settime`, `permission`, `bolus`, `suspend` and `resume`.
 
 A Mobi's link takes a signed reply whose HMAC doesn't verify, marked unverified, because nobody has
 verified a Mobi's yet. The harness prints each signed reply's result beside it (`HMAC verified, stamped

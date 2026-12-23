@@ -1,6 +1,6 @@
 <!--
-TandemKit is the Tandem pump protocol library (messages / auth / BLE). A wrong byte can misdose
-insulin. Fill in what applies; delete what doesn't. See CONTRIBUTING.md, AGENTS.md, and BRANCHES.md.
+TandemKit is the Tandem pump protocol library (messages, auth, link, BLE). A wrong byte can misdose
+insulin. Fill in what applies; delete what doesn't. See CONTRIBUTING.md and AGENTS.md.
 -->
 
 ## What & why
@@ -17,7 +17,9 @@ insulin. Fill in what applies; delete what doesn't. See CONTRIBUTING.md, AGENTS.
 ## Safety
 
 - [ ] Does **not** loosen the per-call risk gate (`send(_:allowing:)`) or the pairing/signing path
-- [ ] Signed / insulin-affecting messages set `modifiesInsulinDelivery: true`
+- [ ] Insulin-affecting messages set `modifiesInsulinDelivery: true`
+- [ ] A new signed write is added to `SupportMatrix.allowedSignedWrites` only for the models it is meant
+      for, with its evidence in the doc comment
 - [ ] Any field whose meaning is unverified on-device is marked as such in the doc-comment (no guessing)
 
 ## Versioning / consumers
@@ -29,4 +31,5 @@ insulin. Fill in what applies; delete what doesn't. See CONTRIBUTING.md, AGENTS.
 ## Hardware
 
 - [ ] Compile-only vs hardware-tested noted. The BLE path is validated on hardware through the
-      `TandemBenchHarness` executable, **not** `swift test` (see PINNED.md).
+      `TandemBenchHarness` executable, **not** `swift test` (see Bench/README.md).
+- [ ] Which pump model (t:slim X2, Mobi) and firmware it was tested on, if any

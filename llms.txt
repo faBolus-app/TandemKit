@@ -1,19 +1,25 @@
 # TandemKit — LLM guide
 
-> Swift port of the Tandem t:slim X2 / Mobi Bluetooth protocol (jwoglom/pumpx2). Builds messages,
-> runs JPAKE pairing/auth, speaks BLE. Verified **byte-exact** against `vendor/pumpx2-oracle/`.
-> A wrong byte can misdose insulin.
+> Swift implementation of the Tandem t:slim X2 and Tandem Mobi Bluetooth protocol, ported from
+> jwoglom/pumpx2. Builds and parses messages, pairs (legacy challenge and EC-JPAKE), signs commands and
+> runs the BLE connection. Verified byte-exact against `vendor/pumpx2-oracle/`. A wrong byte can misdose
+> insulin.
 
-Thin map. Working guide: [`AGENTS.md`](AGENTS.md). Oracle workflow: [`README.md`](README.md).
-Pinned upstream + hardware log: [`PINNED.md`](PINNED.md). Branch policy:
-[`../faBolus/BRANCHES.md`](../faBolus/BRANCHES.md).
+Thin map. Overview and oracle workflow: [`README.md`](README.md). Working guide: [`AGENTS.md`](AGENTS.md).
+Contributing, gates, branches and releases: [`CONTRIBUTING.md`](CONTRIBUTING.md). Pinned upstream and
+hardware log: [`PINNED.md`](PINNED.md). Release history: [`CHANGELOG.md`](CHANGELOG.md). Bench harness:
+[`Bench/README.md`](Bench/README.md).
 
 - Products: `TandemMessages`, `TandemAuth`, `TandemLink` (the connection state machine, no
   CoreBluetooth), `TandemBLE` (`PumpConnection` over CoreBluetooth). Bench tooling (the
   `TandemBenchHarness` executable and the planner) is a separate package, `Bench/`, never linked by the
   library.
 - **Never change message bytes without a matching oracle-parity test.**
-- `ResponseParser` dispatches on **(characteristic, opcode)** — opcodes are not globally unique.
+- `ResponseParser` dispatches on **(characteristic, opcode)**; opcodes are not globally unique.
 - `PumpConnection.send(_:allowing:)`: each call grants the highest `OperationRisk` it allows, for that
   call only (default `.read`). Don't pass `.delivery` when a lower tier suffices.
-- Tests: `swift test` (JDK 17+ + built cliparser.jar for oracle parity; CI uses JDK 21).
+- `SupportMatrix.allowedSignedWrites` is the table of signed writes per pump model; the link refuses
+  every other signed write. The Mobi is off unless the caller adds it to
+  `LinkConfiguration.supportedModels`.
+- Tests: `swift test` (JDK 21 and a built cliparser.jar for oracle parity). Every gate:
+  `./scripts/check.sh`.
