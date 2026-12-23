@@ -55,7 +55,7 @@ public struct SetMaxBasalLimitRequest: Message {
 
     /// The floor, 0.2 U/hr, is below pumpX2's 1.0 U/hr (`SetMaxBasalLimitRequest.java`
     /// MIN_BASAL_LIMIT_MILLIUNITS); the ceiling, 15 U/hr, is pumpX2's. Neither is confirmed on a pump.
-    public static let minMaxHourlyBasalMilliunits: UInt32 = 200  // 0.2 U/hr (pumpX2: 1.0)
+    public static let minMaxHourlyBasalMilliunits: UInt32 = 200  // 0.2 U/hr, unconfirmed on a pump (pumpX2: 1.0)
     public static let maxMaxHourlyBasalMilliunits: UInt32 = 15_000  // 15.0 U/hr
 
     /// Reject out-of-range args by throwing BEFORE the byte-encode.
