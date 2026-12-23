@@ -10,9 +10,8 @@ private struct LookalikeResetRequest: Message {
     mutating func parse(_ raw: [UInt8]) { cargo = raw }
 }
 
-/// Tandem's Mobi app's developer-menu writes: their bytes in the form the app sends them, and the table that
-/// refuses them everywhere unless a DEBUG build turns them on for a Mobi. CreateHistoryLog, its fourth, is
-/// never sent.
+/// The developer writes: their bytes in the one form the link allows, and the table that refuses them
+/// everywhere unless a DEBUG build turns them on for a Mobi. CreateHistoryLog is never sent.
 @Suite struct MobiDeveloperWriteTests {
     static let serial: UInt32 = 1_234_567
 
@@ -40,8 +39,8 @@ private struct LookalikeResetRequest: Message {
     }
     #endif
 
-    /// The cargo Tandem's app builds: FactoryResetB's key `3C 55 C3 AA`, the serial little-endian, shelf mode
-    /// off; the IBC override's six uint32s (test 1, the percent, the delay); CreateHistoryLog's 322432.
+    /// The expected cargo: FactoryResetB's key `3C 55 C3 AA`, the serial little-endian, shelf mode off; the
+    /// IBC override's six uint32s (test 1, the percent, the delay); CreateHistoryLog's 322432.
     @Test func eachIsBuiltAsTandemsAppBuildsIt() {
         #expect(
             FactoryResetBRequest(serialNumber: Self.serial).cargo
@@ -97,7 +96,7 @@ private struct LookalikeResetRequest: Message {
     }
 
     #if DEBUG
-    /// Turned on, each goes to a Mobi in Tandem's form, and to no t:slim and no pump of unknown model.
+    /// Turned on, each goes to a Mobi in its allowed form, and to no t:slim and no pump of unknown model.
     @Test func turnedOnEachGoesToAMobiOnly() {
         for message in Self.writes {
             #expect(allowed(message, on: .mobi, developer: true), "\(type(of: message))")
@@ -113,7 +112,7 @@ private struct LookalikeResetRequest: Message {
         #expect(!SupportMatrix.isAllowedSignedWrite(FactoryResetRequest(), on: .mobi, allowingDeveloperWrites: true))
     }
 
-    /// FactoryResetB goes only as Tandem's app sends it: its key, shelf mode off.
+    /// FactoryResetB goes only with `tandemKey` and shelf mode off.
     @Test func factoryResetBMustBeInTandemsForm() {
         let otherKey = FactoryResetBRequest(key: 12345, serialNumber: Self.serial, enableShelfMode: false)
         let shelf = FactoryResetBRequest(
@@ -121,15 +120,15 @@ private struct LookalikeResetRequest: Message {
         for message in [otherKey, shelf, FactoryResetBRequest()] {
             #expect(!SupportMatrix.isAllowedSignedWrite(message, on: .mobi, allowingDeveloperWrites: true))
         }
-        // Another type on the same key, with Tandem's cargo, isn't FactoryResetB: it skips no check by passing.
+        // Another type on the same key, with the same cargo, isn't FactoryResetB: it skips no check by passing.
         let lookalike = LookalikeResetRequest(cargo: FactoryResetBRequest(serialNumber: Self.serial).cargo)
         #expect(!SupportMatrix.isAllowedSignedWrite(lookalike, on: .mobi, allowingDeveloperWrites: true))
         #expect(
             !SupportMatrix.meetsDeveloperWriteChecks(lookalike, apiVersion: .mobi_v3_8, serialNumber: Self.serial))
     }
 
-    /// The test command goes only for Tandem's test types, 1 to 4, and the IBC override (1) only for a charge of
-    /// 0 to 101 percent, as Tandem's app limits it.
+    /// The test command goes only for test types 1 to 4, and the IBC override (1) only for a charge of 0 to 101
+    /// percent.
     @Test func theTestCommandMustBeOneOfTandemsTests() {
         func tips(_ test: UInt32, _ two: UInt32 = 0) -> Bool {
             SupportMatrix.isAllowedSignedWrite(
@@ -141,7 +140,7 @@ private struct LookalikeResetRequest: Message {
         #expect(!tips(0) && !tips(5) && !tips(1, 102) && !tips(0xFFFF_FFFF))
     }
 
-    /// Tandem's checks on the connected pump: FactoryResetB at API 3.3 or later and with this pump's serial,
+    /// The checks on the connected pump: FactoryResetB at API 3.3 or later and with this pump's serial,
     /// ActivateShelfMode at 3.0 or later; an unknown version or serial fails.
     @Test func theChecksOnTheConnectedPump() {
         let reset = FactoryResetBRequest(serialNumber: Self.serial)
@@ -158,7 +157,7 @@ private struct LookalikeResetRequest: Message {
         #expect(!SupportMatrix.meetsDeveloperWriteChecks(shelf, apiVersion: .v2_5, serialNumber: nil))
         #expect(!SupportMatrix.meetsDeveloperWriteChecks(shelf, apiVersion: nil, serialNumber: nil))
 
-        // No floor of Tandem's for the test command; any other message passes.
+        // No API floor for the test command; any other message passes.
         for message in Self.writes.dropFirst(2) {
             #expect(meets(message, nil, nil), "\(type(of: message))")
         }
@@ -167,7 +166,7 @@ private struct LookalikeResetRequest: Message {
     #endif
 }
 
-/// The developer writes in Tandem's form against the oracle: pumpX2 builds the same packets from the same
+/// The developer writes in their allowed form against the oracle: pumpX2 builds the same packets from the same
 /// fields. (CreateHistoryLog, never sent, isn't in pumpX2's message table; `createHistoryLogIsPumpX2sMessage`.)
 @Suite(.enabled(if: OracleRunner.isAvailable))
 struct MobiDeveloperWriteOracleTests {

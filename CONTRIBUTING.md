@@ -51,9 +51,9 @@ or change a message:
   model. A Mobi's evidence comes only from records of real Mobis.
 - On API 2.5 pumps an unsupported command gets an op-77 error and the pump drops the link, so a new or
   retried read can cost a connection.
-- Tandem's developer-menu writes (`SupportMatrix.developerWrites`) go only to a Mobi, only in DEBUG builds,
-  and only with `LinkConfiguration.allowsDeveloperWrites` on. The `BenchWrites` package trait adds one more
-  signed write (ChangeTimeDate) for bench runs. Only `Bench/Package.swift` enables it; an app must not.
+- The developer writes (`SupportMatrix.developerWrites`) go only to a Mobi, only in DEBUG builds, and only
+  with `LinkConfiguration.allowsDeveloperWrites` on. The `BenchWrites` package trait adds one more signed
+  write (ChangeTimeDate) for bench runs. Only `Bench/Package.swift` enables it; an app must not.
 - controlX2 has no license: read it for structure, and copy nothing from it.
 
 ## Code conventions

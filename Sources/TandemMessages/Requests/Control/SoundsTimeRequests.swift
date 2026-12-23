@@ -3,10 +3,8 @@ import Foundation
 /// Sounds / find-my-pump / time-date control commands (A2). Signed CONTROL writes that don't touch
 /// insulin delivery. Ports of `request/control/{PlaySound,SetPumpSounds,ChangeTimeDate}Request`.
 
-/// Plays the "find my pump" sound (opcode 0xF4 → 0xF5). Empty cargo. Tandem's Mobi and t:slim apps name it
-/// `FindMyPumpRequest` (upstream pumpX2's doc-comment); in Tandem's Mobi app it is Settings > Paired Pump >
-/// Find My Pump. Its opcode and signing are set in that app's native code, so the bytes rest on pumpX2's
-/// capture of Tandem's app sending it (empty cargo, signed) and the pump's status-0 reply.
+/// Plays the "find my pump" sound (opcode 0xF4 → 0xF5). Empty cargo. The bytes rest on pumpX2's capture of
+/// one (empty cargo, signed) and the pump's status-0 reply.
 public struct PlaySoundRequest: Message {
     public static let props = MessageProps(
         opCode: 0xF4, size: 0, signed: true, type: .request,
@@ -16,17 +14,16 @@ public struct PlaySoundRequest: Message {
     public mutating func parse(_ raw: [UInt8]) { cargo = [] }
 }
 
-/// Tandem's apps' name for `PlaySoundRequest`.
+/// Another name for `PlaySoundRequest`.
 public typealias FindMyPumpRequest = PlaySoundRequest
-/// Tandem's apps' name for `PlaySoundResponse`.
+/// Another name for `PlaySoundResponse`.
 public typealias FindMyPumpResponse = PlaySoundResponse
 
 /// Sets per-category annunciation (audio/vibrate) modes (opcode 0xE4 → 0xE5). 9-byte cargo:
-/// firstByteUnknown(0) + quickBolus + general + reminder + alert + alarm + cgmA + cgmB + changeBitmask.
-/// Tandem's Mobi app names the same nine bytes button, quick bolus, bolus, reminder, alert, alarm, fill tubing,
-/// CGM annunciation profile and change mask (`AnnunciationSettingsRequestCargo`, readable Java); the bytes are
-/// the same, and pumpX2's names are kept.
-/// Annunciation values per PumpGlobalsResponse.AnnunciationEnum (0=audioHigh…3=vibrate).
+/// firstByteUnknown(0) + quickBolus + general + reminder + alert + alarm + cgmA + cgmB + changeBitmask. The
+/// typed init takes the same nine bytes as button, quick bolus, bolus, reminder, alert, alarm, fill tubing, CGM
+/// annunciation profile and change mask (these names are not confirmed on a pump); pumpX2's names are kept
+/// elsewhere. Annunciation values per PumpGlobalsResponse.AnnunciationEnum (0=audioHigh…3=vibrate).
 public struct SetPumpSoundsRequest: Message {
     public static let props = MessageProps(
         opCode: 0xE4, size: 9, signed: true, type: .request,
@@ -41,9 +38,8 @@ public struct SetPumpSoundsRequest: Message {
     public private(set) var cgmAlertAnnunB = 0
     public private(set) var changeBitmaskRaw = 0
     public init() { cargo = [] }
-    /// Which settings changed, as Tandem's Mobi app numbers them (`AnnunciationSettingsModifiedBitmask`,
-    /// readable Java): bit 0 button through bit 7 CGM. pumpX2's enum gives the CGM bit as 64, but its own
-    /// captures of Tandem's app use 0x80, as the app does; 0x40 is fill tubing.
+    /// Which settings changed: bit 0 button through bit 7 CGM. pumpX2's enum gives the CGM bit as 64, but
+    /// its own captures use 0x80; 0x40 is taken as fill tubing (not confirmed on a pump).
     public struct ChangeMask: OptionSet, Sendable, Hashable {
         public let rawValue: UInt8
         public init(rawValue: UInt8) { self.rawValue = rawValue }
@@ -57,9 +53,9 @@ public struct SetPumpSoundsRequest: Message {
         public static let cgm = ChangeMask(rawValue: 1 << 7)
     }
 
-    /// Tandem's Mobi app's `UNKNOWN` option (4), which this app version sends for the button and fill-tubing
-    /// sounds it doesn't change, with their bits clear. pumpX2's captures of the app, the one with a status-0
-    /// reply among them, send 0 there; whether a Mobi takes 4 is on no record, so the typed form defaults to 0.
+    /// The "unknown" option (4), for a button or fill-tubing sound left unchanged, with its bit clear. pumpX2's
+    /// captures, the one with a status-0 reply among them, have 0 there; whether a Mobi takes 4 is on no
+    /// record, so the typed form defaults to 0.
     public static let unchangedOption = 4
 
     /// The sounds' range: 0 audio high, 1 medium, 2 low, 3 vibrate, 4 unknown.
@@ -67,10 +63,10 @@ public struct SetPumpSoundsRequest: Message {
     /// The CGM profile's range: 0 vibrate, 1 soft, 2 normal, 3 hypo-repeat.
     static let cgmProfiles = 0...3
 
-    /// The nine bytes in the order Tandem's Mobi app builds them (`AnnunciationSettingsRequestCargo`): the
-    /// button, quick-bolus, bolus, reminder, alert, alarm and fill-tubing sounds (`sounds`), the CGM profile
-    /// (`cgmProfiles`) and what changed. The button and fill-tubing sounds default to 0, as in the captures with
-    /// a status-0 reply (`unchangedOption`). Nil for a value outside its range, rather than wrapping it.
+    /// The nine bytes in order: the button, quick-bolus, bolus, reminder, alert, alarm and fill-tubing sounds
+    /// (`sounds`), the CGM profile (`cgmProfiles`) and what changed. The button and fill-tubing sounds default
+    /// to 0, as in the captures with a status-0 reply (`unchangedOption`). Nil for a value outside its range,
+    /// rather than wrapping it.
     public init?(
         button: Int = 0, quickBolus: Int, bolus: Int, reminder: Int, alert: Int,
         alarm: Int, fillTubing: Int = 0, cgmProfile: Int, changes: ChangeMask

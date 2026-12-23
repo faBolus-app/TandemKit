@@ -217,18 +217,17 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
     /// oracle test. On the t:slim none changes insulin delivery except the bolus family's own.
     ///
     /// The t:slim X2's: the remote-bolus family P1 accepts on API 2.5, InitiateBolus, DismissNotification
-    /// (op-184), and BolusPermissionRelease, which closes a granted permission no bolus followed, as
-    /// Tandem's app does, and UserInteraction, which t:connect sends when the bolus screen opens at API
-    /// 3.0 or later (P1, at 2.5, refused it). The release and UserInteraction have no bench evidence of
-    /// acceptance on any pump, so they go as untested writes. The other signed writes P1 was sent each drew
-    /// op-77 and a dropped link.
+    /// (op-184), and BolusPermissionRelease, which closes a granted permission no bolus followed, and
+    /// UserInteraction, for API 3.0 or later (P1, at 2.5, refused it). The release and UserInteraction have
+    /// no bench evidence of acceptance on any pump, so they go as untested writes. The other signed writes
+    /// P1 was sent each drew op-77 and a dropped link.
     ///
-    /// The Mobi's: the same eight, plus the management writes a Mobi needs because it has no screen of its
-    /// own (`mobiManagement`), the writes Tandem's Mobi app sends from its settings screens that a real Mobi
-    /// is on record accepting (`mobiSettings`), and the app's writes on no Mobi record (`mobiUntested`). A real
-    /// Mobi is on record taking BolusPermission, InitiateBolus (an extended one included), CancelBolus,
-    /// DismissNotification and RemoteBgEntry (`classEvidence`). RemoteCarbEntry, the release and
-    /// UserInteraction are on no Mobi record; Tandem's Mobi app sends each, and they go as untested writes.
+    /// The Mobi's: the same eight, plus the management writes a Mobi needs because it has no screen of its own
+    /// (`mobiManagement`), the settings writes a real Mobi is on record accepting (`mobiSettings`), and the
+    /// writes on no Mobi record (`mobiUntested`). A real Mobi is on record taking BolusPermission,
+    /// InitiateBolus (an extended one included), CancelBolus, DismissNotification and RemoteBgEntry
+    /// (`classEvidence`). RemoteCarbEntry, the release and UserInteraction are on no Mobi record, so they go as
+    /// untested writes.
     ///
     /// The table is keyed by message, not by cargo: an extended InitiateBolus is the same write as a normal
     /// one, so whether to offer it is the caller's decision. One cargo is checked: a DismissNotification of kind
@@ -251,12 +250,11 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
 
     /// The Mobi's management writes: the pump clock, the Dexcom G6 and G7 session, suspend and resume, the
     /// cartridge change and fills, and unpairing. Only writes a real Mobi is on record accepting: pumpX2's
-    /// captures of Tandem's Mobi app sending each one with a status-0 reply, and our bytes match each
-    /// captured request's opcode and cargo (`MobiManagementWriteTests`). Suspend, resume, the cartridge
-    /// change and the fills are also in a real Mobi's history logs under a third-party iOS app, signed with
-    /// pump time since reset, as TandemKit signs. Each keeps its own risk: suspend, resume, entering cartridge
-    /// change or tubing fill, and the cannula fill need a `.delivery` grant; the rest `.settings`, and
-    /// DisconnectPump `.destructive`.
+    /// captures of each one with a status-0 reply, and our bytes match each captured request's opcode and
+    /// cargo (`MobiManagementWriteTests`). Suspend, resume, the cartridge change and the fills are also in a
+    /// real Mobi's history logs under a third-party iOS app, signed with pump time since reset, as TandemKit
+    /// signs. Each keeps its own risk: suspend, resume, entering cartridge change or tubing fill, and the
+    /// cannula fill need a `.delivery` grant; the rest `.settings`, and DisconnectPump `.destructive`.
     private static let mobiManagement: Set<MessageKey> = [
         MessageKey(ChangeTimeDateRequest.self),
         MessageKey(StartDexcomG6SensorSessionRequest.self),
@@ -273,10 +271,10 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         MessageKey(DisconnectPumpRequest.self)
     ]
 
-    /// The Mobi's settings writes from Tandem's Mobi app's screens that a real Mobi is on record accepting:
-    /// pumpX2's captures of the app sending each one with a status-0 reply, and our bytes match each captured
-    /// request (`MobiParityWriteTests`). Temp rate, the Control-IQ modes, sleep schedule and settings, the
-    /// profiles, the limits and quick bolus need a `.delivery` grant; snooze and sounds `.settings`.
+    /// The settings writes a real Mobi is on record accepting: pumpX2's captures of each one with a status-0
+    /// reply, and our bytes match each captured request (`MobiParityWriteTests`). Temp rate, the Control-IQ
+    /// modes, sleep schedule and settings, the profiles, the limits and quick bolus need a `.delivery` grant;
+    /// snooze and sounds `.settings`.
     private static let mobiSettings: Set<MessageKey> = [
         MessageKey(SetTempRateRequest.self),
         MessageKey(StopTempRateRequest.self),
@@ -295,23 +293,22 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         MessageKey(SetPumpSoundsRequest.self)
     ]
 
-    /// Mobi writes on no real-Mobi record, sent as Tandem's Mobi app sends them, as untested writes.
+    /// Mobi writes on no real-Mobi record, sent as untested writes.
     ///
-    /// Find My Pump (`PlaySoundRequest`, Tandem's `FindMyPumpRequest`): the Mobi app sends it from Settings >
-    /// Paired Pump, but its opcode and signing are set in the app's native code. Its bytes rest on pumpX2's
-    /// capture of Tandem's app sending it (empty cargo, signed) and a status-0 reply, captured the same day
-    /// as the Mobi DisconnectPump capture, their signed stamps seven minutes apart; that the pump was a Mobi
-    /// is inferred from that, not recorded. It changes no delivery (`.benign`). The t:slim P1 refused it.
+    /// Find My Pump (`PlaySoundRequest`): its bytes rest on pumpX2's capture of one (empty cargo, signed) and
+    /// a status-0 reply, captured the same day as the Mobi DisconnectPump capture, their signed stamps seven
+    /// minutes apart; that the pump was a Mobi is inferred from that, not recorded. It changes no delivery
+    /// (`.benign`). The t:slim P1 refused it.
     ///
-    /// PrimeTubingSuspend: Tandem's Mobi app sends it before ChangeCartridge when a tubing fill is under way
-    /// and not suspended (its load sequence, readable Java; empty cargo, as pumpX2 builds it). `.delivery`.
+    /// PrimeTubingSuspend: for before ChangeCartridge, when a tubing fill is under way and not suspended
+    /// (empty cargo, as pumpX2 builds it). No record of a real Mobi accepting it. `.delivery`.
     ///
-    /// The rest of the app's settings screens, each built as its readable cargo class builds it, which matches
-    /// pumpX2's bytes (`MobiParityWriteTests`): the profile's insulin duration and carb entry (`SetIDPSettings`,
-    /// `.delivery`), the low-insulin and Auto-Off alerts, the site-change, BG and missed-meal reminders, the CGM
-    /// high/low, rise/fall and out-of-range alerts, and the CGM sensor type (`.settings`; Auto-Off `.delivery`,
-    /// as the pump stops delivery when it fires). `SetIDPSettings` has pumpX2 captures of the request and two
-    /// status-0 replies in pumpX2's tests, but nothing ties those to a Mobi.
+    /// The rest of the settings writes, each matching pumpX2's bytes (`MobiParityWriteTests`): the profile's
+    /// insulin duration and carb entry (`SetIDPSettings`, `.delivery`), the low-insulin and Auto-Off alerts, the
+    /// site-change, BG and missed-meal reminders, the CGM high/low, rise/fall and out-of-range alerts, and the
+    /// CGM sensor type (`.settings`; Auto-Off `.delivery`, as the pump stops delivery when it fires).
+    /// `SetIDPSettings` has pumpX2 captures of the request and two status-0 replies in pumpX2's tests, but
+    /// nothing ties those to a Mobi.
     private static let mobiUntested: Set<MessageKey> = [
         MessageKey(PlaySoundRequest.self),
         MessageKey(PrimeTubingSuspendRequest.self),
@@ -327,36 +324,34 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         MessageKey(SetSensorTypeRequest.self)
     ]
 
-    /// Tandem's Mobi app's developer-menu writes (its `DMVViewModel`). Its release build can't reach that menu,
-    /// and TandemKit sends none of these in a release build, to any pump. In a DEBUG build a caller can turn them
-    /// on for a Mobi (`LinkConfiguration.allowsDeveloperWrites`, off by default); they are on no t:slim's table.
-    /// Each needs a call that grants exactly `.destructive`: a `.delivery` grant, which ranks higher, doesn't
-    /// send one. None is on a real Mobi's record, and each always goes as an untested write, after the link
-    /// holds, whatever this app has recorded about it.
+    /// Maintenance writes for development only, not for normal use. TandemKit sends none of these in a release
+    /// build, to any pump. In a DEBUG build a caller can turn them on for a Mobi
+    /// (`LinkConfiguration.allowsDeveloperWrites`, off by default); they are on no t:slim's table. Each needs a
+    /// call that grants exactly `.destructive`: a `.delivery` grant, which ranks higher, doesn't send one. None
+    /// is on a real Mobi's record, and each always goes as an untested write, after the link holds, whatever this
+    /// app has recorded about it.
     ///
-    /// - FactoryResetB: the menu's factory reset sends it with `FactoryResetBRequest.tandemKey`, the pump's
-    ///   serial (PumpVersion) and shelf mode off, only at API 3.3 or later and only with insulin delivery
-    ///   stopped (the menu's reset handler).
-    /// - ActivateShelfMode: empty cargo, at API 3.0 or later (the menu's shelf-mode handler).
-    /// - SendTipsControlGenericTest (Tandem's TipsControlGenericTest, and its IBC override): six uint32
-    ///   parameters, the first a test type from 1 to 4, sent when the pump's control features report the test
-    ///   feature. For the IBC override (type 1) the app refuses a charge outside 0 to 101 percent
-    ///   (`TandemPumpControlClientImpl`). It says the command needs Tandem's test pump firmware.
+    /// - FactoryResetB: a factory reset, sent with `FactoryResetBRequest.tandemKey`, the pump's serial
+    ///   (PumpVersion) and shelf mode off, only at API 3.3 or later and only with insulin delivery stopped.
+    /// - ActivateShelfMode: empty cargo, at API 3.0 or later.
+    /// - SendTipsControlGenericTest (a test command, and its IBC override): six uint32 parameters, the first
+    ///   a test type from 1 to 4, for a pump whose control features report the test feature. The IBC override
+    ///   (type 1) takes a charge of 0 to 101 percent. The command is understood to need Tandem's test pump
+    ///   firmware (not confirmed on a pump).
     ///
-    /// The API floors can't trigger on a Mobi the link connects to (3.8 up to below 4.0); they stay as
-    /// Tandem's checks. CreateHistoryLog, the menu's fourth write, is never sent (`unframedWrites`).
+    /// The API floors can't trigger on a Mobi the link connects to (3.8 up to below 4.0); they stay as a
+    /// second check. CreateHistoryLog is never sent (`unframedWrites`).
     public static let developerWrites: Set<MessageKey> = [
         MessageKey(FactoryResetBRequest.self),
         MessageKey(ActivateShelfModeRequest.self),
         MessageKey(SendTipsControlGenericTestRequest.self)
     ]
 
-    /// Writes TandemKit never sends, to any pump, in any build, because their framing on a Mobi is on no
-    /// record. CreateHistoryLog: Tandem's class (`com.tandemdiabetes.ble.message.history.CreateHistoryLogRequest`)
-    /// sets its characteristic, signing and opcode in native code; only its cargo, a u32 count, is readable.
-    /// pumpX2 builds it unsigned on the current-status characteristic. Sent wrong, it could reach the pump as
-    /// another command; sent right, on Tandem's test firmware it fills the history log and pushes out the real
-    /// logs.
+    /// Writes TandemKit never sends, to any pump, in any build, because their framing on a Mobi is on no record.
+    /// CreateHistoryLog: only its cargo, a u32 count, is known; its characteristic, signing and opcode on a Mobi
+    /// are not. pumpX2 builds it unsigned on the current-status characteristic. Sent wrong, it could reach the
+    /// pump as another command; sent right, on Tandem's test firmware it is expected to fill the history log and
+    /// push out the real logs (not confirmed on a pump).
     public static let unframedWrites: Set<MessageKey> = [
         MessageKey(CreateHistoryLogRequest.self)
     ]
@@ -368,7 +363,7 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         MessageKey(SendTipsControlGenericTestRequest.self): ObjectIdentifier(SendTipsControlGenericTestRequest.self)
     ]
 
-    /// The API version below which Tandem's app refuses a developer write.
+    /// The API version below which the link refuses a developer write.
     static let developerWriteMinimumApi: [MessageKey: ApiVersion] = [
         MessageKey(FactoryResetBRequest.self): ApiVersion(major: 3, minor: 3),
         MessageKey(ActivateShelfModeRequest.self): .v3
@@ -414,8 +409,8 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         #endif
     }
 
-    /// Whether `message` is a malfunction acknowledgement as Tandem's Mobi app sends one: a DismissNotification
-    /// whose cargo is kind 4 for a malfunction id of 0 to 25, with no extra action.
+    /// Whether `message` is a malfunction acknowledgement: a DismissNotification whose cargo is kind 4 for a
+    /// malfunction id of 0 to 25, with no extra action.
     public static func isMalfunctionAcknowledgement(_ message: some Message) -> Bool {
         guard message is DismissNotificationRequest, message.cargo.count == DismissNotificationRequest.props.size,
             message.cargo[4] == UInt8(NotificationKind.malfunction.rawValue), message.cargo[5] == 0
@@ -431,8 +426,8 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
 
     #if DEBUG
     /// DEBUG builds only: `isAllowedSignedWrite(_:on:)`, and with `allowingDeveloperWrites` a developer write
-    /// (`developerWrites`) to a Mobi too, in the form Tandem's app sends it. A release build has neither this
-    /// nor any way to send one.
+    /// (`developerWrites`) to a Mobi too, only in its allowed form (`hasDeveloperWriteCargo`). A release
+    /// build has neither this nor any way to send one.
     public static func isAllowedSignedWrite(
         _ message: some Message, on model: PumpModel?, allowingDeveloperWrites: Bool
     ) -> Bool {
@@ -446,10 +441,10 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         models.contains { isAllowedWrite(message, on: $0, allowingDeveloperWrites: allowingDeveloperWrites) }
     }
 
-    /// DEBUG builds only: whether a developer write passes the checks Tandem's app makes on the connected
-    /// pump: its API floor (`developerWriteMinimumApi`), and for FactoryResetB that the serial is this pump's.
-    /// An unknown API version or serial fails. Whether insulin delivery is stopped, which Tandem's app also
-    /// checks before FactoryResetB, isn't something the link knows: that check is the caller's.
+    /// DEBUG builds only: whether a developer write passes its checks on the connected pump: its API floor
+    /// (`developerWriteMinimumApi`), and for FactoryResetB that the serial is this pump's. An unknown API
+    /// version or serial fails. Insulin delivery must also be stopped before FactoryResetB. The link doesn't
+    /// know whether it is: that check is the caller's.
     public static func meetsDeveloperWriteChecks(
         _ message: some Message, apiVersion: ApiVersion?, serialNumber: UInt32?
     ) -> Bool {
@@ -466,9 +461,9 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         return true
     }
 
-    /// Whether a developer write is of its own type and in a form Tandem's app sends: FactoryResetB with Tandem's
-    /// key and shelf mode off (the app never sends it on); a test command of type 1 to 4, an IBC override (1) at
-    /// 0 to 101 percent; each at its full size.
+    /// Whether a developer write is of its own type and in an allowed form: FactoryResetB with `tandemKey` and
+    /// shelf mode off; a test command of type 1 to 4, an IBC override (1) at 0 to 101 percent; each at its full
+    /// size.
     static func hasDeveloperWriteCargo(_ message: some Message) -> Bool {
         let key = MessageKey(message)
         guard developerWriteTypes[key] == ObjectIdentifier(type(of: message)),
@@ -555,9 +550,8 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
                 StreamDataReadinessRequest.self
             ], .unsupported, .bench, p1, "op-77 and a link drop in the T-1 bench sweep on P1")
         // IDPSettings and IDPSegment carry no class evidence. The T-1 sweep drew op-77 for both, but it sent
-        // them with an empty cargo (they take 1 and 2 bytes), the way it also "failed" HistoryLog. t:connect
-        // sends both to every t:slim after each ProfileStatus reply, with no API check, and Mobi on every
-        // connect, so they go out as ordinary untested reads.
+        // them with an empty cargo (they take 1 and 2 bytes), the way it also "failed" HistoryLog. So they
+        // go out as ordinary untested reads, with no API check.
         add(
             [GetG6TransmitterHardwareInfoRequest.self, GetSavedG7PairingCodeRequest.self], .unsupported, .bench, p1,
             "op-77 and a link drop on P1 with no CGM sensor paired; may differ with one")
@@ -605,9 +599,9 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
             [LoadStatusRequest.self], .unsupported, .device, p2,
             "listed as rejected by the old app on P2, which rejected a read on any error; unconfirmed")
 
-        // Mobi: only what a real Mobi is on record answering, never what an app's code sends. A record
-        // proves the pump took the bytes that were sent, and those match ours only where an oracle test
-        // says so. No Mobi op-77 is on record, so nothing here is unsupported.
+        // Mobi: only what a real Mobi is on record answering. A record proves the pump took the bytes that
+        // were sent, and those match ours only where an oracle test says so. No Mobi op-77 is on record, so
+        // nothing here is unsupported.
         add(
             [ApiVersionRequest.self, PumpVersionRequest.self, TimeSinceResetRequest.self], .supported, .record, mobi,
             "answered every connect of a third-party iOS app that drives a real Mobi, and in pumpX2's captures")
@@ -625,21 +619,21 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         add(
             [CancelBolusRequest.self], .supported, .record, mobi,
             "taken by a real Mobi while its bolus was requesting (a third-party iOS app), and after an extended "
-                + "bolus from Tandem's app (status 0 captured)")
+                + "bolus (status 0 captured)")
         add(
             [DismissNotificationRequest.self], .supported, .record, mobi,
-            "status 0 captured from a real Mobi for reminders and alerts (Tandem's app); in a real Mobi's history "
+            "status 0 captured from a real Mobi for reminders and alerts; in a real Mobi's history "
                 + "log from a third-party iOS app")
         add(
             [RemoteBgEntryRequest.self], .supported, .record, mobi,
-            "a real Mobi's history log records it taking one from Tandem's app, as a G7 calibration")
+            "a real Mobi's history log records it taking one, as a G7 calibration")
         add(
             [
                 SetTempRateRequest.self, StopTempRateRequest.self, SuspendPumpingRequest.self,
                 ResumePumpingRequest.self
             ], .supported, .record, mobi,
             "a real Mobi's history log records it taking this from a third-party iOS app; status 0 captured from "
-                + "Tandem's app")
+                + "a real Mobi")
         add(
             [
                 SetModesRequest.self, EnterChangeCartridgeModeRequest.self, ExitChangeCartridgeModeRequest.self,
@@ -651,7 +645,7 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
                 SetIDPSegmentRequest.self, ChangeControlIQSettingsRequest.self, SetSleepScheduleRequest.self,
                 SetQuickBolusSettingsRequest.self, SetPumpAlertSnoozeRequest.self, SetPumpSoundsRequest.self
             ], .supported, .record, mobi,
-            "status 0 captured from a real Mobi answering Tandem's app")
+            "status 0 captured from a real Mobi")
         return e
     }()
 }

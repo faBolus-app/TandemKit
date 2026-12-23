@@ -35,81 +35,59 @@ A cancel or suspend is always sent, and the older writes refuse a value that doe
 
 ## [0.22.0] — 2026-12-19
 
-Parity with Tandem's Mobi app's settings screens: every write it sends from a screen, for the Mobi, and the
-reads those screens use. Its developer-menu writes, for a Mobi, in DEBUG builds only and off by default.
+The Mobi's settings writes and the reads behind them. Three developer writes, for a Mobi, in DEBUG builds only and
+off by default.
 
 ### Added
 
-- The Mobi's settings writes, on its signed-write table, each as Tandem's Mobi app builds it from a screen.
-  - **Recorded** (pumpX2's captures of the app sending each, with a status-0 reply; our bytes match each
-    captured request): SetTempRate, StopTempRate, SetModes, SetSleepSchedule, ChangeControlIQSettings,
-    CreateIDP, DeleteIDP, SetActiveIDP, RenameIDP, SetIDPSegment, SetMaxBolusLimit, SetMaxBasalLimit,
-    SetQuickBolusSettings, SetPumpAlertSnooze, SetPumpSounds.
-  - **Untested** (no real-Mobi record; the layout of the app's readable cargo class, which matches pumpX2's
-    bytes): SetIDPSettings (pumpX2 has captures of the request and two status-0 replies in its tests, but nothing
-    ties them to a Mobi), SetLowInsulinAlert,
-    SetAutoOffAlert, SetSiteChangeReminder, SetBgReminder, SetMissedMealBolusReminder, CgmHighLowAlert,
-    CgmRiseFallAlert, CgmOutOfRangeAlert, SetSensorType.
-  - Every one is Mobi-only and goes through its per-call grant: `.delivery` for temp rate, the Control-IQ
-    modes, sleep schedule and settings, the profiles, the limits, quick bolus (it turns on the pump's
-    quick-bolus button and sets each such bolus's size) and Auto-Off (the pump stops delivery when it fires);
-    `.settings` for snooze, sounds, the low-insulin alert, the reminders, the CGM alerts and the sensor type. The oracle decodes each one's
-    signed bytes (CRC and HMAC checked) as itself, with our cargo.
-  - Left out, as Tandem's app reaches them only from its developer menu or not at all: ActivateShelfMode,
-    CreateHistoryLog, FactoryResetB and SendTipsControlGenericTest (developer menu; see the next item),
+- The Mobi's settings writes, on its signed-write table. Each is Mobi-only and needs its own per-call grant, and the
+  oracle decodes each one's signed bytes as itself.
+  - **Recorded** (pumpX2's captures of each on a real Mobi, with a status-0 reply; our bytes match): SetTempRate,
+    StopTempRate, SetModes, SetSleepSchedule, ChangeControlIQSettings, CreateIDP, DeleteIDP, SetActiveIDP, RenameIDP,
+    SetIDPSegment, SetMaxBolusLimit, SetMaxBasalLimit, SetQuickBolusSettings, SetPumpAlertSnooze, SetPumpSounds.
+  - **Untested** (no record of a real Mobi accepting it; the layout matches pumpX2's bytes): SetIDPSettings,
+    SetLowInsulinAlert, SetAutoOffAlert, SetSiteChangeReminder, SetBgReminder, SetMissedMealBolusReminder,
+    CgmHighLowAlert, CgmRiseFallAlert, CgmOutOfRangeAlert, SetSensorType. pumpX2 has captures of SetIDPSettings, but
+    nothing ties them to a Mobi.
+  - `.delivery` for temp rate, the Control-IQ modes, sleep schedule and settings, the profiles, the limits, quick bolus
+    and Auto-Off (the pump stops delivery when it fires); `.settings` for the rest.
+  - Left out: ActivateShelfMode, CreateHistoryLog, FactoryResetB and SendTipsControlGenericTest (see the next item),
     AdditionalBolus, EraseHistoryLog, FactoryReset, StreamDataPreflight and Unregister.
-- Tandem's Mobi app's developer-menu writes, for a Mobi, in DEBUG builds only, behind
-  `LinkConfiguration.allowsDeveloperWrites` (off by default): FactoryResetB, ActivateShelfMode and
-  SendTipsControlGenericTest (`SupportMatrix.developerWrites`).
-  - A release build has no such setting, and refuses all three on every pump.
-  - Each needs a grant of exactly `.destructive` (the `.delivery` grant a bolus carries, though it ranks higher,
-    sends none) and always waits for the link to hold, whatever the app has recorded about it.
-  - The link keeps the app's checks: FactoryResetB only with Tandem's key, the connected pump's serial and
-    shelf mode off, at API 3.3 or later; ActivateShelfMode at API 3.0 or later; the test command for Tandem's
-    test types 1 to 4 only, and the IBC override (1) for a charge of 0 to 101 percent. Each write must be of its
-    own type, not merely its key. Whether insulin delivery is stopped, which the app also checks before
-    FactoryResetB, is the caller's check.
-  - `FactoryResetBRequest(serialNumber:)` and `.tandemKey` build it as the app does. The oracle builds the same
-    packets for all three in that form.
-  - CreateHistoryLog, the menu's fourth write, is never sent (`SupportMatrix.unframedWrites`): Tandem's class
-    sets its characteristic, signing and opcode in native code, so its framing on a Mobi is on no record.
-- Typed forms where Tandem's code names what pumpX2 leaves raw (each failable, nil for a value it would
-  otherwise wrap):
+- Developer writes for a Mobi, in DEBUG builds only, behind `LinkConfiguration.allowsDeveloperWrites` (off by default):
+  FactoryResetB, ActivateShelfMode and SendTipsControlGenericTest (`SupportMatrix.developerWrites`). A release build
+  has no such setting, and refuses all three on every pump.
+  - Each needs a grant of exactly `.destructive` and always waits for the link to hold.
+  - The link checks each one: FactoryResetB only with its key, the connected pump's serial and shelf mode off, at API
+    3.3 or later; ActivateShelfMode at API 3.0 or later; the test command for types 1 to 4 only, and the IBC override
+    (1) for a charge of 0 to 101 percent. That insulin delivery is stopped before FactoryResetB is the caller's check.
+  - `FactoryResetBRequest(serialNumber:)` and `.tandemKey` build it. The oracle builds the same packets for all three.
+  - CreateHistoryLog is never sent (`SupportMatrix.unframedWrites`): its framing on a Mobi is on no record.
+- Typed forms for what pumpX2 leaves raw (each failable, nil for a value it would otherwise wrap):
   - `SetQuickBolusSettingsRequest(enabled:increment:unitsIncrementMilliunits:carbsIncrementMilligrams:changeBitmask:)`:
-    each step must be one Tandem's app offers (0.5, 1, 2 or 5 U; 2, 5, 10 or 15 g).
-  - `SetSleepScheduleRequest(slot:enabled:activeDays:startMinutes:endMinutes:changes:)` with `ChangeMask`
-    (pumpX2's bits; the app's own builder is native).
+    steps of 0.5, 1, 2 or 5 U, and 2, 5, 10 or 15 g.
+  - `SetSleepScheduleRequest(slot:enabled:activeDays:startMinutes:endMinutes:changes:)` with `ChangeMask` (pumpX2's
+    bits).
   - `ChangeControlIQSettingsRequest(enabled:weight:weightUnit:totalDailyInsulinUnits:changeMask:)` and
-    `.weightUnitRaw`: byte 3 is the ordinal of Tandem's `WeightUnit` (1 pounds, 2 kilograms), which pumpX2 sets
-    to 1 always; `.weight` is the weight in that unit (`weightLbs` keeps its name for callers). Tandem's app
-    sends pounds only, so kilograms are untested on a pump. A field the change mask names must be in the range
-    Tandem's Control-IQ screen enters (its input validators: weight 20 to 440 lb, total daily insulin 5 to 200
-    units; 10 to 199 kg is a bound converted here); a field it doesn't name may also be 0 (not set), but
-    nothing else outside that range.
-  - `SetAutoOffAlertRequest(enabled:hours:)`: 5 to 24 hours, bitmask 0x03, as the app sends it.
-- Reads the settings screens use that TandemKit decoded only in part:
+    `.weightUnitRaw`: byte 3 is the weight's unit (1 pounds, 2 kilograms), which pumpX2 sets to 1 always. Kilograms
+    are untested on a pump. A field the change mask names must be in range (20 to 440 lb or 10 to 199 kg, 5 to 200
+    units a day); one it doesn't name may also be 0 (not set). `weightLbs` keeps its name for callers.
+  - `SetAutoOffAlertRequest(enabled:hours:)`: 5 to 24 hours, bitmask 0x03.
+- Reads that were decoded only in part:
   - `ControlIQInfoV2Response.weight`, `.weightUnitRaw`, `.totalDailyInsulinUnits`, `.previousUserModeType`,
     `.lastUserModeRequest`, `.suggestedDeliveryStatus` and `.exerciseDurationSeconds`.
-  - `RemindersResponse.reminders`, the nine 11-byte reminder records (low and high BG, site change, four
-    missed-meal, after-bolus, additional-bolus), each with frequency, start, end, days, enabled and validity.
+  - `RemindersResponse.reminders`, the nine 11-byte reminder records (low and high BG, site change, four missed-meal,
+    after-bolus, additional-bolus), each with frequency, start, end, days, enabled and validity.
   - `CGMHardwareInfoResponse.cgmAnnunciationProfile` (byte 16; nil for a reply too short to hold it).
-  - The rest of the reads those screens use already decode every field the app reads, at the same offsets.
-
-- Write replies as Tandem's Mobi app reads them:
+- Write replies (these meanings are not confirmed on a pump beyond the captured successes):
   - The IDP replies (CreateIDP, DeleteIDP, RenameIDP, SetIDPSegment, SetIDPSettings): byte 1 is a status type
-    (0 invalid operation, 1 data not in range, 2 success, `IDPStatusType`), and `accepted` is ACK with type 2,
-    as the app counts success. pumpX2 named byte 1 an id or a count (`newIdpId`, `deletedIdpId`,
-    `numberOfProfiles`, `unknown`); those names are kept, read the same byte and are deprecated. pumpX2's captured
-    replies all read `00 02`.
-  - `SetTempRateResponse.temporaryBasalType` (byte 3: 0 set, 1 bad parameter, 2 invalid pump state, 3 already
-    active).
-  - `ChangeControlIQSettingsResponse.refusal`, the u16 mask of why Control-IQ can't be enabled, and `.accepted`
-    (status 0 with no refusal bit).
-  - `SetPumpSoundsRequest(button:quickBolus:bolus:reminder:alert:alarm:fillTubing:cgmProfile:changes:)` with
-    Tandem's byte names and `ChangeMask`. The CGM bit is 0x80, as pumpX2's captures of the app show (pumpX2's
-    enum says 64, which is fill tubing). The button and fill-tubing sounds default to 0, as in those captures
-    (one has a status-0 reply); this app version sends 4 there (`unchangedOption`), which no record shows a
-    Mobi taking.
+    (`IDPStatusType`: 0 invalid operation, 1 data not in range, 2 success), and `accepted` is ACK with type 2. pumpX2's
+    names for that byte (`newIdpId`, `deletedIdpId`, `numberOfProfiles`, `unknown`) still read it and are deprecated.
+  - `SetTempRateResponse.temporaryBasalType` (byte 3: 0 set, 1 bad parameter, 2 invalid pump state, 3 already active).
+  - `ChangeControlIQSettingsResponse.refusal`, the u16 mask of why Control-IQ can't be enabled, and `.accepted` (status
+    0 with no refusal bit).
+- `SetPumpSoundsRequest(button:quickBolus:bolus:reminder:alert:alarm:fillTubing:cgmProfile:changes:)` and `ChangeMask`.
+  The CGM bit is 0x80, as in pumpX2's captures (its enum says 64, taken here as fill tubing). The button and
+  fill-tubing sounds default to 0, as in those captures; no record shows a Mobi taking 4 there (`unchangedOption`).
 
 ### Changed
 
@@ -119,28 +97,24 @@ reads those screens use. Its developer-menu writes, for a Mobi, in DEBUG builds 
   before). Nor does any of those, the six delivery replies (SetTempRate, StopTempRate, SetMaxBolusLimit,
   SetMaxBasalLimit, SetModes, SetActiveIDP) or SetSensorType, SetLowInsulinAlert, SetAutoOffAlert and SetPumpSounds
   built empty (`init()`).
-- `SetSensorTypeResponse.accepted` needs byte 1 to be 0 as well: Tandem's Mobi app reads it as a status
-  acknowledgement (0 success, 1 session active, 2 invalid type, 3 malfunction, 4 missing support package,
-  5 invalid screen state), so `00 02` no longer reads as accepted.
-- The pumpX2-form inits of SetLowInsulinAlert, SetAutoOffAlert, the three CGM alerts, the three reminders,
-  SetPumpAlertSnooze, SetPumpSounds and ChangeControlIQSettings are failable: nil for a value past its field's
-  width or an enum past Tandem's values, where they wrapped before. SetAutoOffAlert takes 5 to 24 hours only, so
-  pumpX2's 720 "minutes" for 12 h (about 30 days) is refused. So are the inits of CreateIDP, DeleteIDP, RenameIDP,
-  SetIDPSegment, SetIDPSettings, SetActiveIDP and SetSensorType, SetModes' bitmap init (one of its seven
-  commands only), and the raw quick-bolus and sleep-schedule inits (which also take nil for a wrong-length
-  array, where they stopped the process). A segment basal of 66000 mU/hr went as 464, and SetModes(bitmap: 256)
-  and SetSensorType(256) as 0. CreateIDP's and SetIDPSegment's basal may be at most 15 U/hr, SetMaxBasalLimit's
-  highest limit. Bytes are unchanged for every value they take.
-- SetMaxBasalLimit's floor is 0.2 U/hr, the one Tandem's Mobi app's delivery-limits screen enters (its input
-  validator, 0.2 to 15 U/hr); it was pumpX2's 1.0. It only goes to a Mobi. A caller that relied on the throw for
-  0.2 to 0.99 U/hr now has the write built and sent.
-- SetAutoOffAlert's duration is hours on a Mobi, as Tandem's Mobi app writes and reads it (pumpX2 says minutes).
+- `SetSensorTypeResponse.accepted` needs byte 1 to be 0 as well. It is taken as a status acknowledgement (0 success, 1
+  session active, 2 invalid type, 3 malfunction, 4 missing support package, 5 invalid screen state), so `00 02` no
+  longer reads as accepted.
+- The pumpX2-form inits of the settings writes are failable: nil for a value past its field's width or an enum past its
+  known values, where they wrapped before (a segment basal of 66000 mU/hr went as 464). They are SetLowInsulinAlert,
+  SetAutoOffAlert, the three CGM alerts, the three reminders, SetPumpAlertSnooze, SetPumpSounds,
+  ChangeControlIQSettings, CreateIDP, DeleteIDP, RenameIDP, SetIDPSegment, SetIDPSettings, SetActiveIDP, SetSensorType,
+  SetModes' bitmap init, and the raw quick-bolus and sleep-schedule inits, which also take nil for a wrong-length
+  array. CreateIDP's and SetIDPSegment's basal may be at most 15 U/hr. Bytes are unchanged for every value they take.
+- SetMaxBasalLimit's floor is 0.2 U/hr, not pumpX2's 1.0 (neither is confirmed on a pump). A caller that relied on the
+  throw for 0.2 to 0.99 U/hr now has the write built and sent.
+- SetAutoOffAlert's duration is hours, 5 to 24, where pumpX2 says minutes (not confirmed on a pump). pumpX2's 720
+  "minutes" for 12 h is refused.
 - SetMaxBolusLimit, SetMaxBasalLimit, ChangeControlIQSettings, SetIDPSegment, SetIDPSettings, SetSleepSchedule,
-  SetQuickBolusSettings and SetAutoOffAlert need a `.delivery` grant (they were `.settings` by default). None of them reaches a t:slim,
-  and their bytes are unchanged.
-- CreateHistoryLog is refused on every pump (above). It was unsigned and on no table, so it went to any pump as
-  a read, and a read's op-77 could send it again; on Tandem's test firmware each one fills the history log. It
-  and SendTipsControlGenericTest now need a `.destructive` grant. Bytes unchanged.
+  SetQuickBolusSettings and SetAutoOffAlert need a `.delivery` grant (they were `.settings` by default). None of them
+  reaches a t:slim, and their bytes are unchanged.
+- CreateHistoryLog is refused on every pump. It was unsigned and on no table, so it went to any pump as a read. It and
+  SendTipsControlGenericTest now need a `.destructive` grant. Bytes unchanged.
 - The authenticator's path writes only an unsigned request on the authorization characteristic; anything else
   ends the authentication, where it was written unchecked.
 - `scripts/check.sh` has a `release` gate, also a CI step: the library builds in the release configuration and
@@ -148,24 +122,20 @@ reads those screens use. Its developer-menu writes, for a Mobi, in DEBUG builds 
 
 ## [0.21.0] — 2026-12-17
 
-The writes Tandem's Mobi app sends in its cartridge and tubing-fill flow beyond the management writes.
+The writes for a Mobi's cartridge change and tubing fill beyond the management writes.
 
 ### Added
 
-- PrimeTubingSuspend (op 238) on the Mobi's signed-write table, as an untested write. Tandem's Mobi app sends
-  it before ChangeCartridge when its LoadStatus read shows a tubing fill under way and not suspended (its load
-  sequence; empty cargo, the bytes pumpX2 builds, oracle-checked). No real Mobi is on record
-  taking it, so it waits for the link to hold. A t:slim never gets it. `LoadStatusResponse.needsPrimeTubingSuspend`
-  is the app's rule for when: byte 1 PRIME_TUBING (2) and byte 2 not SUSPENDED (4).
-- The tubing fill's alert acknowledgements, as Tandem's Mobi app sends them from its Fill Tubing screen:
-  `DismissNotificationRequest.acknowledgingPrimeLimit()` (the "Release the Pump Button" pause; AAMType ALERT,
-  id 49, cargo `31 00 00 00 01 00`) and `.acknowledgingIncompleteTubing()` (id 14). Both are alert-kind
-  dismissals with no extra action. Tandem's app maps the alert to its bit (`AlertStatusType.aamID`, a 64-bit
-  shift), so these aren't new kinds. `AlertStatusResponse.primeLimitBit` /
-  `.incompleteTubingBit` and `isPrimeLimit` / `isIncompleteTubing` say which to acknowledge, and bit 49 now
-  has a name in the alert list, for both models (the same firmware alert, `aaAlert_PRIME_LIMIT`). These are
-  ordinary alert dismissals, which both models' tables already allow, so they aren't limited to the Mobi.
-  The oracle builds the same signed packets from the raw cargo.
+- PrimeTubingSuspend (op 238) on the Mobi's signed-write table, as an untested write: no record of a real Mobi
+  accepting it, so it waits for the link to hold. It goes before ChangeCartridge when a tubing fill is under way and not
+  suspended, which `LoadStatusResponse.needsPrimeTubingSuspend` says (byte 1 PRIME_TUBING (2), byte 2 not SUSPENDED
+  (4)). Empty cargo, oracle-checked. A t:slim never gets it.
+- The tubing fill's alert acknowledgements: `DismissNotificationRequest.acknowledgingPrimeLimit()` (the pause that asks
+  for the pump button to be released; alert 49, cargo `31 00 00 00 01 00`) and `.acknowledgingIncompleteTubing()`
+  (alert 14). Both are ordinary alert dismissals, which both models' tables already allow. The oracle builds the same
+  signed packets. `AlertStatusResponse.primeLimitBit` / `.incompleteTubingBit` and `isPrimeLimit` /
+  `isIncompleteTubing` say which to acknowledge, and bit 49 now has a name in the alert list, for both models (firmware
+  `aaAlert_PRIME_LIMIT`).
 
 ### Changed
 
@@ -179,30 +149,24 @@ A Mobi's malfunction acknowledgement, and bench tooling for a Mobi (`Bench/`, ne
 ### Added
 
 - A Mobi's malfunction acknowledgement: `NotificationKind.malfunction` (4) and
-  `DismissNotificationRequest(acknowledging: HighestAamResponse)` / `DismissNotificationRequest(malfunctionId:)`,
-  which build Tandem's Mobi app's cargo `[id u32 LE][4][0]` (`AcknowledgeAAMRequestCargo`;
-  MALFUNCTION is AAMType ordinal 4, as pumpX2's ActiveAamBitsResponse numbers it). The id is the malfunction's
-  bit, 0 to 25 (`DismissNotificationRequest.malfunctionIds`); Tandem's app sends nothing for 26 or more. The
-  oracle builds the same signed packets from the raw cargo (pumpX2 names kinds 0 to 3 only). No real Mobi is
-  on record accepting it. It is benign and goes through the same per-call grant; the link refuses kind 4 to a
-  t:slim and to a pump whose model isn't known, while kinds 0 to 3 go to both as before. The kind is checked in
-  the bytes that go out (`SupportMatrix.isMalfunctionAcknowledgement`): kind 4 only with an id of 0 to 25 and
-  no extra action, and no kind above 4 to any pump. A refusal of a malfunction acknowledgement (any op-77) is
-  that request's answer only: it never marks DismissNotification unsupported or makes it sit out, so the kinds
-  a Mobi is on record taking keep going out. The link's record is per opcode, so the acknowledgement goes out
-  as DismissNotification does on a Mobi, at once, not held for the link as an untested write is.
+  `DismissNotificationRequest(acknowledging: HighestAamResponse)` / `DismissNotificationRequest(malfunctionId:)`, with
+  the cargo `[id u32 LE][4][0]`. The id is the malfunction's bit, 0 to 25
+  (`DismissNotificationRequest.malfunctionIds`). The oracle builds the same signed packets from the raw cargo. No real
+  Mobi is on record accepting it.
+  - It is benign and goes through the same per-call grant. The link checks the bytes that go out
+    (`SupportMatrix.isMalfunctionAcknowledgement`): kind 4 goes to a Mobi only, with an id of 0 to 25 and no extra
+    action; kinds 0 to 3 go to both models as before, and no kind above 4 to any pump.
+  - A refusal of one (any op-77) is that request's answer only: it never marks DismissNotification unsupported. It goes
+    out at once, as DismissNotification does on a Mobi, not held for the link as an untested write is.
 - `HighestAamResponse.aamTypeRaw` (byte 8), `priority` (9), `ranking` (10) and `malfunctionToAcknowledge`: the
-  aamId when byte 8 is 4 (malfunction) and the id is 0 to 25, else nil. Tandem's Mobi app doesn't check byte
-  8; checking it is a deliberate fail-closed choice, so an alarm's id is never sent as a malfunction's.
-
-- The bench harness runs against a Mobi. It turns the Mobi on in its own `LinkConfiguration`
-  (`BenchLinkSetup`), and the model of each connection comes from the link's identification, no longer a
-  hard-coded t:slim; the pairing file keeps the identified model for the next run's check. `scan` prints
-  Tandem's manufacturer data (the pump-type nibble and a Mobi's pairing step); `statusreads` adds
-  CurrentActiveIdpValues and the fill-status byte; `therapy` prints CurrentBasalStatus byte 8 bit by bit and,
-  on a Mobi, reads TempRateStatus; `monitor` reads a Mobi's battery from CurrentBatteryV2; `permission` reads
-  BolusPermissionChangeReason on bit 31; new `suspend` and `resume` for a Mobi, behind `PUMP_BENCH_WRITES=1`,
-  the serial check, and for `resume` `PUMP_SALINE_ATTESTED=1`.
+  aamId when byte 8 is 4 (malfunction) and the id is 0 to 25, else nil. Checking byte 8 is a deliberate fail-closed
+  choice, so an alarm's id is never sent as a malfunction's.
+- The bench harness runs against a Mobi. It turns the Mobi on in its own `LinkConfiguration` (`BenchLinkSetup`), and the
+  model of each connection comes from the link's identification; the pairing file keeps it for the next run's check.
+  `scan` prints the manufacturer data; `statusreads` adds CurrentActiveIdpValues and the fill-status byte; `therapy`
+  prints CurrentBasalStatus byte 8 bit by bit and, on a Mobi, reads TempRateStatus; `monitor` reads a Mobi's battery
+  from CurrentBatteryV2; `permission` reads BolusPermissionChangeReason on bit 31; new `suspend` and `resume` for a
+  Mobi, behind `PUMP_BENCH_WRITES=1`, the serial check, and for `resume` `PUMP_SALINE_ATTESTED=1`.
 - Every signed reply's HMAC result is printed. A reply that didn't verify is never taken as the pump's word: a
   bench bolus refused by one stays unsettled, and `settime` and the overlap check don't count it.
 - The committed coverage matrix is regenerated by a test (`BenchCoverageArtifactTests`, with
@@ -210,18 +174,17 @@ A Mobi's malfunction acknowledgement, and bench tooling for a Mobi (`Bench/`, ne
   planned sessions are replanned, so the Mobi's cells follow its signed-write table (13 management writes and
   Find My Pump) instead of the old "eight allowed signed writes".
 - The bench bolus's options for a Mobi's dose-path checks, each built from existing messages:
-  `--entries after` (the BG and carb entries once InitiateBolus is answered, Tandem's Mobi app's order);
-  `--released-id` (InitiateBolus with a permission the pump released); `bolus cancel --before-reply`
-  (CancelBolus written while InitiateBolus waits, on a link whose policy writes a cancel past a waiting
-  request, with a plain cancel after it if the bolus still runs); `--drop before-reply` (the reply withheld
-  from the link and the connection dropped on its first packet); and `bolus extended`, 0.05 U now and 0.05 U
-  later in the form of Tandem's captured extended InitiateBolus, over the 15 to 30 minutes Tandem's Mobi app
-  offers for that later part, never settled automatically. `bolus extended --two-hours` is the two-hour step's
-  form: 0.05 U now and 0.2 U later over exactly 120 minutes (0.25 U in all), the smallest later part Tandem's
-  Mobi app offers for 2 hours; every extended duration stays within the app's Control-IQ 1.0 limit of 2 hours. After a drop, a bolus above 0.05 U that still runs
-  is cancelled as soon as the link is back. The 0.05 U cap, 12 an hour, saline attestation, the serial check
-  and the unsettled-bolus block are unchanged; 0.10 U in all (0.25 U with `--two-hours`) is the extended
-  bolus's only.
+  - `--entries after`: the BG and carb entries once InitiateBolus is answered.
+  - `--released-id`: InitiateBolus with a permission the pump released.
+  - `bolus cancel --before-reply`: CancelBolus written while InitiateBolus waits, with a plain cancel after it if the
+    bolus still runs.
+  - `--drop before-reply`: the reply withheld from the link and the connection dropped on its first packet. After a
+    drop, a bolus above 0.05 U that still runs is cancelled as soon as the link is back.
+  - `bolus extended`: 0.05 U now and 0.05 U later over 15 to 30 minutes, in the form of the captured extended
+    InitiateBolus, never settled automatically. With `--two-hours`, 0.05 U now and 0.2 U later over exactly 120
+    minutes. Every duration stays within Control-IQ 1.0's limit of 2 hours.
+  - The 0.05 U cap, 12 an hour, saline attestation, the serial check and the unsettled-bolus block are unchanged;
+    0.10 U in all (0.25 U with `--two-hours`) is the extended bolus's only.
 
 ### Changed
 
@@ -236,7 +199,7 @@ A Mobi's malfunction acknowledgement, and bench tooling for a Mobi (`Bench/`, ne
 
 The Mobi's management writes and read surface. Its signed-write table gains the clock, the Dexcom G6 and G7
 session, suspend and resume, the cartridge change and fills, and unpairing, each one a write a real Mobi is
-on record accepting, plus Find My Pump as an untested write. The extended bolus is proved against Tandem's
+on record accepting, plus Find My Pump as an untested write. The extended bolus is proved against recorded
 captures, and the link follows the pump's clock after a clock change. On the read side: the pairing step a
 Mobi advertises, PumpStatus, the temp-rate percent and the Mobi's snooze settings. The t:slim's table and
 behaviour are unchanged. Not breaking for consumers.
@@ -244,48 +207,37 @@ behaviour are unchanged. Not breaking for consumers.
 ### Added
 
 - A Mobi's pairing step on discovery. `LinkState.pairingCandidates` is public: each `PairingCandidate` has
-  its name, signal and last `PumpAdvertisement`, which keeps the raw manufacturer data and decodes Tandem's
+  its name, signal and last `PumpAdvertisement`, which keeps the raw manufacturer data and decodes its
   type-and-state byte, its `registration`, and `pairingStep` (`MobiPairingStep.onChargingPad` 0x11,
   `.readyForCode` 0x12, as jwoglom's driver reads it on real Mobis). `.discovered` now also comes when a pump's
   advertised step changes, and a packet without manufacturer data keeps the step heard last.
-- PumpStatus (op 110/111), decoded as Tandem's Mobi app decodes it: `PumpStatusResponse` (a typealias of
-  `UnknownMobiOpcode110Response`, which keeps pumpX2's name) gains `bitmask` and a flag per bit the app
-  reads (0 to 10, 13 estimate, 14 cartridge installed, 15 ready for therapy). The app reads the cargo into
-  that value in native code; the cargo is read as a little-endian u32, and pumpX2's three captures of a real
-  Mobi's reply decode with bits 14 and 15 set. `PumpStatusRequest` typealias.
-- `TempRateStatusResponse.percentage` (byte 3, unsigned): pumpX2 reads it there, Tandem's Mobi app's readable
-  `TempRateStatusB` decode reads it there, and jwoglom's driver matches a running temp by it on real Mobis.
-  No capture of this reply is on record; the oracle decodes the same fields from the same bytes.
-- `SnoozeSettingsRequest` / `SnoozeSettingsResponse`: the Mobi's own read on op 116/117 (byte 0 enabled,
-  byte 1 minutes), as Tandem's Mobi app's readable code decodes it. No real Mobi is on record answering it,
-  so on a Mobi it starts untested and goes as a careful probe. It goes only to a Mobi; the t:slim keeps
-  `GetSavedG7PairingCodeRequest` on op 116 and the Mobi still never gets that one. A request on such a shared
-  opcode adopts `SharedOpcodeRequest`, and the link turns the parser's reply into the request's own;
-  `ModelLinkPolicy.ownMeaning` and `refuses(_:)` let a model's own request through on a key it otherwise
-  refuses.
+- PumpStatus (op 110/111): `PumpStatusResponse` (a typealias of `UnknownMobiOpcode110Response`, pumpX2's name) gains
+  `bitmask`, a little-endian u32, and a flag per known bit (0 to 10, 13 estimate, 14 cartridge installed, 15 ready for
+  therapy). pumpX2's three captures of a real Mobi's reply decode with bits 14 and 15 set; the bits' meanings are not
+  confirmed on a pump. `PumpStatusRequest` typealias.
+- `TempRateStatusResponse.percentage` (byte 3, unsigned), where pumpX2 reads it and jwoglom's driver matches a running
+  temp by it on real Mobis. No capture of this reply is on record; the oracle decodes the same fields from the same
+  bytes.
+- `SnoozeSettingsRequest` / `SnoozeSettingsResponse`: the Mobi's own read on op 116/117 (byte 0 enabled, byte 1
+  minutes). No real Mobi is on record answering it, so it starts untested and goes as a careful probe, and only to a
+  Mobi; the t:slim keeps `GetSavedG7PairingCodeRequest` on op 116. A request on such a shared opcode adopts
+  `SharedOpcodeRequest`, and `ModelLinkPolicy.ownMeaning` and `refuses(_:)` let a model's own request through on a key
+  it otherwise refuses.
 - The Mobi's management writes are on its signed-write table (`SupportMatrix.allowedSignedWrites[.mobi]`):
   ChangeTimeDate, StartDexcomG6SensorSession, StopDexcomCGMSensorSession, SetDexcomG7PairingCode,
   SetG6TransmitterId, SuspendPumping, ResumePumping, Enter/ExitChangeCartridgeMode, Enter/ExitFillTubingMode,
-  FillCannula and DisconnectPump. Each is a write a real Mobi is on record accepting: pumpX2's captures of
-  Tandem's Mobi app sending it, with the Mobi's status-0 reply. Our bytes match each captured request's
-  opcode, length and cargo (`MobiManagementWriteTests`; the stamp is taken from the capture), and the oracle builds the same packets, or, for
-  ChangeTimeDate and SetG6TransmitterId, whose constructors its encoder can't choose between, decodes ours
-  and checks their CRC and HMAC. Each keeps its risk and needs its own per-call grant: suspend, resume,
+  FillCannula and DisconnectPump. Each is a write a real Mobi is on record accepting: pumpX2's captures have it with the
+  Mobi's status-0 reply, and our bytes match each captured request (`MobiManagementWriteTests`). The oracle builds the
+  same packets, or decodes ours where its encoder can't. Each needs its own per-call grant: suspend, resume,
   entering cartridge change or tubing fill and the cannula fill `.delivery`, DisconnectPump `.destructive`,
   the rest `.settings`.
-- The extended bolus is proved for a Mobi: both of Tandem's app's captured extended InitiateBolus requests
-  (0.5 U half over 2 h; 2 U all over 8 h) match our bytes and the oracle's, and the Mobi's reply to the
-  cancel of the first (status 0) is a fixed vector. InitiateBolus and CancelBolus were already on both
-  models' tables; the table is keyed by message, not by cargo, so offering an extended bolus stays the
-  caller's decision.
-- Find My Pump on a Mobi, as an untested write: `PlaySoundRequest`, which Tandem's apps name
-  `FindMyPumpRequest` (new typealiases `FindMyPumpRequest` / `FindMyPumpResponse`). Signed, empty cargo,
-  `.benign`. Tandem's Mobi app sets its opcode and signing in native code, so its bytes rest on pumpX2's
-  capture of Tandem's app sending it and a status-0 reply. The capture is from the same day as the Mobi
-  DisconnectPump capture, seven minutes apart by their signed stamps, so the pump was very likely a Mobi, but
-  that is inferred, not recorded. The feature bit that advertises it isn't named: the review's sources
-  disagree (CONTROL bit 22 or 27) and the bitmask is in native code. The t:slim still never gets it (P1
-  refused it).
+- The extended bolus is proved for a Mobi: both captured extended InitiateBolus requests (0.5 U half over 2 h; 2 U all
+  over 8 h) match our bytes and the oracle's, and the Mobi's reply to the cancel of the first (status 0) is a fixed
+  vector. The table is keyed by message, not by cargo, so offering an extended bolus stays the caller's decision.
+- Find My Pump on a Mobi, as an untested write: `PlaySoundRequest` (new typealiases `FindMyPumpRequest` /
+  `FindMyPumpResponse`). Signed, empty cargo, `.benign`. Its bytes rest on pumpX2's capture of one with a status-0
+  reply. The capture is seven minutes from the Mobi DisconnectPump capture by their signed stamps, so the pump was very
+  likely a Mobi, but that is inferred, not recorded. The t:slim still never gets it (P1 refused it).
 - Captures in jwoglom/TandemKit's tests (MIT) that it records as from a Mobi, the extended bolus and its
   cancel reply, are fixed test vectors, attributed in `NOTICE.md`, `docs/THIRD_PARTY.md` and `docs/SBOM.md`.
 
@@ -362,17 +314,16 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
 - `ModelLinkPolicy` (`LinkConfiguration.policies`, `policy(for:)`), what differs by model. A pump whose
   model isn't known gets the t:slim's. The Mobi's:
   - pairing: J-PAKE only; a 16-character code for a Mobi is refused before a byte is sent;
-  - API window: 3.8 up to below 4.0, as Tandem's Mobi app; a Mobi
-    outside it is refused;
+  - API window: 3.8 up to below 4.0; a Mobi outside it is refused;
   - reconnect: the first drop of a ready link since it last held reconnects at once, as jwoglom's driver
     does; a second drop before it holds, a failed connect and an empty rescan still climb the
     ladder;
   - bit 19 (`pumpCommunicationsSuspended`): pauses every request not yet written, a cancel included, with
     no time limit, until the next notice without the bit; a disconnect or authenticating ends it; requests
-    already written run on, exactly as Tandem's Mobi app. `Connection.requestsPaused`;
-  - cancel: a `CancelBolusRequest` goes to the head of the queue and is written while another request
-    still waits for its reply, in its own slot, as Tandem's Mobi app. Each reply answers its own
-    request by txId; a drop, a write failure with no txId, or a deadline leaves each unknown;
+    already written run on. `Connection.requestsPaused`;
+  - cancel: a `CancelBolusRequest` goes to the head of the queue and is written while another request still
+    waits for its reply, in its own slot. Each reply answers its own request by txId; a drop, a write
+    failure with no txId, or a deadline leaves each unknown;
   - reply matching: an op-77 answers the request on the wire only if its first byte names that request's
     opcode, since other apps' replies reach every subscribed app on iOS;
   - signed replies: a reply whose HMAC doesn't verify is taken, marked `LinkReply.unverifiedSignature`
@@ -380,8 +331,8 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
     still isn't, and an op-77 that doesn't verify is still never a refusal. One that verifies is checked for
     freshness as before. A caller must treat an unverified reply to a dose request as an unknown outcome,
     never as success or a refusal;
-  - op 116 (`GetSavedG7PairingCodeRequest`) is refused (`ModelLinkPolicy.refused`): Tandem's Mobi app has it
-    as its snooze-settings read, and pumpX2's one vector reads either way. Other pumps get it as before.
+  - op 116 (`GetSavedG7PairingCodeRequest`) is refused (`ModelLinkPolicy.refused`): on a Mobi it may be the
+    snooze-settings read, and pumpX2's one vector reads either way. Other pumps get it as before.
 - `ApiVersion.mobi_v3_11` (pumpX2's `MOBI_API_V3_11`, Mobi 7.9.2.0) and `ApiVersion.v4`.
 - `SupportEvidence.Scope.modelAPI(_:_:)` and `.model(_:)`, and `SupportEvidence.Source.record`. Mobi class
   evidence, only from records of real Mobis answering (pumpX2's captures and history logs, a third-party iOS
@@ -391,14 +342,14 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
   record answering; no Mobi op-77 is on record, so nothing is suspected.
 - `PumpSoftwareInfoResponse` (a Mobi's 51-byte reply to op 143) and `SoftwareInfoReply`, which decodes an
   op-143 reply by model.
-- `ActiveAamBitsRequest(aamType:)`: the request carries the one byte naming the alert kind, as Tandem's Mobi
-  app sends it (its enum order, inferred from its code).
-- `SetDexcomG7PairingCodeResponse.pairingStatus`, byte 1 as Tandem's Mobi app reads it (0 success, 3
-  invalid pairing code).
+- `ActiveAamBitsRequest(aamType:)`: the request carries the one byte naming the alert kind (the numbering is
+  not confirmed on a pump).
+- `SetDexcomG7PairingCodeResponse.pairingStatus`, byte 1 (0 success, 3 invalid pairing code; not confirmed
+  on a pump).
 - `ChangeControlIQSettingsRequest.ChangeMask` and `changeMask:` (default `.enabled`, pumpX2's default and
   today's bytes).
 - `mobiCGMStatusRequest(secondaryFeatures:)`: status C when the secondary features report dynamic warm-up,
-  else B, never A, as Tandem's Mobi app.
+  else B, never A.
 - `isValidIDPName(_:)`.
 - Two replies captured from a real Mobi, from jwoglom/TandemKit's tests (MIT, `LICENSES/jwoglom-tandemkit.txt`),
   as fixed test vectors: LastBolusStatus C and PumpVersionB; and pumpX2's PumpVersion captures from both
@@ -415,9 +366,9 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
   gives the one for the pump at hand; `LinkConfiguration.holdWindow` is now read-only, the t:slim's.
 - A jumped cancel and the request it overtook are the only two ever out at once: nothing else is written
   while the cancel waits.
-- `SetModesRequest.ModeCommand` follows Tandem's Mobi app: `stopAll` 0, `eatingSoonOn` 5, `eatingSoonOff` 6
-  (pumpX2 has stop-all at 5 and eating soon at 6 and 7, all marked unsupported by firmware). 1 to 4 are
-  unchanged.
+- `SetModesRequest.ModeCommand` has `stopAll` 0, `eatingSoonOn` 5, `eatingSoonOff` 6 (pumpX2 has stop-all at
+  5 and eating soon at 6 and 7, all marked unsupported by firmware). 1 to 4 are unchanged, and the new
+  numbers are not confirmed on a pump.
 - `CreateIDPRequest` and `RenameIDPRequest` return nil for a name over 16 UTF-8 bytes or with a zero byte,
   instead of trapping, so a name always ends with a zero on the pump and is never cut.
 - An op-77 that lands while another waits out its settle window (possible with a jumped cancel) no longer
@@ -427,7 +378,7 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
 
 ### Fixed
 
-- `CommonSoftwareInfoResponse` needed 60 bytes to decode, one more than t:connect reads and pumpX2 builds
+- `CommonSoftwareInfoResponse` needed 60 bytes to decode, one more than its fields take and pumpX2 builds
   (59); a 59-byte reply decoded to nothing.
 - `SetDexcomG7PairingCodeResponse.accepted` read only byte 0, so a reply naming an invalid pairing code read
   as accepted.
@@ -444,8 +395,8 @@ t:slim's behaviour is unchanged: its policy is what the link did before.
 - What sets bit 19 on a Mobi, and for how long; and what a Mobi does with two control requests outstanding.
 - An op-77 naming its request in byte 0 (as jwoglom's driver matches it; no Mobi op-77 is recorded).
 - A Mobi running without the signed-reply check, until a bench shows its replies verify.
-- The meanings Tandem's Mobi app gives to SetModes 0, 5 and 6, ActiveAAM's type byte, the G7 pairing
-  status byte and op 116; the pumps' answers to them are unrecorded.
+- The meanings of SetModes 0, 5 and 6, ActiveAAM's type byte, the G7 pairing status byte and op 116; the
+  pumps' answers to them are unrecorded.
 - Whether a pump honours a Control-IQ change mask other than "enabled" alone.
 - RemoteCarbEntry, BolusPermissionRelease and UserInteraction on a Mobi: in its table, untested writes.
 
@@ -470,26 +421,25 @@ The profile reads are no longer held back on API 2.5 pumps. faBolus pins this re
 
 - `IDPSettingsRequest` and `IDPSegmentRequest` were suspected on every API 2.5 t:slim, from a bench sweep on
   P1 that sent them with no cargo (they take a profile ID, and a segment index, from a ProfileStatus reply).
-  They now go out as ordinary untested reads, as t:connect sends them to every t:slim after each
-  ProfileStatus reply. A unit that rejects one answers op-77 and, on API 2.5, drops the link. After one such
-  drop the read is suspected and probed again on a later connection; after two, or one op-77 naming
-  BAD_OPCODE, it is recorded unsupported for that unit and held back. The bench no longer builds them without
-  a profile ID.
+  They now go out as ordinary untested reads. A unit that rejects one answers op-77 and, on API 2.5, drops
+  the link. After one such drop the read is suspected and probed again on a later connection; after two, or
+  one op-77 naming BAD_OPCODE, it is recorded unsupported for that unit and held back. The bench no longer
+  builds them without a profile ID.
 
 ## [0.16.0] — 2026-12-10
 
-CGM status C: the sensor's time left and warm-up on pumps where t:connect reads it in place of status B, and
-the CGM's type, Libre 3 among them.
+CGM status C: the sensor's time left and warm-up, in place of status B on a pump with dynamic CGM warm-up,
+and the CGM's type, Libre 3 among them.
 
 ### Added
 
 - CGM status C: `CGMStatusCRequest` (op 204) and `CGMStatusCResponse` (op 205, 24 bytes), status B's fields
-  with the sensor's warm-up and the warm-up left. t:connect reads it in place of B on a pump with dynamic CGM
-  warm-up. `PumpFeaturesV2Response.dynamicCGMWarmupSupported` reads t:connect's bit of that name from the
-  secondary feature set (index 6, bit 0x200); that this bit sets the flag t:connect checks is matched by name.
-  The request is gated at Mobi API 3.8, as pumpX2 gates it.
+  with the sensor's warm-up and the warm-up left. It is for a pump with dynamic CGM warm-up, which
+  `PumpFeaturesV2Response.dynamicCGMWarmupSupported` reads from the secondary feature set (index 6, bit 0x200;
+  not confirmed on a pump). The request is gated at Mobi API 3.8, as pumpX2 gates it.
 - `CGMSensorType` (`notApplicable`, `dexcomG6`, `libre2`, `dexcomG7`, `libre3`, `unknown(Int)`) and
-  `sensorType` on `CgmStatusV2Response` and `CGMStatusCResponse`, in t:connect's `CGMType` numbering.
+  `sensorType` on `CgmStatusV2Response` and `CGMStatusCResponse`. pumpX2 calls 4 unknown; here it is Libre
+  3.
 
 ## [0.15.0] — 2026-12-10
 
@@ -499,14 +449,13 @@ The CGM session state: `sessionActive` now means SESSION_ACTIVE, and `sessionSta
 
 - `CGMSessionState` (`stopped`, `startPending`, `active`, `stopPending`, `unknown(Int)`), and
   `sessionState` on `CGMStatusResponse` and `CgmStatusV2Response`: byte 0 in pumpX2's
-  `CGMStatusResponse.SessionState` numbering, which t:connect's `SessionStateEnum` matches.
+  `CGMStatusResponse.SessionState` numbering.
 
 ### Fixed
 
-- `sessionActive` on `CGMStatusResponse` and `CgmStatusV2Response` was true for state 1, which pumpX2 and
-  t:connect call START_PENDING, and false for 2, SESSION_ACTIVE. It is now true only for 2 (a behavior
-  change for anyone reading it). t:connect's Control-IQ display counts start pending as a session too, so
-  an app that needs both reads `sessionState`.
+- `sessionActive` on `CGMStatusResponse` and `CgmStatusV2Response` was true for state 1, which pumpX2 calls
+  START_PENDING, and false for 2, SESSION_ACTIVE. It is now true only for 2 (a behavior change for anyone
+  reading it). An app that counts start pending as a session too reads `sessionState`.
 
 ## [0.14.0] — 2026-11-15
 
@@ -580,19 +529,20 @@ drops. faBolus pins this release.
 ### Added
 
 - `LinkFailure.pairingDropped` (breaking for exhaustive switches): a first JPAKE pairing whose link drops
-  during authentication twice in a row ends there instead of climbing the reconnect ladder, as Mobi takes
-  a drop there for a wrong code. `LinkConfig.pairingDropsToFail` (2) and `ReconnectLadder.pairingDrops`.
+  during authentication twice in a row ends there instead of climbing the reconnect ladder: a drop there is
+  taken for a wrong code (not confirmed on a pump). `LinkConfig.pairingDropsToFail` (2) and
+  `ReconnectLadder.pairingDrops`.
 - CGM alert names 28 (check sensor), 29 (ESA), 31 (grace period started) and 32 (grace period ending).
 
 ### Changed
 
-- `CgmStatusV2Request` (CGM status B) is no longer Mobi-only, as t:connect asks a t:slim for it.
-- `UserInteractionRequest` is on the signed-write allowlist (now eight), as t:connect sends it at API 3.0
-  or later; it leaves the bench-only list.
+- `CgmStatusV2Request` (CGM status B) is no longer Mobi-only.
+- `UserInteractionRequest` is on the signed-write allowlist (now eight), for API 3.0 or later; it leaves the
+  bench-only list.
 
 ### Removed
 
-- CGM alert 39's name, which t:connect doesn't give it.
+- CGM alert 39's name, which nothing confirms.
 
 ## [0.11.0] — 2026-11-13
 
@@ -615,8 +565,8 @@ snapshot's own reading; LastBolusStatus C can now go to a t:slim. faBolus pins t
 ### Changed
 
 - `InsulinStatusResponse.isEstimate` is now `fillStatusId` (breaking).
-- `LastBolusStatusV3Request` is no longer Mobi-only: it is floored at API 3.1, as t:connect asks a t:slim
-  for it. The bench's untagged copy of it is removed.
+- `LastBolusStatusV3Request` is no longer Mobi-only: it is floored at API 3.1. The bench's untagged copy of
+  it is removed.
 
 ## [0.10.0] — 2026-11-13
 
@@ -641,33 +591,33 @@ rate. faBolus pins this release.
   zero basal, temp rate, zero temp rate, suspend, Basal-IQ suspend, increase, attenuated, hide), or `nil`
   for an id outside that set. Which icon a t:slim shows in which delivery state is unverified.
 - Bench: `bolus cancel --overlap` writes the cancel while a CurrentBolusStatus read still waits for its
-  reply, as Mobi writes a cancel, to check whether a t:slim takes two requests outstanding. The bench
-  transport holds the read's write back until just before the cancel's; the link is unchanged.
+  reply, to check whether a t:slim takes two requests outstanding. The bench transport holds the read's
+  write back until just before the cancel's; the link is unchanged.
 
 ### Fixed
 
 - `HistoryLogRequest`'s doc: `startLog` is the newest entry wanted, and the pump streams down from it,
-  newest first, as t:connect and Mobi send it. It said the entries start there.
+  newest first. It said the entries start there.
 
 ## [0.8.0] — 2026-11-12
 
-Reconnecting never gives up and waits t:connect's cooldown, and the pairing scan follows Mobi's rules.
+Reconnecting never gives up and waits a cooldown each time, and the pairing scan lists only strong pumps.
 faBolus pins this release.
 
 ### Changed
 
-- Reconnecting never stops. After every drop or failed connect the link waits a cooldown, as t:connect does
-  after a connection error, a drop after the link held included: 1 s, 3 s after a supervision timeout and
-  10 s after a failed connect, doubled for each failure in a row since the link last held, up to 30 s.
-  The wait is the same in the background. The fixed 5-10-20-30 s foreground ladder, its jitter, the
-  8-flap stop and `LinkPhase.exhausted` are gone (`LinkConfiguration.backoff`, `backoffJitter`, `maxFlaps`).
+- Reconnecting never stops. After every drop or failed connect the link waits a cooldown, a drop after the
+  link held included: 1 s, 3 s after a supervision timeout and 10 s after a failed connect, doubled for each
+  failure in a row since the link last held, up to 30 s. The wait is the same in the background. The fixed
+  5-10-20-30 s foreground ladder, its jitter, the 8-flap stop and `LinkPhase.exhausted` are gone
+  (`LinkConfiguration.backoff`, `backoffJitter`, `maxFlaps`).
 - `PumpConnection` takes a `LinkBackgroundTime`, which keeps a cooldown timed in the background; when it
   ends first, or without one, the pending connect goes out at once.
 - The pairing scan lists only pumps stronger than -75 dBm and reports repeated advertisements, so a pump
   brought closer appears. It fails as `pumpNotFound` after 120 s from its start, not 30 s, unless the
-  strongest pump found advertises that it is accepting connections first, as Mobi does; the scan itself
-  runs until a pump is picked. `TransportCommand.scan` says whether to report repeats; a listed pump is
-  reported again only when its signal moves by 5 dB.
+  strongest pump found advertises that it is accepting connections first; the scan itself runs until a pump
+  is picked. `TransportCommand.scan` says whether to report repeats; a listed pump is reported again only
+  when its signal moves by 5 dB.
 - A drop after the link held now counts toward the cooldown's doubling, and so toward
   `connectionUnstable`: a held drop and two quick ones after it report the link unstable.
 
@@ -684,8 +634,8 @@ clear back. faBolus pins this release.
 
 ### Fixed
 
-- The qualifying-events characteristic is cleared once when the link becomes ready, as t:connect does
-  after authenticating, so notices from the handshake or an earlier connection are not left set.
+- The qualifying-events characteristic is cleared once when the link becomes ready, so notices from the
+  handshake or an earlier connection are not left set.
 - A notice that arrives while a signed write is on the wire is still cleared, as soon as the write's
   reply, failure or deadline frees the wire. Before, its clear was skipped and never sent.
 

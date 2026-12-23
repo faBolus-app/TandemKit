@@ -68,10 +68,10 @@ exercisable signed write from a `gap`; nothing drives it automatically any more.
 `InitiateBolusRequest` names the request's bolus-type bits `FOOD1` (1), `CORRECTION` (2), `EXTENDED` (4)
 and `FOOD2` (8), after pumpX2's names. Upstream pumpX2 later renamed the bits of the history-log bolus
 record from a large capture, and that record may not share the request's meaning, so the request keeps its
-names. The bytes TandemKit sends match pumpX2's captures of Tandem's app (a carb bolus has mask 1, a dose in
-units mask 8). On a saline bench with a t:slim X2 at API 4.0, masks 8, 1 and 10 (a correction with a BG
-entry) were accepted and delivered. A carb bolus with a correction (mask 3) has only been seen from
-Tandem's app. faBolus tracks this as guess #4 in its `docs/UNVERIFIED-GUESSES.md`.
+names. The bytes TandemKit sends match pumpX2's captures (a carb bolus has mask 1, a dose in units mask 8).
+On a saline bench with a t:slim X2 at API 4.0, masks 8, 1 and 10 (a correction with a BG entry) were
+accepted and delivered. A carb bolus with a correction (mask 3) has only been seen in a capture. faBolus
+tracks this as guess #4 in its `docs/UNVERIFIED-GUESSES.md`.
 
 ## How the committed matrix is kept
 

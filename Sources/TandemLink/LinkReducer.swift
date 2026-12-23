@@ -163,7 +163,7 @@ private final class Step {
 
     /// Why the link won't connect to a `model` pump with these credentials, before a byte is sent: a model
     /// the release doesn't connect to, or a pairing scheme the model doesn't take (a Mobi has no legacy
-    /// pairing, so its app never sends a 16-character code).
+    /// pairing, so it never gets a 16-character code).
     func refusal(of credentials: PairingCredentials, for model: PumpModel) -> LinkFailure? {
         if !config.supportedModels.contains(model) { return .unsupportedModel(model) }
         if !config.policy(for: model).pairingSchemes.contains(credentials.scheme) {
@@ -413,7 +413,7 @@ private final class Step {
     }
 
     /// A cancel at the head of the queue goes out while the request ahead of it still waits for its reply,
-    /// in its own slot, as Tandem's Mobi app writes it. Only one such cancel is out at a time.
+    /// in its own slot. Only one such cancel is out at a time.
     func dispatchJumpingCancel() {
         guard policy.cancelJumpsQueue, state.connection?.jumpedInFlight == nil else { return }
         refuseQueuedThatBecameUnsendable()
@@ -478,8 +478,8 @@ private final class Step {
         }
         // The deadline runs from here. Waiting in the queue is bounded by whatever it waits on: the
         // request ahead (its own deadline), the settle window, the hold, or a subscription coming back,
-        // except the bit-19 pause on a pump whose policy honours it, which has no limit (as in Tandem's
-        // Mobi app): a caller that can't wait forever bounds the request itself and cancels it.
+        // except the bit-19 pause on a pump whose policy honours it, which has no limit: a caller that
+        // can't wait forever bounds the request itself and cancels it.
         startTimer(.request(pending.request.id), after: pending.request.deadline)
         transport(.write(message.characteristic, packets.map { $0.build() }))
     }
@@ -603,7 +603,7 @@ private final class Step {
     func discovered(_ id: UUID, _ name: String?, _ rssi: Int, _ manufacturerData: [UInt8]?) {
         switch state.phase {
         case .scanning(forPairing: true):
-            // Mobi ignores a weak sighting: a pump already listed keeps its last strong one.
+            // A weak sighting is ignored: a pump already listed keeps its last strong one.
             guard rssi > config.pairingRSSIFloor else { return }
             let previous = state.pairingCandidates[id]
             let listed = previous?.listedRSSI
@@ -625,8 +625,8 @@ private final class Step {
             if report {
                 emit(.discovered(peripheralID: id, name: known, model: pumpModel(advertisedName: known), rssi: rssi))
             }
-            // Mobi's pump timer stops only once the strongest pump in range takes a pairing; a pump found
-            // that doesn't leaves it running.
+            // The scan timer stops only once the strongest pump in range takes a pairing; a pump found that
+            // doesn't leaves it running.
             if !state.pairingTimerStopped,
                 let strongest = state.pairingCandidates.values.max(by: { $0.rssi < $1.rssi }),
                 strongest.registration == .acceptingConnections
@@ -777,9 +777,8 @@ private final class Step {
         dropped(reason, exempt: exempt, cancel: false)
     }
 
-    /// The connection is gone (or being cancelled). Every drop waits out a cooldown before the next
-    /// pending connect, a drop after the link held included, as t:connect waits after a connection
-    /// error:
+    /// The connection is gone (or being cancelled). Every drop waits out a cooldown before the next pending
+    /// connect, a drop after the link held included:
     /// - a drop the pump gave as its answer to an unsupported request waits the base and isn't counted;
     /// - a restored link that drops before it is set up again reconnects at once (pumpx2: a pump drops a
     ///   link that authenticates again on top of an authenticated one);
@@ -788,8 +787,9 @@ private final class Step {
         guard let connection = state.connection else { return }
         let restoredSetup = connection.adoptedFromRestore && connection.readyAt == nil
         if cancel { transport(.cancelConnection(connection.peripheralID)) }
-        // On a first JPAKE pairing, a drop during authentication is how the pump answers a wrong code, as
-        // Mobi reads it. One is retried, in case it was the radio; a second ends the pairing.
+        // On a first JPAKE pairing, a drop during authentication is taken as the pump's answer to a wrong
+        // code (not confirmed on a pump). One is retried, in case it was the radio; a second ends the
+        // pairing.
         if state.phase == .authenticating, case .jpake = state.target?.credentials {
             state.ladder.pairingDrops += 1
             if state.ladder.pairingDrops >= config.pairingDropsToFail {
@@ -826,8 +826,7 @@ private final class Step {
         coolDown(base: base, failuresBefore: state.ladder.flaps - 1)
     }
 
-    /// The base wait for a drop's error. Android's codes, which t:connect's bases are for, don't exist on
-    /// iOS; a supervision timeout is the one both name.
+    /// The base wait for a drop's error. A supervision timeout is the one drop with a base of its own.
     func cooldownBase(_ reason: DisconnectReason) -> Double {
         if case .linkLost(let error?) = reason, error.domain == "CBErrorDomain", error.code == 6 {
             return config.cooldownAfterTimeout
@@ -1002,16 +1001,16 @@ private final class Step {
         state.telemetry.becameReady(at: now)
         setPhase(.ready)
         emit(.ready(connection.identity))
-        // Notices that came during the handshake weren't cleared, and the pump may still hold bits from
-        // the last connection: t:connect clears once right after authenticating.
+        // Notices that came during the handshake weren't cleared, and the pump may still hold bits from the
+        // last connection, so clear once right after authenticating.
         clearQualifyingEvents()
         dispatch()
     }
 
-    /// Writes zero to the qualifying-events characteristic, as t:connect does after each notice it
-    /// handles. Never while a signed write is on the wire: the clear is owed then, and goes as soon as the
-    /// write's reply, failure or deadline frees it (`dispatch`), so a bit the pump keeps set until cleared
-    /// can't hide the next notice of its kind.
+    /// Writes zero to the qualifying-events characteristic, after each notice the link handles. Never while
+    /// a signed write is on the wire: the clear is owed then, and goes as soon as the write's reply,
+    /// failure or deadline frees it (`dispatch`), so a bit the pump keeps set until cleared can't hide the
+    /// next notice of its kind.
     func clearQualifyingEvents() {
         guard let connection = state.connection, state.phase == .ready,
             connection.present.contains(.qualifyingEvents)
@@ -1033,7 +1032,7 @@ private final class Step {
             let events = QualifyingEvent.decode(bytes)
             guard !events.isEmpty else { return }
             emit(.qualifyingEvents(events))
-            // Bit 19 pauses the queue until the next notice without it, as Tandem's Mobi app does.
+            // Bit 19 pauses the queue until the next notice without it.
             var resumed = false
             if policy.pausesOnBit19 {
                 let paused = events.contains(.pumpCommunicationsSuspended)
@@ -1197,8 +1196,8 @@ private final class Step {
         else { return false }
         let slack = config.signedReplyClockSlack
         if replyTime >= atSend - slack && replyTime <= clock.estimate(at: now) + slack { return true }
-        // A clock change answers from the clock it set: Tandem's Mobi app's capture has the reply's trailer
-        // time equal to the time it sent. So it is fresh from the time asked for, plus what has passed since.
+        // A clock change answers from the clock it set: a recorded capture has the reply's trailer time equal
+        // to the time it sent. So it is fresh from the time asked for, plus what has passed since.
         guard let change = inFlight.message as? ChangeTimeDateRequest else { return false }
         let asked = Double(change.tandemEpochTime)
         return replyTime >= asked - slack && replyTime <= asked + (clock.estimate(at: now) - atSend) + slack

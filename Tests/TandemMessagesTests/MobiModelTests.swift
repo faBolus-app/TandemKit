@@ -22,8 +22,8 @@ import Testing
         #expect(PumpModel(modelNumber: 1_004_001) == nil)
     }
 
-    /// API 3.11 (pumpX2's `MOBI_API_V3_11`, Mobi 7.9.2.0) sits inside Tandem's Mobi window, 3.8 up to
-    /// below 4.0, compared as numbers, not as text.
+    /// API 3.11 (pumpX2's `MOBI_API_V3_11`, Mobi 7.9.2.0) sits inside the Mobi's window, 3.8 up to below
+    /// 4.0, compared as numbers, not as text.
     @Test func api3_11IsInsideTheMobiWindow() {
         #expect(ApiVersion.mobi_v3_11 == ApiVersion(major: 3, minor: 11))
         #expect(ApiVersion.mobi_v3_8 < .mobi_v3_11 && ApiVersion.mobi_v3_11 < .v4)
@@ -109,7 +109,7 @@ import Testing
         #expect(SoftwareInfoReply(common, model: .tslim) == nil)
     }
 
-    /// The t:slim's layout, built by pumpX2's eight-argument constructor (59 bytes, what t:connect reads).
+    /// The t:slim's layout, built by pumpX2's eight-argument constructor (59 bytes).
     @Test func tslimSoftwareInfoDecodesByTheTslimLayout() throws {
         let packets = try OracleRunner.encode(
             txId: 5, messageName: "CommonSoftwareInfoResponse",
@@ -138,9 +138,10 @@ import Testing
         #expect(SoftwareInfoReply(short, model: .tslim) == nil)
     }
 
-    // MARK: Tandem's Mobi app's numbering
+    // MARK: Numbering that differs from pumpX2's
 
-    /// SetModes 0, 5 and 6 are Tandem's Mobi app's (stop all, eating soon on and off); 1 to 4 stay as before.
+    /// SetModes 0, 5 and 6 are stop all, eating soon on and eating soon off (not confirmed on a pump); 1 to 4
+    /// stay as before.
     @Test func setModesFollowsTheMobiAppsNumbering() {
         #expect(SetModesRequest.ModeCommand.stopAll.bitmap == 0)
         #expect(SetModesRequest.ModeCommand.eatingSoonOn.bitmap == 5)
@@ -195,7 +196,7 @@ import Testing
         #expect(isValidIDPName("Café") && isValidIDPName(""))
     }
 
-    /// ActiveAAM's request carries the one byte naming the alert kind, as Tandem's Mobi app sends it.
+    /// ActiveAAM's request carries the one byte naming the alert kind.
     @Test func activeAamCarriesItsType() {
         #expect(ActiveAamBitsRequest(aamType: .reminder).cargo == [0])
         #expect(ActiveAamBitsRequest(aamType: .malfunction).cargo == [4])
@@ -216,9 +217,9 @@ import Testing
         #expect(!SetDexcomG7PairingCodeResponse(cargo: [0]).accepted)
     }
 
-    /// Op 116 means the saved G7 code to pumpX2 and the snooze settings to Tandem's Mobi app. Its tags still
-    /// allow every pump, so a pump whose model isn't known gets it as before; the link refuses it to a Mobi
-    /// (`ModelLinkPolicy.mobi.refused`, tested in the link's tests).
+    /// Op 116 means the saved G7 code to pumpX2, and is taken as the snooze settings on a Mobi. Its tags
+    /// still allow every pump, so a pump whose model isn't known gets it as before; the link refuses it to a
+    /// Mobi (`ModelLinkPolicy.mobi.refused`, tested in the link's tests).
     @Test func op116StaysUntaggedByModel() {
         #expect(GetSavedG7PairingCodeRequest.props.supportedDevices == nil)
     }

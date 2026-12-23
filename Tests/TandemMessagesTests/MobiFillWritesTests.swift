@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import TandemMessages
 
-/// The writes Tandem's Mobi app sends in its cartridge and tubing-fill flow beyond the management writes:
-/// PrimeTubingSuspend, and the acknowledgements of the prime-limit and incomplete-fill-tubing alerts.
+/// The writes for a cartridge change and tubing fill beyond the management writes: PrimeTubingSuspend, and
+/// the acknowledgements of the prime-limit and incomplete-fill-tubing alerts.
 @Suite struct MobiFillWritesTests {
     /// PrimeTubingSuspend: empty cargo, signed, a Mobi-only untested write that needs a `.delivery` grant.
     @Test func primeTubingSuspendIsAnUntestedDeliveryWriteForAMobi() {
@@ -32,7 +32,7 @@ import Testing
         }
     }
 
-    /// LoadStatus says when Tandem's app sends PrimeTubingSuspend: a tubing fill under way and not suspended.
+    /// LoadStatus says when to send PrimeTubingSuspend: a tubing fill under way and not suspended.
     @Test func loadStatusSaysWhenToSuspendTheFill() {
         for status in [0, 1, 2, 3, 6] {
             #expect(LoadStatusResponse(cargo: [1, 2, UInt8(status)]).needsPrimeTubingSuspend, "status \(status)")

@@ -58,15 +58,15 @@ public enum BenchSignature {
 }
 
 /// Why the pump changed a bolus permission (BolusPermissionChangeReason, op 168/169), read when notice bit 31
-/// comes. The names are the reason ordinals Tandem's Mobi app reads; nothing on record says a t:slim uses
-/// the same ones.
+/// comes. The names of the reasons 0 to 6 are not confirmed on a pump, and nothing on record says a t:slim
+/// uses the same ones.
 public enum BenchPermissionChange {
     static let names = [
         "GRANTED", "RELEASED", "REVOKED_PRIORITY", "TIMEOUT", "SETTINGS_CHANGED", "PUMP_SUSPEND", "INVALID_REQUEST"
     ]
 
     public static func reasonName(_ id: Int) -> String {
-        names.indices.contains(id) ? names[id] : "not one of the reasons 0 to 6 Tandem's Mobi app names"
+        names.indices.contains(id) ? names[id] : "not one of the named reasons 0 to 6"
     }
 
     public static func line(_ r: BolusPermissionChangeReasonResponse) -> String {

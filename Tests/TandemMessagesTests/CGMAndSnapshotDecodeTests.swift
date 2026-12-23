@@ -161,7 +161,7 @@ import Testing
         #expect(PumpFeaturesV2Response(cargo: [0, 1] + bit28.dropFirst()).blePumpControlSupported == nil)
     }
 
-    /// CGM status B goes to a t:slim, as t:connect asks for it, with the time left at byte 14.
+    /// CGM status B goes to a t:slim, with the time left at byte 14.
     @Test func cgmStatusBGoesToATslimWithItsTimeLeft() {
         #expect(CgmStatusV2Request.props.supportedDevices == nil)
         #expect(CgmStatusV2Request.props.isSupported(onModel: .tslim, apiVersion: ApiVersion(major: 4, minor: 0)))
@@ -188,8 +188,7 @@ import Testing
         #expect(CGMSessionState(id: 7) == .unknown(7))
     }
 
-    /// Status C is status B's 20 bytes, then the sensor's warm-up and the warm-up left (uint16 each), as
-    /// t:connect's `CGMStatusResponseC` reads them.
+    /// Status C is status B's 20 bytes, then the sensor's warm-up and the warm-up left (uint16 each).
     @Test func cgmStatusCAddsTheWarmUpToStatusB() {
         var cargo = [UInt8](repeating: 0, count: 24)
         cargo[0] = 1

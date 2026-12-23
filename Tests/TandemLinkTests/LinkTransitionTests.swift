@@ -360,8 +360,8 @@ import TandemMessages
         #expect(h.state.target?.credentials == .jpakeResume(derivedSecret: [9, 9]))
     }
 
-    /// On a first JPAKE pairing, the pump answering a wrong code by dropping the link (as Mobi reads it): one
-    /// drop is retried, a second ends the pairing, and nothing reconnects after it.
+    /// On a first JPAKE pairing, a drop is taken as the pump's answer to a wrong code (not confirmed on a
+    /// pump): one drop is retried, a second ends the pairing, and nothing reconnects after it.
     @Test func aFirstJpakePairingThatDropsTwiceEndsAsPairingDropped() {
         var h = LinkHarness()
         h.apply(.power(.poweredOn))

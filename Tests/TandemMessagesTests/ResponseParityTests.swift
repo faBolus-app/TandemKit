@@ -315,8 +315,7 @@ import Testing
         #expect(msg.remainingWarmupDurationSeconds == 65535)
     }
 
-    /// Byte 18 in t:connect's `CGMType` numbering; pumpX2 encodes any id, and calls 4 UNKNOWN where
-    /// t:connect names it Libre 3.
+    /// Byte 18's numbering; pumpX2 encodes any id, and calls 4 UNKNOWN where this library names it Libre 3.
     static let sensorTypes: [(id: Int, type: CGMSensorType)] = [
         (0, .notApplicable), (1, .dexcomG6), (2, .libre2), (3, .dexcomG7), (4, .libre3), (5, .unknown(5)),
         (255, .unknown(255))
@@ -443,7 +442,7 @@ import Testing
         #expect(try #require(try parse(stop, on: .control).message as? StopDexcomCGMSensorSessionResponse).accepted)
         let sensor = try OracleRunner.encode(txId: 37, messageName: "SetSensorTypeResponse", json: "[0, 1]").packets
         let sm = try #require(try parse(sensor, on: .control).message as? SetSensorTypeResponse)
-        // Byte 1 is Tandem's status acknowledgement: 1 is a session active, so the change wasn't made.
+        // Byte 1 is the status acknowledgement: 1 is a session active, so the change wasn't made.
         #expect(sm.status == 0 && sm.statusAcknowledgement == 1 && !sm.accepted)
         let g7 = try OracleRunner.encode(txId: 38, messageName: "SetDexcomG7PairingCodeResponse", json: "[0]").packets
         #expect(try #require(try parse(g7, on: .control).message as? SetDexcomG7PairingCodeResponse).accepted)

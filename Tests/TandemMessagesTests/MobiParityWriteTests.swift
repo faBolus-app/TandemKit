@@ -2,16 +2,16 @@ import Foundation
 import Testing
 @testable import TandemMessages
 
-/// The settings writes Tandem's Mobi app sends from its screens. Those a real Mobi is on record accepting are
-/// checked against pumpX2's captures of the app sending them (MIT); the rest against the layout the app's
-/// readable cargo class builds. Every one is checked against the oracle below.
+/// The Mobi's settings writes. Those a real Mobi is on record accepting are checked against pumpX2's captures
+/// of them (MIT); the rest against the expected layout, which no record of a real Mobi confirms. Every one is
+/// checked against the oracle below.
 @Suite struct MobiParityWriteTests {
     private func frame(_ packets: [String]) throws -> [UInt8] {
         try packets.flatMap { Array(try Hex.decode($0).dropFirst(2)) }
     }
 
     /// Ours at the capture's txId and stamp against the capture: the same frame up to the HMAC and CRC, and the
-    /// same packet headers when split as Tandem's app splits a write (18-byte chunks).
+    /// same packet headers when split as in the capture (18-byte chunks).
     private func expectMatchesCapture(
         _ message: some Message, _ captured: [String], sourceLocation: SourceLocation = #_sourceLocation
     ) throws {
@@ -32,7 +32,7 @@ import Testing
         #expect(Array(capturedFrame[3..<(3 + cargoLength)]) == message.cargo, sourceLocation: sourceLocation)
     }
 
-    // MARK: Recorded: pumpX2's captures of Tandem's Mobi app
+    // MARK: Recorded: pumpX2's captures
 
     @Test func tempRateMatchesTheCaptures() throws {
         try expectMatchesCapture(
@@ -134,14 +134,13 @@ import Testing
             ["0282e482210000000000000002b68abd68206095", "0182305a4bf21a40e5554d391ed6f3eaa0d63126", "00829bd3"])
     }
 
-    // MARK: Untested: the layout Tandem's readable cargo class builds
+    // MARK: Untested: the expected layout
 
-    /// Each against its `…RequestCargo` (readable Java): one-byte booleans and enums, u16 and u32 LE, one-byte
-    /// bitmasks.
+    /// The expected layout of each: one-byte booleans and enums, u16 and u32 LE, one-byte bitmasks.
     @Test func unrecordedWritesFollowTandemsCargoClasses() {
         // SetLowInsulinAlert: the threshold as one byte (`Short_ExtKt.toByteArray`).
         #expect(SetLowInsulinAlertRequest(insulinThreshold: 20)?.cargo == [20])
-        // SetAutoOffAlert: enabled, u16 duration in hours, bitmask 0x03, as the app sends it.
+        // SetAutoOffAlert: enabled, u16 duration in hours, bitmask 0x03.
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 12)?.cargo == [1, 12, 0, 3])
         #expect(SetAutoOffAlertRequest(enableAutoOff: true, autoOffDuration: 24, bitmask: 3)?.cargo == [1, 24, 0, 3])
         // SetSiteChangeReminder: enabled, day count, u32 minutes since midnight, bitmask.
@@ -193,7 +192,7 @@ import Testing
                 enabled: true, increment: .insulinUnits, unitsIncrementMilliunits: units,
                 carbsIncrementMilligrams: carbs, changeBitmask: mask)
         }
-        // Only the steps Tandem's app offers: 0.5, 1, 2 or 5 U, and 2, 5, 10 or 15 g.
+        // Only the steps allowed: 0.5, 1, 2 or 5 U, and 2, 5, 10 or 15 g.
         #expect(quick(70000, 2000) == nil && quick(10000, 2000) == nil && quick(0, 2000) == nil)
         #expect(quick(750, 2000) == nil && quick(500, 1000) == nil && quick(500, 20000) == nil)
         #expect(quick(500, 2000, mask: 256) == nil)
@@ -214,8 +213,8 @@ import Testing
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 4) == nil)
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 25) == nil)
         #expect(SetAutoOffAlertRequest(enabled: true, hours: 5) != nil)
-        // Control-IQ: a field the mask names is held to the app's range; one it doesn't name may also be 0
-        // (not set), but nothing else outside that range.
+        // Control-IQ: a field the mask names is held to its range; one it doesn't name may also be 0 (not
+        // set), but nothing else outside that range.
         #expect(
             ChangeControlIQSettingsRequest(
                 enabled: true, weightLbs: 150, totalDailyInsulinUnits: 0, changeMask: .weight)?
@@ -259,7 +258,7 @@ import Testing
         #expect(ciq(150, 300) == nil && ciq(70000, 40) == nil && ciq(19, 40) == nil && ciq(441, 40) == nil)
         #expect(ciq(150, 4) == nil && ciq(200, 40, .kilograms) == nil)
         #expect(ciq(440, 200) != nil && ciq(20, 5) != nil && ciq(199, 40, .kilograms) != nil)
-        // Each field past its width, or an enum past Tandem's values.
+        // Each field past its width, or an enum past its values.
         #expect(SetLowInsulinAlertRequest(insulinThreshold: 256) == nil)
         #expect(SetPumpAlertSnoozeRequest(snoozeEnabled: true, snoozeDurationMins: 256) == nil)
         #expect(CgmOutOfRangeAlertRequest(enable: true, alertDelay: 300, bitmask: 3) == nil)

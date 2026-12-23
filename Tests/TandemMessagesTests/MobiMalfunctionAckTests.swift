@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import TandemMessages
 
-/// A Mobi's malfunction acknowledgement: DismissNotification with kind 4, as Tandem's Mobi app builds it
-/// (`AcknowledgeAAMRequestCargo`, readable Java), for the malfunction HighestAAM names.
+/// A Mobi's malfunction acknowledgement: DismissNotification with kind 4, for the malfunction HighestAAM
+/// names.
 @Suite struct MobiMalfunctionAckTests {
     private func frame(_ hex: String) throws -> [UInt8] { Array(try Hex.decode(hex).dropFirst(2)) }
 

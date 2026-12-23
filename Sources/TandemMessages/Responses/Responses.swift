@@ -57,16 +57,15 @@ public struct ControlIQInfoV2Response: ResponseMessage {
     public private(set) var controlStateType = 0
     public private(set) var exerciseChoice = 0
     public private(set) var exerciseTimeRemainingSeconds: UInt32 = 0
-    /// The Control-IQ settings Tandem's Mobi app shows and edits (its `ControlIqInfoB`, readable Java; pumpX2
-    /// reads the same bytes): the weight (u16) in `weightUnitRaw` (the ordinal of Tandem's `WeightUnit`: 0 not
-    /// set, 1 pounds, 2 kilograms, 3 unknown; as `ChangeControlIQSettingsRequest.WeightUnit`), and the total daily
-    /// insulin in whole units. The app's Control-IQ screen takes a weight or total of 0 as not set.
+    /// The Control-IQ settings, from the bytes pumpX2 reads: the weight (u16) in `weightUnitRaw` (0 not set, 1
+    /// pounds, 2 kilograms, 3 unknown; as `ChangeControlIQSettingsRequest.WeightUnit`), and the total daily
+    /// insulin in whole units. A weight or total of 0 is taken as not set.
     public private(set) var weight = 0
     public private(set) var weightUnitRaw = 0
     public private(set) var totalDailyInsulinUnits = 0
-    /// Bytes 6 to 8, as Tandem's app names them: the previous user mode (as `currentUserModeType`), the last
-    /// user-mode request (`SetModesRequest.ModeCommand`'s numbers), and the suggested delivery status (0 normal,
-    /// 1 increase, 2 decrease, 3 hypo light). pumpX2 leaves them unnamed.
+    /// Bytes 6 to 8: the previous user mode (as `currentUserModeType`), the last user-mode request
+    /// (`SetModesRequest.ModeCommand`'s numbers), and the suggested delivery status (0 normal, 1 increase, 2
+    /// decrease, 3 hypo light). pumpX2 leaves them unnamed, and these meanings are not confirmed on a pump.
     public private(set) var previousUserModeType = 0
     public private(set) var lastUserModeRequest = 0
     public private(set) var suggestedDeliveryStatus = 0
@@ -167,9 +166,9 @@ public struct SetTempRateResponse: ResponseMessage {
     /// 1 (refused) until a reply says otherwise: a reply built empty never reads as accepted.
     public private(set) var status = 1
     public private(set) var tempRateId = 0
-    /// Byte 3, Tandem's Mobi app's `TemporaryBasalType`: 0 successfully set, 1 a request parameter invalid,
-    /// 2 invalid pump state, 3 a temp rate already active (`TemporaryBasalCargo`, readable Java). The app looks
-    /// only at the ACK; -1 for a short reply. pumpX2's captured success reads 0.
+    /// Byte 3: 0 successfully set, 1 a request parameter invalid, 2 invalid pump state, 3 a temp rate already
+    /// active; -1 for a short reply. pumpX2's captured success reads 0; the other values are not confirmed on a
+    /// pump.
     public private(set) var temporaryBasalType = -1
     public init() { cargo = [] }
     public init(cargo raw: [UInt8]) {
@@ -606,21 +605,22 @@ public struct SetSensorTypeResponse: ResponseMessage {
         statusAcknowledgement = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = SetSensorTypeResponse(cargo: raw) }
-    /// Status 0 and byte 1 0. Tandem's Mobi app reads byte 1 as a status acknowledgement: 0 success, 1 session
-    /// active, 2 invalid type, 3 malfunction, 4 missing support package, 5 invalid screen state.
+    /// Status 0 and byte 1 0. Byte 1 is taken as a status acknowledgement: 0 success, 1 session active, 2
+    /// invalid type, 3 malfunction, 4 missing support package, 5 invalid screen state (not confirmed on a
+    /// pump).
     public var accepted: Bool { status == 0 && statusAcknowledgement == 0 }
 }
 
-/// Ack for set-G7-pairing-code (signed CONTROL). `SetDexcomG7PairingCodeResponse` (op 0xFD, 2B). Byte 0 is
-/// the status, as pumpX2 reads it. Byte 1, which pumpX2 builds as 0 and doesn't read, is the G7 pairing status
-/// in Tandem's Mobi app (its JoinG7 reply): 0 success, 3 invalid pairing code. A status of 0 alone isn't taken
-/// as an accepted code, so a reply naming an invalid code is never read as accepted. That byte's meaning is the
-/// app's code, unverified on a pump; the captures of a Mobi taking a code show both bytes 0.
+/// Ack for set-G7-pairing-code (signed CONTROL). `SetDexcomG7PairingCodeResponse` (op 0xFD, 2B). Byte 0 is the
+/// status, as pumpX2 reads it. Byte 1, which pumpX2 builds as 0 and doesn't read, is taken as the G7 pairing
+/// status: 0 success, 3 invalid pairing code. A status of 0 alone isn't taken as an accepted code, so a reply
+/// naming an invalid code is never read as accepted. That byte's meaning is unverified on a pump; the captures
+/// of a Mobi taking a code show both bytes 0.
 public struct SetDexcomG7PairingCodeResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 0xFD, size: 2, signed: true, type: .response, characteristic: .control)
 
-    /// Byte 1, by Tandem's Mobi app's numbering. Only the values it names in its code are named here.
+    /// Byte 1. Only the values with a known meaning are named here.
     public enum PairingStatus: Sendable, Equatable {
         case success
         case invalidPairingCode
@@ -804,11 +804,11 @@ public struct ExtendedBolusStatusV2Response: ResponseMessage {
 
 /// The CGM session's state, byte 0 of `CGMStatusResponse` and `CgmStatusV2Response`. The ids are pumpX2's
 /// `CGMStatusResponse.SessionState` (SESSION_STOPPED 0, SESSION_START_PENDING 1, SESSION_ACTIVE 2,
-/// SESSION_STOP_PENDING 3), which t:connect's `SessionStateEnum` matches; `CgmStatusV2Response.SessionState`
-/// numbers 0 to 3 the same way. Any other id is `unknown(id)`, never a guess.
+/// SESSION_STOP_PENDING 3); `CgmStatusV2Response.SessionState` numbers 0 to 3 the same way. Any other id is
+/// `unknown(id)`, never a guess.
 ///
-/// Start pending is not active: t:connect's Control-IQ display counts both as a session, so an app that
-/// needs to tell them apart reads this, not `sessionActive`.
+/// Start pending is not active: an app that needs to tell them apart, or counts both as a session, reads
+/// this, not `sessionActive`.
 public enum CGMSessionState: Sendable, Hashable {
     case stopped
     case startPending
@@ -900,20 +900,21 @@ public struct CgmStatusV2Response: ResponseMessage {
     public var sessionState: CGMSessionState { CGMSessionState(id: sessionStateId) }
     /// True only for SESSION_ACTIVE (2). Start pending (1) is false; read `sessionState` for it.
     public var sessionActive: Bool { sessionState == .active }
-    /// Byte 18 as t:connect names it.
+    /// Byte 18, named.
     public var sensorType: CGMSensorType { CGMSensorType(id: cgmSensorTypeId) }
 }
 
 /// The CGM the pump runs a session with, byte 18 of `CgmStatusV2Response` and `CGMStatusCResponse`. The ids
-/// are t:connect's `CGMType` (0 not applicable, 1 Dexcom G6, 2 FreeStyle Libre 2, 3 Dexcom G7, 4 FreeStyle
-/// Libre 3). pumpX2's `CgmSensorType` agrees on 0 to 3 and calls 4 UNKNOWN. Any other id is `unknown(id)`.
+/// are 0 not applicable, 1 Dexcom G6, 2 FreeStyle Libre 2, 3 Dexcom G7 and 4 FreeStyle Libre 3. pumpX2's
+/// `CgmSensorType` agrees on 0 to 3 and calls 4 UNKNOWN, so 4 is not confirmed on a pump. Any other id is
+/// `unknown(id)`.
 public enum CGMSensorType: Sendable, Hashable {
     case notApplicable
     case dexcomG6
     case libre2
     case dexcomG7
     case libre3
-    /// An id neither app lists. Build values with `init(id:)`: `.unknown(3)` written by hand has id 3 but
+    /// An id not listed above. Build values with `init(id:)`: `.unknown(3)` written by hand has id 3 but
     /// isn't equal to `.dexcomG7`.
     case unknown(Int)
 
@@ -942,9 +943,8 @@ public enum CGMSensorType: Sendable, Hashable {
 }
 
 /// CGM session status, form C: form B's 20 bytes with the sensor warm-up appended.
-/// `response/currentStatus/CGMStatusCResponse` (op 205, 24B), t:connect's `CGMStatusResponseC`. Form B's
-/// fields at form B's offsets, then sensorWarmupDurationSeconds uint16@20 and
-/// remainingWarmupDurationSeconds uint16@22.
+/// `response/currentStatus/CGMStatusCResponse` (op 205, 24B). Form B's fields at form B's offsets, then
+/// sensorWarmupDurationSeconds uint16@20 and remainingWarmupDurationSeconds uint16@22.
 public struct CGMStatusCResponse: ResponseMessage {
     public static let props = MessageProps(opCode: 205, size: 24, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
@@ -978,7 +978,7 @@ public struct CGMStatusCResponse: ResponseMessage {
     public var sessionState: CGMSessionState { CGMSessionState(id: sessionStateId) }
     /// True only for SESSION_ACTIVE (2). Start pending (1) is false; read `sessionState` for it.
     public var sessionActive: Bool { sessionState == .active }
-    /// Byte 18 as t:connect names it.
+    /// Byte 18, named.
     public var sensorType: CGMSensorType { CGMSensorType(id: cgmSensorTypeId) }
 }
 
@@ -997,8 +997,8 @@ public struct CGMHardwareInfoResponse: ResponseMessage {
         lastByte = Int(raw[16])
     }
     public mutating func parse(_ raw: [UInt8]) { self = CGMHardwareInfoResponse(cargo: raw) }
-    /// Byte 16, the CGM alerts' sound profile as Tandem's Mobi app names it (`annunciationProfile`: 0 vibrate,
-    /// 1 soft, 2 normal, 3 hypo-repeat). Nil for a reply too short to hold it, rather than a valid-looking 0.
+    /// Byte 16, the CGM alerts' sound profile: 0 vibrate, 1 soft, 2 normal, 3 hypo-repeat (not confirmed on a
+    /// pump). Nil for a reply too short to hold it, rather than a valid-looking 0.
     public var cgmAnnunciationProfile: Int? { cargo.count >= Self.props.size ? lastByte : nil }
 }
 
@@ -1130,15 +1130,15 @@ public struct LoadStatusResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = LoadStatusResponse(cargo: raw) }
     public var isLoadingActive: Bool { isLoadingActiveId != 0 }
 
-    /// Byte 1's PRIME_TUBING and byte 2's SUSPENDED, in Tandem's Mobi app's `LoadState` and
-    /// `PrimeTubingStatus` (readable Java; byte 2 is read only while byte 1 is PRIME_TUBING).
+    /// Byte 1's PRIME_TUBING and byte 2's SUSPENDED (byte 2 means something only while byte 1 is
+    /// PRIME_TUBING). Not confirmed on a pump.
     public static let primeTubingLoadState = 2
     public static let primeTubingSuspendedStatus = 4
 
-    /// Whether Tandem's Mobi app would send PrimeTubingSuspend before ChangeCartridge: a tubing fill is under
-    /// way (PRIME_TUBING) and not already suspended. Its load sequence then sends PrimeTubingSuspend,
-    /// SuspendPumping and ChangeCartridge; with the fill suspended, SuspendPumping and ChangeCartridge; with no
-    /// fill, ChangeCartridge alone. False for a short reply.
+    /// Whether PrimeTubingSuspend should go before ChangeCartridge: a tubing fill is under way (PRIME_TUBING)
+    /// and not already suspended. The order is then PrimeTubingSuspend, SuspendPumping and ChangeCartridge;
+    /// with the fill suspended, SuspendPumping and ChangeCartridge; with no fill, ChangeCartridge alone. False
+    /// for a short reply.
     public var needsPrimeTubingSuspend: Bool {
         cargo.count >= Self.props.size && loadStateId == Self.primeTubingLoadState
             && primeStatusId != Self.primeTubingSuspendedStatus
@@ -1187,13 +1187,12 @@ public struct ProfileStatusResponse: ResponseMessage {
 /// byte-4 offset by construction. The capture-based `ResponseDirectTests.currentActiveIdpValuesCaptureTargetBgAtByte4`
 /// is the substitute ground truth; the oracle-derived parity vectors defer targetBg to that test.
 ///
-/// Unverified against a pump capture: the byte-4 offset is confirmed only on the primary pinned
-/// pump (`t:slim X2 · Control-IQ+ 7.10.2`). Tandem's Mobi app appears to read targetBg
-/// at byte 5 (unverified), and the wire layout may differ by t:slim SOFTWARE VERSION as well as by pump family
-/// (t:slim vs Mobi). Byte-4 trust is GATED — not asserted — until confirmed live per (pump family,
-/// firmware version) (faBolus docs/UNVERIFIED-GUESSES.md #7); if a genuine byte-5 variant is
-/// captured, decoding must become variant-aware keyed on (pump family, firmware version). Nothing may
-/// rely on it for dosing until then.
+/// Unverified against a pump capture: the byte-4 offset is confirmed only on the primary pinned pump (`t:slim
+/// X2 · Control-IQ+ 7.10.2`). On a Mobi, targetBg may be at byte 5 (unverified), and the wire layout may
+/// differ by t:slim SOFTWARE VERSION as well as by pump family (t:slim vs Mobi). Byte-4 trust is GATED — not
+/// asserted — until confirmed live per (pump family, firmware version) (faBolus docs/UNVERIFIED-GUESSES.md
+/// #7); if a genuine byte-5 variant is captured, decoding must become variant-aware keyed on (pump family,
+/// firmware version). Nothing may rely on it for dosing until then.
 public struct CurrentActiveIdpValuesResponse: ResponseMessage {
     public static let props = MessageProps(opCode: 0x97, size: 10, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
@@ -1409,9 +1408,8 @@ public struct TempRateStatusResponse: ResponseMessage {
     public var cargo: [UInt8]
     public private(set) var active = false
     public private(set) var tempRateId = 0
-    /// The temp rate's percent of the profile's basal, unsigned, at byte 3: pumpX2's `percentage`, Tandem's
-    /// Mobi app's `TempRateStatusB.percentage` (readable Kotlin, `readUint16(b[3])` of the one byte), and
-    /// what jwoglom's driver matches a running temp by on real Mobis. No capture of this reply is on record.
+    /// The temp rate's percent of the profile's basal, unsigned, at byte 3: pumpX2's `percentage`, and what
+    /// jwoglom's driver matches a running temp by on real Mobis. No capture of this reply is on record.
     public private(set) var percentage = 0
     public private(set) var startTimeRaw: UInt32 = 0
     public private(set) var secondsSincePumpReset: UInt32 = 0
@@ -1522,8 +1520,8 @@ public struct InsulinStatusResponse: ResponseMessage {
     }
     public mutating func parse(_ raw: [UInt8]) { self = InsulinStatusResponse(cargo: raw) }
 
-    /// The cartridge's fill estimate: normal, "plus" (more than the gauge shows), low or empty. The values are
-    /// the ones Tandem's Mobi app reads from this byte; which a t:slim sends when is unverified.
+    /// The cartridge's fill estimate: normal, "plus" (more than the gauge shows), low or empty. Which value a
+    /// pump sends when is unverified.
     public enum FillStatus: Int, Sendable, CaseIterable {
         case normal = 0, plus = 1, low = 2, empty = 3
     }
@@ -1678,7 +1676,7 @@ public struct TimeSinceResetResponse: ResponseMessage {
         pumpTimeSinceReset = Bytes.readUint32(raw, 4)
     }
     public mutating func parse(_ raw: [UInt8]) { self = TimeSinceResetResponse(cargo: raw) }
-    /// The timestamp to embed when signing (matches the Android app, which uses currentTime).
+    /// The timestamp to embed when signing (currentTime, as pumpX2 uses).
     public var signingTimestamp: UInt32 { currentTime }
 }
 
@@ -1738,7 +1736,7 @@ public struct LastBolusStatusV2Response: ResponseMessage {
 }
 
 /// Why a bolus ended, as the last-bolus replies report it (LastBolusStatusV2 byte 13, LastBolusStatusV3
-/// bytes 14 and 38). The values are the ones Tandem's apps name; which a t:slim sends when is unverified.
+/// bytes 14 and 38). Which value a pump sends when is unverified.
 public enum BolusEndReason: Int, Sendable, CaseIterable {
     case userAbort = 0, alarm = 1, malfunction = 2, completed = 3, autoSuspend = 6, other = 255
 }
@@ -1798,8 +1796,8 @@ public struct BolusCalcDataSnapshotResponse: ResponseMessage {
     public private(set) var isAutopopAllowed: Bool = false
     /// Byte 26: when the pump took `glucoseReading`, pump time (seconds since 2008-01-01). Byte 30: the same
     /// moment as seconds since the pump's reset. Byte 34: the reading's status, with
-    /// `CurrentEGVGuiDataResponse`'s ids. pumpX2 leaves bytes 26 to 36 undecoded; these offsets are the ones
-    /// Tandem's Mobi app reads, and are unverified on a t:slim.
+    /// `CurrentEGVGuiDataResponse`'s ids. pumpX2 leaves bytes 26 to 36 undecoded; these offsets are
+    /// unverified on a t:slim, and not confirmed on a Mobi.
     public private(set) var readingTimestamp: UInt32 = 0
     public private(set) var readingSecondsSincePumpReset: UInt32 = 0
     public private(set) var readingStatusId: Int = 0
@@ -1978,9 +1976,8 @@ public struct CgmRiseFallAlertResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = CgmRiseFallAlertResponse(cargo: raw) }
 }
 
-/// Control response. Ported from ChangeControlIQSettingsResponse.java. Byte 0 is the ACK; bytes 1-2 a u16 mask
-/// of why Control-IQ can't be enabled, as Tandem's Mobi app reads it (`ControlIqEnableBitmask`, readable Java).
-/// pumpX2 decodes only the status.
+/// Control response. Ported from ChangeControlIQSettingsResponse.java. Byte 0 is the ACK; bytes 1-2 taken as a
+/// u16 mask of why Control-IQ can't be enabled (not confirmed on a pump). pumpX2 decodes only the status.
 public struct ChangeControlIQSettingsResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 203, size: 3, signed: true, type: .response, characteristic: .control)
@@ -2016,19 +2013,17 @@ public struct ChangeControlIQSettingsResponse: ResponseMessage {
     public var accepted: Bool { status == 0 && refusal.isEmpty }
 }
 
-/// The IDP write replies' byte 1 (Tandem's `SetIDPGenericStatusType`).
+/// The IDP write replies' byte 1.
 public enum IDPStatusType {
     public static let invalidOperation = 0
     public static let dataNotInRange = 1
     public static let success = 2
 }
 
-/// Control response. Ported from CreateIDPResponse.java.
-/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
-/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
-/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
-/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
-/// caller checks `accepted`, not `status` alone.
+/// Control response. Ported from CreateIDPResponse.java. Byte 0 is the ACK (0) or NACK, byte 1 a status type:
+/// 0 invalid operation, 1 data not in range, 2 command successful. The write counts as done only when byte 0
+/// is ACK and byte 1 is 2. pumpX2's captured replies all read `00 02`; the other types are not confirmed on a
+/// pump. A caller checks `accepted`, not `status` alone.
 public struct CreateIDPResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 231, size: 2, signed: true, type: .response, characteristic: .control, modifiesInsulinDelivery: true)
@@ -2036,7 +2031,8 @@ public struct CreateIDPResponse: ResponseMessage {
     public private(set) var status: Int = 1
     /// Byte 1, the status type (2 is success).
     public private(set) var statusType: Int = -1
-    /// pumpX2 calls byte 1 the new id, but it is the status type; the reply carries no id (Tandem's app finds the new profile by reading the list).
+    /// pumpX2 calls byte 1 the new id, but it is the status type; the reply carries no id, so read the list to find
+    /// the new profile.
     @available(*, deprecated, message: "byte 1 is the status type, not an id or a count; use statusType or accepted")
     public var newIdpId: Int { statusType }
     public init() { cargo = [] }
@@ -2048,16 +2044,14 @@ public struct CreateIDPResponse: ResponseMessage {
         statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = CreateIDPResponse(cargo: raw) }
-    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    /// ACK with status type 2.
     public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
-/// Control response. Ported from DeleteIDPResponse.java.
-/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
-/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
-/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
-/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
-/// caller checks `accepted`, not `status` alone.
+/// Control response. Ported from DeleteIDPResponse.java. Byte 0 is the ACK (0) or NACK, byte 1 a status type:
+/// 0 invalid operation, 1 data not in range, 2 command successful. The write counts as done only when byte 0
+/// is ACK and byte 1 is 2. pumpX2's captured replies all read `00 02`; the other types are not confirmed on a
+/// pump. A caller checks `accepted`, not `status` alone.
 public struct DeleteIDPResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 175, size: 2, signed: true, type: .response, characteristic: .control, modifiesInsulinDelivery: true)
@@ -2077,7 +2071,7 @@ public struct DeleteIDPResponse: ResponseMessage {
         statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = DeleteIDPResponse(cargo: raw) }
-    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    /// ACK with status type 2.
     public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
@@ -2120,12 +2114,10 @@ public struct FactoryResetResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = FactoryResetResponse(cargo: raw) }
 }
 
-/// Control response. Ported from RenameIDPResponse.java.
-/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
-/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
-/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
-/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
-/// caller checks `accepted`, not `status` alone.
+/// Control response. Ported from RenameIDPResponse.java. Byte 0 is the ACK (0) or NACK, byte 1 a status type:
+/// 0 invalid operation, 1 data not in range, 2 command successful. The write counts as done only when byte 0
+/// is ACK and byte 1 is 2. pumpX2's captured replies all read `00 02`; the other types are not confirmed on a
+/// pump. A caller checks `accepted`, not `status` alone.
 public struct RenameIDPResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 169, size: 2, signed: true, type: .response, characteristic: .control, modifiesInsulinDelivery: true)
@@ -2145,7 +2137,7 @@ public struct RenameIDPResponse: ResponseMessage {
         statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = RenameIDPResponse(cargo: raw) }
-    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    /// ACK with status type 2.
     public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
@@ -2195,12 +2187,10 @@ public struct SetG6TransmitterIdResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = SetG6TransmitterIdResponse(cargo: raw) }
 }
 
-/// Control response. Ported from SetIDPSegmentResponse.java.
-/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
-/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
-/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
-/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
-/// caller checks `accepted`, not `status` alone.
+/// Control response. Ported from SetIDPSegmentResponse.java. Byte 0 is the ACK (0) or NACK, byte 1 a status
+/// type: 0 invalid operation, 1 data not in range, 2 command successful. The write counts as done only when
+/// byte 0 is ACK and byte 1 is 2. pumpX2's captured replies all read `00 02`; the other types are not
+/// confirmed on a pump. A caller checks `accepted`, not `status` alone.
 public struct SetIDPSegmentResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 171, size: 2, signed: true, type: .response, characteristic: .control)
@@ -2220,16 +2210,14 @@ public struct SetIDPSegmentResponse: ResponseMessage {
         statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = SetIDPSegmentResponse(cargo: raw) }
-    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    /// ACK with status type 2.
     public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
-/// Control response. Ported from SetIDPSettingsResponse.java.
-/// Byte 0 is the ACK (0) or NACK, byte 1 a status type as Tandem's Mobi app reads it
-/// (`SetIDPGenericStatusType`: 0 invalid operation, 1 data not in range, 2 command successful). The app counts
-/// the write done only when byte 0 is ACK and byte 1 is 2 (`AddNewIDPCargo.isSuccessful`, readable Java; the
-/// other IDP replies go through the same status/type pair). pumpX2's captured replies all read `00 02`. A
-/// caller checks `accepted`, not `status` alone.
+/// Control response. Ported from SetIDPSettingsResponse.java. Byte 0 is the ACK (0) or NACK, byte 1 a status
+/// type: 0 invalid operation, 1 data not in range, 2 command successful. The write counts as done only when
+/// byte 0 is ACK and byte 1 is 2. pumpX2's captured replies all read `00 02`; the other types are not
+/// confirmed on a pump. A caller checks `accepted`, not `status` alone.
 public struct SetIDPSettingsResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 173, size: 2, signed: true, type: .response, characteristic: .control)
@@ -2246,7 +2234,7 @@ public struct SetIDPSettingsResponse: ResponseMessage {
         statusType = Int(raw[1])
     }
     public mutating func parse(_ raw: [UInt8]) { self = SetIDPSettingsResponse(cargo: raw) }
-    /// ACK with status type 2, as Tandem's Mobi app counts success.
+    /// ACK with status type 2.
     public var accepted: Bool { status == 0 && statusType == IDPStatusType.success }
 }
 
@@ -2620,13 +2608,13 @@ public struct CgmSupportPackageStatusResponse: ResponseMessage {
 
 /// Software info for one MCU, as a t:slim X2 sends it (op 143). Ported from CommonSoftwareInfoResponse.java's
 /// t:slim layout: the app version (bytes 0-17), its part, dash and revision numbers (uint32 at 18, 22, 26),
-/// then the bootloader version (30-46) and its part, dash and revision numbers (47, 51, 55). t:connect reads
-/// through byte 58, and pumpX2 builds 59 bytes, so 59 is enough; no t:slim reply is captured. A Mobi answers
-/// the same opcode with another layout (`PumpSoftwareInfoResponse`): decode by model with `SoftwareInfoReply`.
+/// then the bootloader version (30-46) and its part, dash and revision numbers (47, 51, 55). The fields end at
+/// byte 58, and pumpX2 builds 59 bytes, so 59 is enough; no t:slim reply is captured. A Mobi answers the same
+/// opcode with another layout (`PumpSoftwareInfoResponse`): decode by model with `SoftwareInfoReply`.
 public struct CommonSoftwareInfoResponse: ResponseMessage {
     public static let props = MessageProps(
         opCode: 143, size: 60, variableSize: true, type: .response, characteristic: .currentStatus)
-    /// The bytes t:connect reads.
+    /// The bytes the fields take.
     public static let tslimSize = 59
     public var cargo: [UInt8]
     public private(set) var appSoftwareVersion: String = ""
@@ -2654,10 +2642,10 @@ public struct CommonSoftwareInfoResponse: ResponseMessage {
 }
 
 /// Software info for one MCU, as a Mobi sends it on op 143, the opcode a t:slim uses for
-/// `CommonSoftwareInfoResponse`. 51 bytes, the layout Tandem's Mobi app reads and pumpX2 decodes from 50
-/// captured Mobi replies (firmware 7.6 to 7.9): the MCU type the request named (byte 0), the app version
-/// (bytes 1-17), its part and revision numbers (uint32 at 18 and 22), then the bootloader version (26-42)
-/// and its part and revision numbers (43 and 47). No dash numbers.
+/// `CommonSoftwareInfoResponse`. 51 bytes, the layout pumpX2 decodes from 50 captured Mobi replies
+/// (firmware 7.6 to 7.9): the MCU type the request named (byte 0), the app version (bytes 1-17), its part
+/// and revision numbers (uint32 at 18 and 22), then the bootloader version (26-42) and its part and
+/// revision numbers (43 and 47). No dash numbers.
 public struct PumpSoftwareInfoResponse: Sendable, Equatable {
     public static let size = 51
     public let cargo: [UInt8]
@@ -2835,10 +2823,10 @@ public struct GetG6TransmitterHardwareInfoResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = GetG6TransmitterHardwareInfoResponse(cargo: raw) }
 }
 
-/// Read response. Ported from GetSavedG7PairingCodeResponse.java: a u16 G7 pairing code. Tandem's Mobi app has
-/// op 116/117 as its snooze-settings read (byte 0 enabled, byte 1 minutes) instead, and pumpX2's one vector
-/// (`01 1e`) reads either way (code 7681, or enabled for 30 minutes); `GetSavedG7PairingCodeRequest` isn't
-/// sent to a Mobi until a bench settles which.
+/// Read response. Ported from GetSavedG7PairingCodeResponse.java: a u16 G7 pairing code. On a Mobi op 116/117
+/// may be the snooze-settings read (byte 0 enabled, byte 1 minutes) instead: pumpX2's one vector (`01 1e`)
+/// reads either way (code 7681, or enabled for 30 minutes); `GetSavedG7PairingCodeRequest` isn't sent to a
+/// Mobi until a bench settles which.
 public struct GetSavedG7PairingCodeResponse: ResponseMessage {
     public static let props = MessageProps(opCode: 117, size: 2, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
@@ -2859,7 +2847,8 @@ public struct HighestAamResponse: ResponseMessage {
     public var cargo: [UInt8]
     public private(set) var aamId: Int = 0
     public private(set) var faultId: Int = 0
-    /// Byte 8, the AAMType (Tandem's Mobi app: 0 reminder, 1 alert, 2 alarm, 3 CGM alert, 4 malfunction).
+    /// Byte 8, the kind: 0 reminder, 1 alert, 2 alarm, 3 CGM alert, 4 malfunction (not confirmed on a
+    /// pump).
     public private(set) var aamTypeRaw: Int?
     /// Byte 9 and byte 10, when the reply carries them.
     public private(set) var priority: Int?
@@ -2878,8 +2867,8 @@ public struct HighestAamResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = HighestAamResponse(cargo: raw) }
 
     /// The malfunction to acknowledge: `aamId`, the malfunction's bit, when byte 8 says the highest is a
-    /// malfunction and the id is one Tandem's Mobi app acknowledges (0 to 25). Tandem's app doesn't check byte
-    /// 8; checking it is a deliberate fail-closed choice, so an alarm's id is never sent as a malfunction's.
+    /// malfunction and the id is one that can be acknowledged (0 to 25). Checking byte 8 is a deliberate
+    /// fail-closed choice, so an alarm's id is never sent as a malfunction's.
     public var malfunctionToAcknowledge: Int? {
         guard aamTypeRaw == NotificationKind.malfunction.rawValue,
             DismissNotificationRequest.malfunctionIds.contains(aamId)
@@ -2943,8 +2932,8 @@ public struct LastBolusStatusV3Response: ResponseMessage {
     public private(set) var extendedBolusSecondsSincePumpReset: Int = 0
     public private(set) var extendedBolusDuration: Int = 0
 
-    /// A bolus's status in this reply: no record (0), stopping (3) or finished (4). The values are the ones
-    /// Tandem's Mobi app reads; which a t:slim sends when is unverified.
+    /// A bolus's status in this reply: no record (0), stopping (3) or finished (4). Which value a pump
+    /// sends when is unverified.
     public enum BolusStatus: Int, Sendable, CaseIterable {
         case invalid = 0, stopping = 3, finished = 4
     }
@@ -3022,12 +3011,11 @@ public struct PumpFeaturesV2Response: ResponseMessage {
     /// Control-IQ Pro, 2 control, 3 Control-IQ, 4 Dexcom, 5 Abbott, 6 secondary) are sets whose bits mean
     /// other things.
     public var isMainFeatureSet: Bool { supportedFeatureIndexId == 0 }
-    /// Index 6, the secondary feature set. t:connect asks a pump at API 3.2 or later for it.
+    /// Index 6, the secondary feature set, for a pump at API 3.2 or later.
     public var isSecondaryFeatureSet: Bool { supportedFeatureIndexId == 6 }
-    /// The secondary set's bit 9 (0x200), t:connect's `SecondaryFeaturesBitmask.isDynamicCGMWarmupSupported`.
-    /// t:connect reads CGM status C in place of B when `PumpModel.isDynamicCGMWarmupSupported` is set; that the
-    /// flag comes from this bit is matched by name, because its setter isn't in t:connect's Java. pumpX2 names
-    /// only the set's bits 0 to 2. `nil` for a reply about another set.
+    /// The secondary set's bit 9 (0x200), taken as dynamic CGM warm-up: CGM status C is then read in place of
+    /// B. Not confirmed on a pump. pumpX2 names only the set's bits 0 to 2. `nil` for a reply about another
+    /// set.
     public var dynamicCGMWarmupSupported: Bool? {
         isSecondaryFeatureSet ? pumpFeaturesBitmask & 0x200 != 0 : nil
     }
@@ -3075,9 +3063,9 @@ public struct RemindersResponse: ResponseMessage {
     public private(set) var siteChangeDays: Int = 0
     public private(set) var status: Int = 0
 
-    /// One reminder's settings, 11 bytes, as Tandem's Mobi app and pumpX2 read them: frequency (u32), start and
-    /// end in minutes after midnight (u16 each), the active days (a bitmask; its day order isn't stated in
-    /// readable code), enabled, and a validity byte.
+    /// One reminder's settings, 11 bytes, as pumpX2 reads them: frequency (u32), start and end in minutes after
+    /// midnight (u16 each), the active days (a bitmask; its day order isn't known), enabled, and a validity
+    /// byte.
     public struct Reminder: Sendable, Equatable {
         public let frequency: UInt32
         public let startMinutes: Int
@@ -3153,12 +3141,10 @@ public struct StreamDataReadinessResponse: ResponseMessage {
 }
 
 /// PumpStatus, the reply to op 110: one bitmask of what the pump is doing and allows. Ported from
-/// UnknownMobiOpcode110Response.java, which leaves the cargo undecoded. The bits are Tandem's Mobi app's
-/// (`PumpStatus.from(long)`, readable Kotlin): 0 to 10, then 13, 14 and 15; 11 and 12 are not read. The app
-/// reads the cargo into that value in native code; it is read here as the 4-byte little-endian u32, Tandem's
+/// UnknownMobiOpcode110Response.java, which leaves the cargo undecoded. The bits named here are 0 to 10, then
+/// 13, 14 and 15; 11 and 12 are left unnamed. The cargo is read as a 4-byte little-endian u32, the pump's
 /// layout for every multi-byte field, and both of pumpX2's captures of a real Mobi's reply read that way have
-/// the cartridge-installed and ready-for-therapy bits set. What each bit means on the pump is the app's name
-/// for it, not checked on a pump.
+/// the cartridge-installed and ready-for-therapy bits set. What each bit means is not confirmed on a pump.
 public struct UnknownMobiOpcode110Response: ResponseMessage {
     public static let props = MessageProps(opCode: 111, size: 4, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
@@ -3190,10 +3176,9 @@ public struct UnknownMobiOpcode110Response: ResponseMessage {
     public var isReadyForTherapy: Bool { bit(15) }
 }
 
-/// The snooze settings (op 117 on a Mobi), as Tandem's Mobi app decodes them: byte 0 whether snooze is on,
-/// byte 1 its length in minutes, unsigned (the app's choices are 0, 10, 20 and 30). Not registered in
-/// `ResponseParser`, where op 117 is pumpX2's `GetSavedG7PairingCodeResponse`: the link turns a reply to
-/// `SnoozeSettingsRequest` into this. No real Mobi's reply is on record.
+/// The snooze settings (op 117 on a Mobi): byte 0 whether snooze is on, byte 1 its length in minutes,
+/// unsigned. Not registered in `ResponseParser`, where op 117 is pumpX2's `GetSavedG7PairingCodeResponse`:
+/// the link turns a reply to `SnoozeSettingsRequest` into this. No real Mobi's reply is on record.
 public struct SnoozeSettingsResponse: ResponseMessage {
     public static let props = MessageProps(opCode: 117, size: 2, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
@@ -3209,7 +3194,7 @@ public struct SnoozeSettingsResponse: ResponseMessage {
     public mutating func parse(_ raw: [UInt8]) { self = SnoozeSettingsResponse(cargo: raw) }
 }
 
-/// Tandem's Mobi app's name for op 111.
+/// The name used here for op 111.
 public typealias PumpStatusResponse = UnknownMobiOpcode110Response
 
 /// Read response. Ported from TempRateResponse.java.

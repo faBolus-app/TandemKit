@@ -3,9 +3,9 @@ import Testing
 import TandemMessages
 @testable import TandemLink
 
-/// Tandem's Mobi app's developer-menu writes on the link: refused by default, and in a DEBUG build with
-/// `allowsDeveloperWrites` on, sent to a Mobi only, at exactly a `.destructive` grant, after the link holds,
-/// under Tandem's checks. CreateHistoryLog is never sent.
+/// The developer writes on the link: refused by default, and in a DEBUG build with `allowsDeveloperWrites`
+/// on, sent to a Mobi only, at exactly a `.destructive` grant, after the link holds, under their checks.
+/// CreateHistoryLog is never sent.
 @Suite struct DeveloperWriteLinkTests {
     /// The harness Mobi's serial (`LinkHarness.p2Unit`).
     static let serial = LinkHarness.p2Unit.serialNumber
@@ -89,7 +89,7 @@ import TandemMessages
         }
     }
 
-    /// FactoryResetB goes only with the connected pump's serial, Tandem's key and shelf mode off.
+    /// FactoryResetB goes only with the connected pump's serial, `tandemKey` and shelf mode off.
     @Test func factoryResetBGoesOnlyInTandemsFormForThisPump() {
         var h = readyMobi()
         let otherPump = h.submit(FactoryResetBRequest(serialNumber: Self.serial + 1), allowing: .destructive)

@@ -15,16 +15,14 @@ public typealias LinkTime = Double
 
 /// Timings and limits. Every default is either copied from the old client or marked a guess.
 public struct LinkConfiguration: Sendable, Equatable {
-    /// The wait before reconnecting after a drop or a failed connect, as t:connect waits: a base set by
-    /// the error, doubled for each failure in a row before it (`ReconnectLadder.flaps`), up to
-    /// `cooldownCap`. Reconnecting never stops. t:connect's bases are for Android's error codes; these are
-    /// CoreBluetooth's nearest (`LinkReducer`'s cooldown base), a guess until a range-edge bench.
+    /// The wait before reconnecting after a drop or a failed connect: a base set by the error, doubled for
+    /// each failure in a row before it (`ReconnectLadder.flaps`), up to `cooldownCap`. Reconnecting never
+    /// stops. The bases, by CoreBluetooth error (`LinkReducer`'s cooldown base), are a guess until a
+    /// range-edge bench.
     public var cooldown: Double = 1
-    /// The base after a supervision timeout (`CBError.connectionTimeout`), the drop at the edge of range:
-    /// t:connect's for Android's link-layer timeout.
+    /// The base after a supervision timeout (`CBError.connectionTimeout`), the drop at the edge of range.
     public var cooldownAfterTimeout: Double = 3
-    /// The base after a connect that failed (`didFailToConnect`): t:connect's for Android's generic
-    /// error, which is how a connect fails there.
+    /// The base after a connect that failed (`didFailToConnect`).
     public var cooldownAfterFailedConnect: Double = 10
     public var cooldownCap: Double = 30
     /// Drops of an authenticated link, in a row with no hold between, before `connectionUnstable` is reported.
@@ -32,7 +30,7 @@ public struct LinkConfiguration: Sendable, Equatable {
     /// caller already tells from the link being down, not a link that keeps coming back and going. Guess.
     public var unstableAfterDrops = 3
     /// Drops during authentication of a first JPAKE pairing that end it as `pairingDropped`: one retry for
-    /// the radio, then the code is taken as wrong. Guess, from Mobi taking one drop there as a wrong code.
+    /// the radio, then the code is taken as wrong. A guess, not confirmed on a pump.
     public var pairingDropsToFail = 2
     /// From `connected` to ready (services, subscriptions, authentication, handshake). The old
     /// client's establishment bound.
@@ -40,11 +38,10 @@ public struct LinkConfiguration: Sendable, Equatable {
     /// How long a scan for a known pump runs before it counts as a flap (the old client's bound).
     public var scanTimeout: Double = 30
     /// A pairing scan stops and fails as `pumpNotFound` after this long, pumps listed or not, unless the
-    /// strongest pump found advertises that it is accepting connections first (Mobi's pump timer). Only
-    /// then does the scan run on until it is stopped or a pump is picked.
+    /// strongest pump found advertises that it is accepting connections first. Only then does the scan run
+    /// on until it is stopped or a pump is picked.
     public var pairingScanTimeout: Double = 120
-    /// A pump this weak or weaker isn't listed for pairing (Mobi and t:connect: -75 dBm). CoreBluetooth's
-    /// 127, signal unknown, passes, as Mobi's does.
+    /// A pump this weak or weaker isn't listed for pairing. CoreBluetooth's 127, signal unknown, passes.
     public var pairingRSSIFloor = -75
     /// A listed pump is reported again when its signal moves by this many dB, not on every advertisement.
     public var pairingRSSIStep = 5
@@ -66,11 +63,11 @@ public struct LinkConfiguration: Sendable, Equatable {
     /// Closed connections kept in telemetry.
     public var spansKept = 50
     #if DEBUG
-    /// DEBUG builds only, off by default: whether the link sends Tandem's Mobi app's developer-menu writes
+    /// DEBUG builds only, off by default: whether the link sends the developer writes
     /// (`SupportMatrix.developerWrites`: FactoryResetB, ActivateShelfMode, SendTipsControlGenericTest) to a Mobi,
-    /// in the form and under the checks Tandem's app uses. Each still needs a grant of exactly `.destructive` per
-    /// call. A release build has no such setting and refuses all three. CreateHistoryLog is never sent
-    /// (`SupportMatrix.unframedWrites`).
+    /// only in the form and under the checks `SupportMatrix` gives. Each still needs a grant of exactly
+    /// `.destructive` per call. A release build has no such setting and refuses all three. CreateHistoryLog is
+    /// never sent (`SupportMatrix.unframedWrites`).
     public var allowsDeveloperWrites = false
     #endif
 
@@ -87,9 +84,10 @@ public struct LinkConfiguration: Sendable, Equatable {
 }
 
 /// How the link treats one model. The t:slim's is what the link did before it knew a Mobi; the Mobi's
-/// follows Tandem's Mobi app and the records of real Mobis, and says "guess" where neither settles it.
+/// follows the records of real Mobis where there are any, and says "guess" or "unrecorded" where they don't
+/// settle it.
 public struct ModelLinkPolicy: Sendable, Equatable {
-    /// The pairing schemes the model takes. A Mobi has only J-PAKE: its app has no legacy client.
+    /// The pairing schemes the model takes. A Mobi has only J-PAKE.
     public var pairingSchemes: Set<PairingScheme>
     /// What the pump reports in PumpVersion. Any other model's number refuses the connection.
     public var modelNumber: UInt32
@@ -97,8 +95,8 @@ public struct ModelLinkPolicy: Sendable, Equatable {
     /// whose firmware reports a number nobody has captured still connects as before; only a Mobi's number
     /// on it refuses.
     public var requiresModelNumber: Bool
-    /// The API versions the link connects to, nil for any. Tandem's Mobi app refuses a Mobi outside
-    /// 3.8 up to below 4.0, and so does the link; nothing limits a t:slim.
+    /// The API versions the link connects to, nil for any. The link refuses a Mobi outside 3.8 up to below
+    /// 4.0; nothing limits a t:slim.
     public var apiWindow: Range<ApiVersion>?
     /// How long an authenticated, handshaken link must stay up before it counts as held: the ladder
     /// resets, so a later drop waits only its base cooldown, and probes may run.
@@ -161,11 +159,11 @@ public struct ModelLinkPolicy: Sendable, Equatable {
         apiWindow: nil,
         // Guess: well past P1's drop 2.0 s after pairing, so that drop stays a flap.
         holdWindow: 10,
-        // t:connect's ladder after every drop.
+        // The cooldown ladder after every drop.
         reconnectsAtOnceAfterDrop: false,
-        // t:connect only logs bit 19, so it's ignored on a t:slim.
+        // Bit 19 is ignored on a t:slim.
         pausesOnBit19: false,
-        // A cancel waits behind an unanswered request, as t:connect's does.
+        // A cancel waits behind an unanswered request.
         cancelJumpsQueue: false,
         errorNamesRequest: false, requiresSignedReplies: true)
 
@@ -178,18 +176,19 @@ public struct ModelLinkPolicy: Sendable, Equatable {
         holdWindow: 20,
         // As jwoglom's driver does on iOS. Bounding it to the first drop in a row is ours.
         reconnectsAtOnceAfterDrop: true,
-        // Exactly as Tandem's Mobi app. What sets bit 19 on a Mobi, and for how long, is unrecorded.
+        // Not confirmed on a pump: what sets bit 19 on a Mobi, and for how long, is unrecorded.
         pausesOnBit19: true,
-        // As Tandem's Mobi app writes its TerminateBolus at the head of its queue. What a Mobi does
-        // with two control requests outstanding is unrecorded.
+        // The cancel goes at the head of the queue. What a Mobi does with two control requests outstanding
+        // is unrecorded.
         cancelJumpsQueue: true,
         // Guess, as jwoglom's driver matches it: no Mobi op-77 is on record.
         errorNamesRequest: true,
-        // Guess: nobody has verified a Mobi reply's signature (Tandem's Mobi app and jwoglom's driver
-        // don't check them), so a Mobi runs without the check until a bench shows they verify.
+        // Guess: nobody has verified a Mobi reply's signature (jwoglom's driver doesn't check it), so a
+        // Mobi runs without the check until a bench shows they verify.
         requiresSignedReplies: false,
-        // Op 116 is the saved G7 code to pumpX2 and the snooze settings to Tandem's Mobi app; pumpX2's one
-        // vector reads either way. The Mobi's own read there, the snooze settings, is sent.
+        // Op 116 is the saved G7 code to pumpX2, but is taken here as a Mobi's snooze settings (not
+        // confirmed on a pump); pumpX2's one vector reads either way. The Mobi's own read there, the snooze
+        // settings, is sent.
         refused: [MessageKey(GetSavedG7PairingCodeRequest.self)],
         ownMeaning: [MessageKey(SnoozeSettingsRequest.self): ObjectIdentifier(SnoozeSettingsRequest.self)])
 }
@@ -247,11 +246,10 @@ public func pumpModel(advertisedName name: String?) -> PumpModel? {
 }
 
 /// Whether an advertising pump takes a new pairing, from Tandem's manufacturer data (company ID 0x059D):
-/// format byte 0 = 0, then the authentication method, then the pump type in the high nibble and this
-/// state in the low one, as both Tandem apps read it. A Mobi advertises it; nothing shows a t:slim X2
-/// does (both apps take a t:slim with no data as one with no state), so for one it is usually nil.
+/// format byte 0 = 0, then the authentication method, then the pump type in the high nibble and this state
+/// in the low one. A Mobi advertises it; nothing shows a t:slim X2 does, so for one it is usually nil.
 public enum PumpRegistrationState: UInt8, Sendable, Equatable {
-    /// NONE in both apps; not `none`, which would read as `Optional.none` beside an optional state.
+    /// No state; not `none`, which would read as `Optional.none` beside an optional state.
     case noState = 0
     case acceptingConnections = 1
     case registered = 2
@@ -267,10 +265,10 @@ public enum PumpRegistrationState: UInt8, Sendable, Equatable {
 
 /// The pairing step a Mobi advertises in the byte that holds the pump type and registration state: byte 4 of
 /// Tandem's manufacturer data (`PumpAdvertisement.typeAndStateByte`), the last byte of the five that
-/// jwoglom/TandemKit reads it from (it takes the last byte, whatever the length). jwoglom/TandemKit's onboarding, which pairs real Mobis, waits for 0x12
-/// before it asks for the code, and its field logs record both values. Tandem's app names the low nibble
-/// 1 ACCEPTING_CONNECTIONS and 2 REGISTERED (`PumpRegistrationState`); the names here follow what the pump
-/// is doing when it advertises them, as jwoglom's driver records it.
+/// jwoglom/TandemKit reads it from (it takes the last byte, whatever the length). jwoglom/TandemKit's onboarding,
+/// which pairs real Mobis, waits for 0x12 before it asks for the code, and its field logs record both values. The low
+/// nibble is 1 for accepting connections and 2 for registered (`PumpRegistrationState`); the names here follow what
+/// the pump is doing when it advertises them, as jwoglom's driver records it.
 public enum MobiPairingStep: UInt8, Sendable, Equatable {
     /// On the charging pad, before the double-press.
     case onChargingPad = 0x11
@@ -446,8 +444,8 @@ public enum LinkFailure: Error, Sendable, Equatable {
     case identityMismatch(stored: PumpModel, seen: PumpModel)
     /// A pairing scan found nothing in time.
     case pumpNotFound
-    /// A first JPAKE pairing's link dropped during authentication twice in a row. Mobi takes a drop there as
-    /// the pump's answer to a wrong code.
+    /// A first JPAKE pairing's link dropped during authentication twice in a row, which is taken as the
+    /// pump's answer to a wrong code (not confirmed on a pump).
     case pairingDropped
     /// The pump's reported model number isn't its model's: another model's, or, for a model that needs
     /// one on record (a Mobi), none or an unknown one.
@@ -557,12 +555,13 @@ public enum NotSentReason: Sendable, Equatable {
     /// came with a grant other than exactly `.destructive`.
     case writeBlocked(OperationRisk)
     /// A signed write outside `SupportMatrix.allowedSignedWrites` for the pump's model, or a developer write
-    /// (`SupportMatrix.developerWrites`) the link isn't set to send or that isn't in Tandem's form.
+    /// (`SupportMatrix.developerWrites`) the link isn't set to send or that isn't in the form
+    /// `SupportMatrix` allows.
     case signedWriteNotAllowed
     /// The model isn't known, and the message is restricted to some models.
     case identityUnknown
     /// This pump doesn't support it: per its model, or recorded for this unit and firmware. Also a developer
-    /// write that fails Tandem's checks on this pump: its API floor, or FactoryResetB's serial.
+    /// write that fails its checks on this pump: its API floor, or FactoryResetB's serial.
     case unsupported
     /// It drew the undefined error code more than the retry budget, so P1's error 0 can't loop: on this
     /// connection with the link up (it sits out the connection), or with the link dropping after it (it

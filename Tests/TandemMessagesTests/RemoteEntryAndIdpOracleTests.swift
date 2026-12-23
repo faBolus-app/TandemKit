@@ -5,10 +5,10 @@ import Testing
 /// already parity-locked in OracleParityTests; these pin the specific argument values so a regression fails here.
 @Suite struct RemoteEntryAndIdpOracleTests {
 
-    /// Ground truth from a captured real-app BLE payload (oracle `RemoteBgEntryRequestTest.ID10652`):
-    /// a bolus-window BG is sent as entryType = MANUAL (byte 3 = 0) and source = REMOTE (byte 4 = 1) —
-    /// "entered remotely via BLE". faBolus now sends exactly this (was source = PUMP/0). bg 142,
-    /// pumpTime 1079274, bolusId 10652.
+    /// Ground truth from a captured BLE payload (oracle `RemoteBgEntryRequestTest.ID10652`): a bolus-window
+    /// BG is sent as entryType = MANUAL (byte 3 = 0) and source = REMOTE (byte 4 = 1) — "entered remotely
+    /// via BLE". faBolus now sends exactly this (was source = PUMP/0). bg 142, pumpTime 1079274, bolusId
+    /// 10652.
     @Test func remoteBgEntryManualRemoteMatchesCapture() {
         let req = RemoteBgEntryRequest(
             bg: 142, useForCgmCalibration: false, entryTypeId: 0, sourceId: 1,
@@ -21,10 +21,10 @@ import Testing
     }
 
     /// The `isAutopopBg: false` convenience faBolus USED to call encodes source = PUMP(0) — i.e. NOT
-    /// what any captured vector sends. This guards against regressing back to it.
-    /// Ground truth from a captured real-app payload (oracle `RemoteCarbEntryRequestTest.ID10677`): 5 g,
-    /// pumpTime 1200239, bolusId 10677, third byte 1. The default form gives the same bytes; a t:slim at API
-    /// 4.0 refuses the entry with 0 there.
+    /// what any captured vector sends. This guards against regressing back to it. Ground truth from a
+    /// captured payload (oracle `RemoteCarbEntryRequestTest.ID10677`): 5 g, pumpTime 1200239, bolusId 10677,
+    /// third byte 1. The default form gives the same bytes; a t:slim at API 4.0 refuses the entry with 0
+    /// there.
     @Test func remoteCarbEntryDefaultMatchesCapture() {
         let req = RemoteCarbEntryRequest(carbs: 5, pumpTimeSecondsSinceBoot: 1_200_239, bolusId: 10677)!
         #expect(req.cargo == [5, 0, 1, 111, 80, 18, 0, 181, 41])

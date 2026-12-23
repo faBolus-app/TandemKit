@@ -36,10 +36,9 @@ a bench, its session planner and a command-coverage matrix. The library never li
   InitiateBolus, CancelBolus, remote carb and BG entries, dismissing a notification, and UserInteraction.
 - **Tandem Mobi.** EC-JPAKE pairing, the same reads and bolus writes, and the writes a Mobi needs because
   it has no screen of its own: the pump clock, the Dexcom G6 and G7 session, suspend and resume, the
-  cartridge change and fills, and unpairing. It also has the writes Tandem's Mobi app sends from its
-  settings screens: temp rates, Control-IQ modes and settings, sleep schedules, profiles and their
-  segments, the bolus and basal limits, quick bolus, alert snooze, sounds, reminders, the low-insulin,
-  Auto-Off and CGM alerts, and Find My Pump.
+  cartridge change and fills, and unpairing. It also has the settings writes: temp rates, Control-IQ modes
+  and settings, sleep schedules, profiles and their segments, the bolus and basal limits, quick bolus, alert
+  snooze, sounds, reminders, the low-insulin, Auto-Off and CGM alerts, and Find My Pump.
 
 The link connects to a t:slim X2 only, unless the caller adds the Mobi to
 `LinkConfiguration.supportedModels`. It decides the model once per connection, from the advertised name, a

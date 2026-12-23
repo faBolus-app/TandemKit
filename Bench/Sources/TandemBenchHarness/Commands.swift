@@ -372,9 +372,9 @@ func therapy(_ s: BenchSession, minutes: Double) async {
         samples += 1
         // On a Mobi every one of these reads is a careful probe, and the first op-77 ends probing for the
         // connection: the basal and its temp rate first there (what the suspended and temp-rate check reads),
-        // with the temp rate from TempRateStatus, the read Tandem's Mobi app makes, not TempRate. On a t:slim,
-        // the reads faBolus already sends first: an op-77 on TempRate or an IOB read ends probing, and the
-        // profile and basal reads would be lost with it.
+        // with the temp rate from TempRateStatus, not TempRate. On a t:slim, the reads faBolus already sends
+        // first: an op-77 on TempRate or an IOB read ends probing, and the profile and basal reads would be
+        // lost with it.
         let mobi = s.model == .mobi
         if !mobi { await activeProfile(s) }
         if let b = s.reply(await s.request(CurrentBasalStatusRequest()), as: CurrentBasalStatusResponse.self) {
@@ -481,13 +481,12 @@ func api(_ s: BenchSession) async {
 
 // MARK: status reads
 
-/// The three status reads the library lists as rejected on P2 from the old app, which recorded a
-/// rejection after any error, and CurrentActiveIdpValues beside HomeScreenMirror (Tandem's Mobi app never
-/// sends it, so a Mobi's answer is the question). Each goes out once; on a pump with no answer of its own
-/// recorded, a class rejection makes it a careful probe (on a Mobi, every one of them is), and the first
-/// op-77 ends probing for the connection, so a read after it reports `probeStopped` (run the command again
-/// for the rest). On a Mobi, InsulinStatus is Tandem's InsulinGauge and CurrentBatteryV2 its CurrentBatteryB:
-/// the same opcodes, so the same requests.
+/// The three status reads the library lists as rejected on P2 from the old app, which recorded a rejection
+/// after any error, and CurrentActiveIdpValues beside HomeScreenMirror (whether a Mobi answers it is the
+/// question). Each goes out once; on a pump with no answer of its own recorded, a class rejection makes it a
+/// careful probe (on a Mobi, every one of them is), and the first op-77 ends probing for the connection, so a
+/// read after it reports `probeStopped` (run the command again for the rest). InsulinStatus and
+/// CurrentBatteryV2 are the same requests on both models.
 @MainActor
 func statusReads(_ s: BenchSession) async {
     var verdicts: [String] = []
@@ -496,7 +495,7 @@ func statusReads(_ s: BenchSession) async {
     if let r = s.reply(insulin, as: InsulinStatusResponse.self) {
         say(
             "  insulin \(r.currentInsulinAmount) U, fill status (byte 2) \(r.fillStatusId) "
-                + "(\(r.fillStatus.map { "\($0), as Tandem's Mobi app reads it" } ?? "not a value Tandem's Mobi app names")), "
+                + "(\(r.fillStatus.map { "\($0)" } ?? "not a named value")), "
                 + "low threshold \(r.insulinLowAmount) U")
     }
     verdict("InsulinStatus", insulin)
@@ -591,8 +590,8 @@ func monitor(_ s: BenchSession, poll: Double?, battery: Double, minutes: Double?
     }
 }
 
-/// The battery percent by the read the pump's own app makes: CurrentBatteryV2 (Tandem's CurrentBatteryB) on
-/// a Mobi, CurrentBatteryV1 on a t:slim as before.
+/// The battery percent by the read for the model: CurrentBatteryV2 on a Mobi, CurrentBatteryV1 on a t:slim
+/// as before.
 @MainActor
 func batteryPercent(_ s: BenchSession) async -> Int? {
     if s.model == .mobi {

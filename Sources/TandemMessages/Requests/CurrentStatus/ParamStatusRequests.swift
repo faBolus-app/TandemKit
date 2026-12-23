@@ -59,11 +59,11 @@ public struct CommonSoftwareInfoRequest: Message {
 
 /// Creates `numberOfLogs` history logs (opcode 0x7E → 0x7F). uint32 cargo.
 ///
-/// Tandem's Mobi app sends it from its developer menu only, with 322432, to fill the pump's history-log
-/// memory with synthetic logs; it says the pump refuses it except on Tandem's test firmware, and while a CGM
-/// session, insulin delivery or Control-IQ is on, or off the charger. Filling the memory pushes out the real
-/// logs, so it's `.destructive`. Unsigned on current status, as pumpX2 builds it; how a Mobi expects it is on
-/// no record, so TandemKit never sends it (`SupportMatrix.unframedWrites`).
+/// For development only: it fills the pump's history-log memory with synthetic logs. The pump is expected to
+/// refuse it except on Tandem's test firmware, and while a CGM session, insulin delivery or Control-IQ is on,
+/// or off the charger (not confirmed on a pump). Filling the memory pushes out the real logs, so it's
+/// `.destructive`. Unsigned on current status, as pumpX2 builds it; how a Mobi expects it is on no record, so
+/// TandemKit never sends it (`SupportMatrix.unframedWrites`).
 public struct CreateHistoryLogRequest: Message {
     public static let props = MessageProps(
         opCode: 0x7E, size: 4, type: .request, characteristic: .currentStatus, risk: .destructive,
@@ -131,9 +131,8 @@ public struct ActiveAamBitsRequest: Message {
     public static let props = MessageProps(
         opCode: 0x92, size: 1, type: .request, characteristic: .currentStatus, responseOpCode: 0x93, minApi: .mobi_v3_5)
 
-    /// Which kind of alert the read asks about: the one byte of cargo Tandem's Mobi app sends (its AAMType,
-    /// by ordinal). The numbering is the app's enum order, inferred from its code; pumpX2 has no constructor
-    /// that sets the byte.
+    /// Which kind of alert the read asks about: the one byte of cargo. The numbering is not confirmed on a
+    /// pump, and pumpX2 has no constructor that sets the byte.
     public enum AAMType: UInt8, Sendable, CaseIterable {
         case reminder = 0
         case alert = 1

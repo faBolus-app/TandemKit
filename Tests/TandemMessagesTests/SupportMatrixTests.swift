@@ -24,8 +24,8 @@ import Testing
                 SupportMatrix.isAllowedSignedWrite(
                     DismissNotificationRequest(kind: .alert, notificationId: 1)!, on: model))
             #expect(SupportMatrix.isAllowedSignedWrite(BolusPermissionReleaseRequest(bolusID: 1)!, on: model))
-            // UserInteraction is allowed, as t:connect sends it; the bench's extra write exists only under the
-            // BenchWrites trait, which this build lacks.
+            // UserInteraction is allowed; the bench's extra write exists only under the BenchWrites trait,
+            // which this build lacks.
             #expect(SupportMatrix.isAllowedSignedWrite(UserInteractionRequest(), on: model))
             // Unsigned: not the allowlist's business.
             #expect(SupportMatrix.isAllowedSignedWrite(PumpVersionRequest(), on: model))
@@ -166,8 +166,8 @@ import Testing
         #expect(m.entry(for: HistoryLogRequest(), unit: nil, model: .tslim, apiVersion: .v2_5).status == .supported)
     }
 
-    /// The profile reads are never pre-marked suspected: the sweep's op-77 came from empty cargo, and the
-    /// official apps send both to every t:slim. They go as ordinary untested reads, not one-a-connection probes.
+    /// The profile reads are never pre-marked suspected: the sweep's op-77 came from empty cargo. They go as
+    /// ordinary untested reads, not one-a-connection probes.
     @Test func profileReadsAreNeverPreMarked() {
         let m = SupportMatrix()
         let reads: [any Message] = [IDPSettingsRequest(idpId: 0), IDPSegmentRequest(idpId: 0, segmentIndex: 0)]

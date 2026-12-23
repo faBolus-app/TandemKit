@@ -439,7 +439,7 @@
       "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on",
+      "note" : "never sent — a developer write, which the bench doesn't turn on",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "notApplicable",
       "timestamp" : "2026-12-17T00:00:00Z"
@@ -1999,7 +1999,7 @@
       "firmware" : "API 3.8",
       "lane" : "read",
       "model" : "mobi",
-      "note" : "never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on",
+      "note" : "never sent — a developer write, which the bench doesn't turn on",
       "session" : "mobi · API 3.8 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "notApplicable",
       "timestamp" : "2026-12-17T00:00:00Z"
@@ -5167,7 +5167,7 @@
       "firmware" : "API 3.4",
       "lane" : "read",
       "model" : "tslim",
-      "note" : "never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on",
+      "note" : "never sent — a developer write, which the bench doesn't turn on",
       "session" : "tslim · API 3.4 · jpake · cart=yes · cgm=no · saline-deliver",
       "state" : "notApplicable",
       "timestamp" : "2026-12-17T00:00:00Z"
@@ -6727,7 +6727,7 @@
       "firmware" : "API 3.4",
       "lane" : "read",
       "model" : "tslim",
-      "note" : "never sent — one of Tandem's developer-menu writes, which the bench doesn't turn on",
+      "note" : "never sent — a developer write, which the bench doesn't turn on",
       "session" : "tslim · API 3.4 · jpake · cart=yes · cgm=yes · saline-deliver",
       "state" : "notApplicable",
       "timestamp" : "2026-12-17T00:00:00Z"

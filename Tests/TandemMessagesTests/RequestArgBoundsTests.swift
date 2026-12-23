@@ -2,8 +2,8 @@ import Testing
 import TandemMessages
 
 /// Request constructors must reject out-of-range arguments before any truncating byte-encode helper
-/// can turn them into a different valid command (e.g. percent 65536 silently becoming 0%).
-/// Max-bolus floor is 1.0 U (1000 mU), matching pumpX2; the max-basal floor is 0.2 U/hr, Tandem's Mobi app's.
+/// can turn them into a different valid command (e.g. percent 65536 silently becoming 0%). Max-bolus floor is
+/// 1.0 U (1000 mU), matching pumpX2; the max-basal floor is 0.2 U/hr (pumpX2's is 1.0).
 @Suite struct RequestArgBoundsTests {
 
     // MARK: - SetTempRateRequest

@@ -12,14 +12,13 @@ import Testing
 ///
 /// F2 moves that restriction onto the axis it actually belongs to: `supportedDevices: [.mobi]`.
 ///
-/// **Scope — two messages, and why not five.** `LastBolusStatusV3Request` was the third; it is now sent
-/// to a t:slim at API 3.1 or later, as t:connect asks for it (its own test is at the end). Only messages whose Mobi restriction is
-/// INHERITED from upstream pumpX2's `MOBI_API_V3_5` tagging are covered. The two AAM reads that also carry
-/// `.mobi_v3_5` (`HighestAamRequest` op-120, `ActiveAamBitsRequest` op-146) are deliberately EXCLUDED: that
-/// floor is this repo's own Control-IQ-era proxy, not an upstream device-family claim, and
-/// `MessagePropsGatingTests.aamReadsCarryTheControlIQEraFloor()` affirmatively asserts
-/// `supportedDevices == nil` for both because a Control-IQ t:slim at a high-enough API may legitimately
-/// support them. That contract was set with more evidence than this session had; it wins. The exposure it
+/// **Scope — two messages, and why not five.** `LastBolusStatusV3Request` was the third; it is now sent to a t:slim at
+/// API 3.1 or later (its own test is at the end). Only messages whose Mobi restriction is INHERITED from upstream
+/// pumpX2's `MOBI_API_V3_5` tagging are covered. The two AAM reads that also carry `.mobi_v3_5` (`HighestAamRequest`
+/// op-120, `ActiveAamBitsRequest` op-146) are deliberately EXCLUDED: that floor is this repo's own Control-IQ-era
+/// proxy, not an upstream device-family claim, and `MessagePropsGatingTests.aamReadsCarryTheControlIQEraFloor()`
+/// affirmatively asserts `supportedDevices == nil` for both because a Control-IQ t:slim at a high-enough API may
+/// legitimately support them. That contract was set with more evidence than this session had; it wins. The exposure it
 /// leaves on an above-table pump is recorded in the session file as residual, needing fail-closed version
 /// classification rather than a device tag.
 ///
@@ -118,9 +117,9 @@ import Testing
         }
     }
 
-    // MARK: - LastBolusStatusV3, by t:connect's version table
+    // MARK: - LastBolusStatusV3, by API version
 
-    /// t:connect asks a t:slim for LastBolusStatus C at API 3.1 or later, and Mobi always.
+    /// LastBolusStatus C goes to a t:slim at API 3.1 or later, and to any Mobi.
     @Test func lastBolusStatusCGoesToATslimFromAPI3Point1() {
         let props = LastBolusStatusV3Request.props
         #expect(props.supportedDevices == nil)

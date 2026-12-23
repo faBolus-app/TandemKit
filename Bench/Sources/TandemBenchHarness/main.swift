@@ -71,9 +71,9 @@ let usage = """
                                 at most 12 an hour, logged in ~/.tandemkit-bench/bench-boluses.json
                                 (PUMP_BOLUS_LOG)
                                 --entries before|after: the BG and carb entries before InitiateBolus (the
-                                t:slim order, the default) or once it is answered (Tandem's Mobi app's order)
+                                t:slim order, the default) or once it is answered
                                 --overlap (cancel only): write the cancel while a CurrentBolusStatus read
-                                still waits for its reply, as Mobi does (bench step 15)
+                                still waits for its reply (bench step 15)
                                 --once-delivering (cancel only): cancel once the pump reports the bolus
                                 delivering (status 1) rather than as soon as it accepts it
                                 --before-reply (cancel only, a Mobi): CancelBolus written as soon as
@@ -86,12 +86,12 @@ let usage = """
                                 --released-id (units only): the permission is released first, then
                                 InitiateBolus goes with the released id
       bolus extended [--minutes M] [--bg MGDL] [--cancel-after S] [--entries before|after]
-                                0.05 U now and 0.05 U later over M minutes (15-30, Tandem's Mobi app's
-                                bounds for 0.05 U; default 15), Tandem's captured form; --cancel-after cancels
+                                0.05 U now and 0.05 U later over M minutes (15-30, the bounds
+                                for 0.05 U; default 15), the captured form; --cancel-after cancels
                                 it S seconds after the pump accepts it; settled by hand (`bolus settle`)
       bolus extended --two-hours [--bg MGDL] [--cancel-after S] [--entries before|after]
                                 the two-hour step only: 0.05 U now and 0.2 U later over 120 minutes, 0.25 U
-                                in all (0.2 U is the smallest later part Tandem's Mobi app offers for 2 h)
+                                in all (0.2 U is the smallest later part allowed for 2 h)
       permission [seconds]      one BolusPermission held for that long (default 120) and released, with no
                                 bolus: whether the pump revokes it (notice bit 31), and why
                                 (BolusPermissionChangeReason); needs PUMP_BENCH_WRITES=1

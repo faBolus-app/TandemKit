@@ -7,8 +7,8 @@ import Foundation
 
 /// Activates shelf/storage mode (opcode 0xBA → 0xBB). Empty cargo. Dangerous.
 ///
-/// Tandem's Mobi app sends it from its developer menu only. A developer write
-/// (`SupportMatrix.developerWrites`).
+/// For development only. A developer write (`SupportMatrix.developerWrites`), with no record of a real Mobi
+/// accepting it.
 public struct ActivateShelfModeRequest: Message {
     public static let props = MessageProps(
         opCode: 0xBA, size: 0, signed: true, type: .request, characteristic: .control, risk: .destructive,
@@ -20,10 +20,10 @@ public struct ActivateShelfModeRequest: Message {
 
 /// Disconnects the pump BLE session (opcode 0xBE → 0xBF). Empty cargo. Dangerous.
 ///
-/// Tandem's Mobi app sends it to unpair, and a real Mobi answered it with status 0. What the pump does after
-/// that (when it drops the link, whether it forgets the pairing at once) is on no record, and the link treats
-/// a drop after it like any other: it reconnects. A caller that sends it stops the link
-/// (`PumpConnection.stop()`) and forgets the pairing whatever the outcome.
+/// It unpairs, and a real Mobi answered it with status 0. What the pump does after that (when it drops the
+/// link, whether it forgets the pairing at once) is on no record, and the link treats a drop after it like
+/// any other: it reconnects. A caller that sends it stops the link (`PumpConnection.stop()`) and forgets the
+/// pairing whatever the outcome.
 public struct DisconnectPumpRequest: Message {
     // Device gating (F2, debug `pump-software-4-0-unknown-version`): Mobi restriction moved onto the MODEL
     // axis. A t:slim X2 at the observed API 4.0 sits above the entire `ApiVersion` table, so the
@@ -53,18 +53,17 @@ public struct FactoryResetRequest: Message {
 /// Factory reset "B" variant (opcode 0x7C → 0x7D). 9-byte cargo: uint32 key + uint32 serialNumber
 /// + enableShelfMode. DESTRUCTIVE.
 ///
-/// Tandem's Mobi app sends it from its developer menu only, as `init(serialNumber:)` builds it. A developer
-/// write (`SupportMatrix.developerWrites`).
+/// For development only, as `init(serialNumber:)` builds it. A developer write
+/// (`SupportMatrix.developerWrites`), with no record of a real Mobi accepting it.
 public struct FactoryResetBRequest: Message {
     public static let props = MessageProps(
         opCode: 0x7C, size: 9, signed: true, type: .request, characteristic: .control, risk: .destructive,
         responseOpCode: 0x7D)
-    /// The key Tandem's Mobi app sends (its developer menu's factory-reset handler in `DMVViewModel`, which builds
-    /// the request with this key, the pump's serial and shelf mode off).
+    /// The key a factory reset is sent with, beside the pump's serial and shelf mode off. Not confirmed on a pump.
     public static let tandemKey: UInt32 = 0xAAC3553C
     public var cargo: [UInt8]
     public init() { cargo = [] }
-    /// As Tandem's Mobi app sends it: its key, the pump's serial number (PumpVersion), shelf mode off.
+    /// The one form the link sends: `tandemKey`, the pump's serial number (PumpVersion), shelf mode off.
     public init(serialNumber: UInt32) {
         self.init(key: Self.tandemKey, serialNumber: serialNumber, enableShelfMode: false)
     }
@@ -74,9 +73,9 @@ public struct FactoryResetBRequest: Message {
     public mutating func parse(_ raw: [UInt8]) { cargo = removeSignedRequestHmacBytes(raw) }
 }
 
-/// Marks a user interaction (opcode 0x84 → 0x85). Empty cargo.
-/// Tells the pump the user is interacting, resetting its inactivity timer. t:connect sends it when the
-/// bolus screen opens, at API 3.0 or later; that choice is the caller's, as with every API floor.
+/// Marks a user interaction (opcode 0x84 → 0x85). Empty cargo. Tells the pump the user is interacting,
+/// resetting its inactivity timer. Meant for when a bolus screen opens, at API 3.0 or later; that choice is
+/// the caller's, as with every API floor.
 public struct UserInteractionRequest: Message {
     public static let props = MessageProps(
         opCode: 0x84, size: 0, signed: true, type: .request, characteristic: .control, responseOpCode: 0x85)
@@ -103,12 +102,12 @@ public struct StreamDataPreflightRequest: Message {
 
 /// TIPS control generic test (opcode 0x76 → 0x77). 24-byte cargo: 6 × uint32 params.
 ///
-/// Tandem's Mobi app sends it from its developer menu only. Its first parameter names the test: 1 overrides
-/// the battery charge the pump reports (parameter 2 the percent, 3 a delay in seconds), 2 puts a junk log in
-/// the history-log stream, 3 resets the history log's sequence number, 4 corrupts the history log's
-/// current-status reply. The app says it needs Tandem's test pump firmware. `.destructive`, for what 3 and
-/// 4 do to the pump's history. A developer write (`SupportMatrix.developerWrites`), sent only for a type from 1 to
-/// 4, and for type 1 a charge from 0 to 101 percent, as the app limits it (`TandemPumpControlClientImpl`).
+/// For development only. Its first parameter names the test (none confirmed on a pump): 1 overrides the battery
+/// charge the pump reports (parameter 2 the percent, 3 a delay in seconds), 2 puts a junk log in the history-log
+/// stream, 3 resets the history log's sequence number, 4 corrupts the history log's current-status reply. It is
+/// understood to need Tandem's test pump firmware. `.destructive`, for what 3 and 4 do to the pump's history. A
+/// developer write (`SupportMatrix.developerWrites`), sent only for a type from 1 to 4, and for type 1 a charge
+/// from 0 to 101 percent.
 public struct SendTipsControlGenericTestRequest: Message {
     public static let props = MessageProps(
         opCode: 0x76, size: 24, signed: true, type: .request, characteristic: .control, risk: .destructive,
