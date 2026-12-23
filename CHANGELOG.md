@@ -528,7 +528,7 @@ longer hold up requests, and catch-up after suspension in the right order. faBol
   the foreground during the delay cancels it and runs the timer for what is left; after the delay, the
   pending connect is reissued as before. A system that rejects
   the option (`CBError.invalidParameters`) gets a plain connect, with no flap, and no delay is tried again.
-  That bluetoothd holds the delay while the app is suspended is unverified on a phone (`WIP-REGISTER.md`).
+  That bluetoothd holds the delay while the app is suspended is unverified on a phone.
 - The link's drop record (a read that drops the link sits out) is kept per pump, for the last four, so
   `stop`, a pairing scan, or trying another pump no longer forgets the paired pump's.
 
