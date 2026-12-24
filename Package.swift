@@ -71,8 +71,10 @@ let package = Package(
 
         // Tests. The oracle (cliparser) tests live in TandemMessagesTests. The bench tooling and the
         // hardware tests are a separate package, Bench/, which the library never links.
-        .testTarget(name: "TandemMessagesTests", dependencies: ["TandemMessages"]),
-        .testTarget(name: "TandemAuthTests", dependencies: ["TandemAuth"]),
+        .testTarget(name: "TandemMessagesTests", dependencies: ["TandemMessages", "OracleTestSupport"]),
+        .testTarget(name: "TandemAuthTests", dependencies: ["TandemAuth", "OracleTestSupport"]),
+        // The oracle's Java check, shared by those two. In no product, so an app never builds it.
+        .target(name: "OracleTestSupport", path: "Tests/OracleTestSupport"),
         .testTarget(
             name: "TandemLinkTests", dependencies: ["TandemLink"],
             resources: [.copy("Fixtures")]),

@@ -9,7 +9,7 @@ package's library products and adds:
 
 | Target | What it is |
 | --- | --- |
-| `TandemBench` | Bench session planning, the command-coverage matrix, the bench-bolus planner and the decoders the harness prints with. |
+| `TandemBench` | Bench session planning, the command-coverage matrix, the bench boluses and the decoders the harness prints with. |
 | `TandemBenchHarness` | The bench CLI against a real t:slim X2 or Mobi, on the app's `PumpConnection`: the read-only diagnostics, `monitor`, `dismiss`, and the bench writes. |
 | `TandemBenchTests` | Unit tests for the planner, the matrix and the harness's decoders (no hardware). |
 

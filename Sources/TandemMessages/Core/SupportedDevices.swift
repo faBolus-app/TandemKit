@@ -69,8 +69,8 @@ public extension ApiVersion {
     /// v4.0: the link connects to a Mobi only below this version.
     static let v4 = ApiVersion(major: 4, minor: 0)
     /// Sentinel for messages known to the app but unparseable by any known firmware. Upstream
-    /// `API_FUTURE` (99,99) — a `minApi: .future` floor is above every known pump, so such a
-    /// message is gated for any KNOWN target (and, per fail-open, still sent to an unknown target).
+    /// `API_FUTURE` (99,99) — a `minApi: .future` floor is above every known pump.
+    /// The link doesn't refuse such a message for it (see `MessageProps`).
     static let future = ApiVersion(major: 99, minor: 99)
 
 }

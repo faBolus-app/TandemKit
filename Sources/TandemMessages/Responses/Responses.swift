@@ -1551,18 +1551,17 @@ public struct CurrentBatteryV2Response: ResponseMessage {
 }
 
 /// Current CGM reading + trend (GUI data, V2). `response/currentStatus/CurrentEgvGuiDataV2Response`
-/// (opcode 193, 8 bytes). `cgmReading` is mg/dL; `trendRate` is a signed rate (sign → arrow).
+/// (opcode 193, 8 bytes). `cgmReading` is mg/dL; `trendRate` is a signed rate.
 /// Backing fields shared by the V1 (`CurrentEGVGuiDataResponse`) and V2 (`CurrentEgvGuiDataV2Response`)
-/// EGV reads, which carry identical cargo semantics. Carries the five computed properties that used
-/// to be duplicated byte-for-byte across both structs, so they cannot drift again — the rationale
-/// behind each one is on its own doc comment in the extension below.
+/// EGV reads, which carry identical cargo semantics, so what the extension below derives can't differ between them.
 public protocol EgvGuiData {
     var cgmReading: Int { get }  // mg/dL
     var egvStatusId: Int { get }
     var trendRate: Int { get }  // signed, 0.1 mg/dL/min units
 }
 
-/// The status of a CGM reading, as the pump reports it.
+/// The status of a CGM reading, as the pump reports it. `low` and `high` carry a number, but the sensor is
+/// beyond its range, so the number is not the glucose.
 public enum EGVStatus: Int, Sendable {
     case invalid = 0, valid = 1, low = 2, high = 3, unavailable = 4
 }
@@ -1572,43 +1571,11 @@ public extension EgvGuiData {
     var egvStatus: EGVStatus? { EGVStatus(rawValue: egvStatusId) }
 
     /// `trendRate` is a signed byte in 0.1 mg/dL/min units (matches the pump's ±12.7 range).
+    ///
+    /// The byte's extremes (127 and -128) probably mean "no rate", as in Dexcom's own encoding: read as rates they
+    /// are a rapid rise or fall. Not confirmed on a pump. For an arrow, use `HomeScreenMirrorResponse.cgmTrendArrow`,
+    /// the pump's own icon, which can also say "no arrow".
     var trendRateMgDlPerMin: Double { Double(trendRate) / 10.0 }
-
-    /// `true` when `trendRate` is a **sentinel** rather than a real rate.
-    ///
-    /// Dexcom-family encodings reserve the extreme signed-byte values for "rate unavailable"; this
-    /// project's own G6 decoder guards for exactly that (`DexcomG6Kit.GlucoseRxMessage`:
-    /// `guard glucose.trend > Int8.min, glucose.trend < Int8.max`). Without this guard `0x7f` decodes
-    /// as +12.7 mg/dL/min and reads as a rapid rise — the mechanism behind the reported "app shows
-    /// double-up when the pump shows no arrow" defect.
-    ///
-    /// Unverified against a pump capture: the sentinel value is inferred from the sibling Dexcom
-    /// decoder and from the upstream reference, not confirmed on hardware.
-    var trendRateIsUnavailable: Bool {
-        trendRate >= Int(Int8.max) || trendRate <= Int(Int8.min)
-    }
-
-    /// The trend rate, or `nil` when the pump has no usable rate — either the EGV frame itself is not
-    /// valid (`hasValidReading` is false for status INVALID/UNAVAILABLE) or the rate is a sentinel.
-    var trendRateIfKnown: Double? {
-        guard hasValidReading, !trendRateIsUnavailable else { return nil }
-        return trendRateMgDlPerMin
-    }
-
-    /// A trend arrow derived client-side from `trendRate`, or `nil` when the rate is unknown.
-    ///
-    /// **Prefer `HomeScreenMirrorResponse.cgmTrendArrow`** — the pump's own home-screen icon, which by
-    /// construction agrees with the pump display and can say "no arrow". This derivation has to guess
-    /// Tandem's bucket boundaries, so it can disagree with the pump. Retained only so a caller that has
-    /// not yet polled `HomeScreenMirrorRequest` has something to fall back on, and it returns `nil`
-    /// rather than a fabricated direction whenever the rate is not known.
-    var trendArrow: String? { EgvTrend.arrow(forRate: trendRateIfKnown) }
-
-    /// EGV status per upstream: 0=INVALID, 1=VALID, 2=LOW, 3=HIGH, 4=UNAVAILABLE. LOW and HIGH carry a
-    /// number, but the sensor is beyond its range, so the number is not the glucose.
-    var hasValidReading: Bool {
-        (egvStatusId == 1 || egvStatusId == 2 || egvStatusId == 3) && cgmReading > 0 && cgmReading < 600
-    }
 }
 
 public struct CurrentEgvGuiDataV2Response: ResponseMessage, EgvGuiData {
@@ -1630,32 +1597,6 @@ public struct CurrentEgvGuiDataV2Response: ResponseMessage, EgvGuiData {
         trendRate = Int(Int8(bitPattern: raw[7]))
     }
     public mutating func parse(_ raw: [UInt8]) { self = CurrentEgvGuiDataV2Response(cargo: raw) }
-}
-
-/// Shared trend-arrow derivation for the V1/V2 EGV responses, which carry identical `trendRate`
-/// semantics. Extracted so the two cannot drift — the bucket boundaries are a guess at Tandem's own,
-/// and having one copy per response struct is exactly how the previously-fixed asymmetric-band defect
-/// (see `EgvGuiData.trendArrow`) got introduced.
-public enum EgvTrend {
-    /// A trend arrow derived client-side from a known trend rate (0.1 mg/dL/min units, already
-    /// validated), or `nil` when the rate is not known — never a fabricated direction.
-    public static func arrow(forRate rate: Double?) -> String? {
-        guard let r = rate else { return nil }
-        // Symmetric bands, and no catch-all: a `default` here previously swallowed everything on the
-        // rising side, so any unclassifiable value became a double-up.
-        // |r| >= 3 is "rapid" in BOTH directions. It previously was not: -3.0 matched the single-arrow
-        // band while +3.0 fell through to the catch-all double-up.
-        switch r {
-        case ...(-3): return "⇊"  // falling rapidly
-        case (-3)..<(-2): return "↓"  // falling
-        case (-2)..<(-1): return "↘"  // falling slightly
-        case (-1)...1: return "→"  // steady
-        case 1..<2: return "↗"  // rising slightly
-        case 2..<3: return "↑"  // rising
-        case 3...: return "⇈"  // rising rapidly
-        default: return nil  // unreachable for a finite rate; never guess
-        }
-    }
 }
 
 /// Pump clock. `response/currentStatus/TimeSinceResetResponse` (opcode 55, 8 bytes).
@@ -2745,8 +2686,7 @@ public struct CreateHistoryLogResponse: ResponseMessage {
 /// The V1 twin of `CurrentEgvGuiDataV2Response` (op 193) — identical 8-byte cargo layout and identical
 /// field semantics, and the ONLY EGV read that older t:slim X2 firmware supports. Older pumps reply to
 /// the V2 request (op 192) with `ErrorResponse`/BAD_OPCODE and then tear the BLE link down (seen on a
-/// phone with P1), so those pumps are read with this one. The parity helpers below mirror the V2
-/// struct's exactly so both responses can feed one shared consumer path.
+/// phone with P1), so those pumps are read with this one. `EgvGuiData` lets both feed one consumer path.
 public struct CurrentEGVGuiDataResponse: ResponseMessage, EgvGuiData {
     public static let props = MessageProps(opCode: 35, size: 8, type: .response, characteristic: .currentStatus)
     public var cargo: [UInt8]
@@ -2764,15 +2704,10 @@ public struct CurrentEGVGuiDataResponse: ResponseMessage, EgvGuiData {
         // SIGNED, matching both the reference (`CurrentEGVGuiDataResponse.java`: `this.trendRate =
         // raw[7];` — Java's `byte` sign-extends into the int field) and the V2 twin. This was
         // previously `Int(raw[7])`, an unsigned read: a falling rate of -0.1 mg/dL/min (0xFF) decoded
-        // as +25.5, i.e. every FALLING trend rendered as RAPIDLY RISING. That is the same defect class
-        // `EgvGuiData.trendRateIsUnavailable`'s doc comment describes ("app shows double-up when the
-        // pump shows no arrow"), and it was latent only because nothing consumed this response yet.
+        // as +25.5, i.e. every FALLING trend read as RAPIDLY RISING.
         trendRate = Int(Int8(bitPattern: raw[7]))
     }
     public mutating func parse(_ raw: [UInt8]) { self = CurrentEGVGuiDataResponse(cargo: raw) }
-    // The five computed properties (trendRateMgDlPerMin, trendRateIsUnavailable, trendRateIfKnown,
-    // trendArrow, hasValidReading) come from `EgvGuiData` — identical semantics to the V2 twin,
-    // now a single shared implementation instead of two copies that could drift.
 }
 
 /// Read response. Ported from ExtendedBolusStatusResponse.java.

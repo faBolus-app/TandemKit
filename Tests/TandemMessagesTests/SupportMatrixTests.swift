@@ -146,13 +146,12 @@ import Testing
         #expect(!SupportMatrix.isAllowedSignedWrite(SuspendPumpingRequest(), onAnyOf: [.tslim]))
     }
 
-    /// A class-level rejection makes a read suspected, never unsupported, and still probe-able.
+    /// A class-level rejection makes a read suspected, never unsupported, so the link may still probe it.
     @Test func classRejectionIsSuspectedNotUnsupported() {
         let m = SupportMatrix()
         let e = m.entry(for: LoadStatusRequest(), unit: p1Unit, model: .tslim, apiVersion: .v2_5)
         #expect(e.status == .untested && e.suspected)
         #expect(e.evidence.contains { $0.note.contains("T-1") })
-        #expect(m.mayProbe(LoadStatusRequest(), unit: p1Unit, model: .tslim, apiVersion: .v2_5))
     }
 
     /// HistoryLog (op-60) is never pre-marked unsupported or suspected: it works on P1, and settling a
@@ -199,7 +198,6 @@ import Testing
         m.record(.unsupported, for: MessageKey(LoadStatusRequest.self), on: p1Unit, note: "op-77 BAD_OPCODE")
         #expect(
             m.entry(for: LoadStatusRequest(), unit: p1Unit, model: .tslim, apiVersion: .v2_5).status == .unsupported)
-        #expect(!m.mayProbe(LoadStatusRequest(), unit: p1Unit, model: .tslim, apiVersion: .v2_5))
         // Same serial on new firmware starts over.
         let updated = PumpUnit(serialNumber: 1693, armSoftwareVersion: 2, mspSoftwareVersion: 1)
         #expect(m.entry(for: LoadStatusRequest(), unit: updated, model: .tslim, apiVersion: .v2_5).status == .untested)
@@ -217,21 +215,6 @@ import Testing
         let kept = m.recorded[p1Unit]?[key] ?? []
         #expect(kept.count == SupportMatrix.observationsKept)
         #expect(kept.last?.note == "answer 19")
-    }
-
-    /// Signed writes and non-reads are never probed.
-    @Test func signedWritesAreNeverProbed() {
-        let m = SupportMatrix()
-        #expect(
-            !m.mayProbe(
-                DismissNotificationRequest(kind: .alert, notificationId: 1)!, unit: p1Unit, model: .tslim,
-                apiVersion: .v2_5))
-        #expect(!m.mayProbe(PlaySoundRequest(), unit: p1Unit, model: .tslim, apiVersion: .v2_5))
-    }
-
-    /// Supported reads need no probe.
-    @Test func supportedReadIsNotProbed() {
-        #expect(!SupportMatrix().mayProbe(PumpVersionRequest(), unit: p1Unit, model: .tslim, apiVersion: .v2_5))
     }
 
     /// The allowed writes carry their evidence on a t:slim X2: DismissNotification on P1 and

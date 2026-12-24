@@ -1,4 +1,5 @@
 import Foundation
+import OracleTestSupport
 
 /// Runs the upstream `cliparser` JAR — the byte-level oracle — and returns the packet hex it
 /// produces for a given message. Swift-produced bytes are asserted equal to this ("byte-exact
@@ -49,57 +50,10 @@ enum OracleRunner {
         return "/usr/bin/java"
     }()
 
-    /// `cliparser.jar`'s `Main.class` is class-file major 58 (Java 14); a JDK below 21 cannot
-    /// load it. Below this requirement `isAvailable` must be false, not merely "jar exists and
-    /// java is executable" — a present-but-wrong JVM must read as UNAVAILABLE, never as a
-    /// byte-parity mismatch.
-    static let minimumJavaMajor = 21
+    /// Read once per process; `nil` if it can't be read.
+    static let resolvedJavaMajorVersion = JavaVersion.major(ofJavaAt: javaPath)
 
-    /// Parses the major version out of `java -version` text (written to stderr). Pure, so it can
-    /// be unit-tested with literal inputs independent of any real JVM (anti-vacuity).
-    /// Handles the legacy `"1.8.0_x"` shape (-> 8) as well as modern `"21.0.12.1"` (-> 21).
-    static func parseJavaMajorVersion(from output: String) -> Int? {
-        guard let openQuote = output.firstIndex(of: "\""),
-            let closeQuote = output[output.index(after: openQuote)...].firstIndex(of: "\"")
-        else { return nil }
-        let versionToken = output[output.index(after: openQuote)..<closeQuote]
-        let components = versionToken.split(separator: ".")
-        guard let first = components.first, let firstNum = Int(first) else { return nil }
-        if firstNum == 1, components.count >= 2, let second = Int(components[1]) {
-            return second
-        }
-        return firstNum
-    }
-
-    /// The version-requirement boundary, named so it can be asserted non-vacuously: a
-    /// wrong JVM must be detectable, not just "some JVM found".
-    static func isSupportedJavaMajor(_ major: Int) -> Bool {
-        major >= minimumJavaMajor
-    }
-
-    /// Memoized (spawned at most once per process, matching `javaPath`'s memoization) resolution
-    /// of `javaPath -version`. Any spawn or parse failure resolves to `nil` — fail closed.
-    static let resolvedJavaMajorVersion: Int? = {
-        guard FileManager.default.isExecutableFile(atPath: javaPath) else { return nil }
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: javaPath)
-        proc.arguments = ["-version"]
-        let errPipe = Pipe()
-        proc.standardOutput = Pipe()
-        proc.standardError = errPipe
-        do {
-            try proc.run()
-        } catch {
-            return nil
-        }
-        // `java -version` writes to stderr, not stdout.
-        let errData = errPipe.fileHandleForReading.readDataToEndOfFile()
-        proc.waitUntilExit()
-        guard proc.terminationStatus == 0 else { return nil }
-        return parseJavaMajorVersion(from: String(decoding: errData, as: UTF8.self))
-    }()
-
-    /// True when the JDK, the built oracle JAR, AND a JVM major version >= `minimumJavaMajor` are
+    /// True when the JDK, the built oracle JAR, AND a JVM major version >= `JavaVersion.minimumMajor` are
     /// all present. Used to gate oracle tests so a checkout without a built oracle (or with only
     /// a too-old JVM) still runs the rest of the suite instead of misreporting byte-parity
     /// failures.
@@ -108,7 +62,7 @@ enum OracleRunner {
             FileManager.default.isExecutableFile(atPath: javaPath),
             let major = resolvedJavaMajorVersion
         else { return false }
-        return isSupportedJavaMajor(major)
+        return JavaVersion.isSupported(major: major)
     }
 
     /// A fixed legacy pairing code + pump-time used for signed-message parity tests. The HMAC
@@ -129,7 +83,7 @@ enum OracleRunner {
     ) throws -> EncodeResult {
         guard isAvailable else {
             throw OracleError.unavailable(
-                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(minimumJavaMajor))"
+                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(JavaVersion.minimumMajor))"
             )
         }
         var env: [String: String] = [:]
@@ -163,7 +117,7 @@ enum OracleRunner {
     static func parseRequest(packets: [String], pairingCode: String) throws -> String {
         guard isAvailable else {
             throw OracleError.unavailable(
-                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(minimumJavaMajor))"
+                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(JavaVersion.minimumMajor))"
             )
         }
         let (out, err) = try OracleServer.shared.call(["parse"] + packets, env: ["PUMP_PAIRING_CODE": pairingCode])
@@ -181,7 +135,7 @@ enum OracleRunner {
     static func parseHistoryLog(hex: String) throws -> HistoryLogParse {
         guard isAvailable else {
             throw OracleError.unavailable(
-                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(minimumJavaMajor))"
+                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(JavaVersion.minimumMajor))"
             )
         }
         let (out, err) = try OracleServer.shared.call(["historylog", hex])
@@ -203,7 +157,7 @@ enum OracleRunner {
     static func parseFrame(packets: [String]) throws -> String {
         guard isAvailable else {
             throw OracleError.unavailable(
-                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(minimumJavaMajor))"
+                "jar=\(jarPath) java=\(javaPath) resolvedJavaMajor=\(resolvedJavaMajorVersion.map(String.init) ?? "unknown") (need >= \(JavaVersion.minimumMajor))"
             )
         }
         let (out, err) = try OracleServer.shared.call(["parse"] + packets)

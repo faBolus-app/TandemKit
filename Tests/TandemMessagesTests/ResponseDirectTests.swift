@@ -37,24 +37,7 @@ import Testing
         #expect(m.carbRatioGramsPerUnit == 10.0)
         #expect(m.maxBolusAmount == 25000)
         #expect(m.maxBolusHourlyTotal == 15000)
-        // cargo left @24/@25 == 0 in this fixture, exercised explicitly by
-        // bolusCalcSnapshotCeilingFlagsKnownFalse below.
-        #expect(!m.maxBolusEventsExceeded)
-        #expect(!m.maxIobEventsExceeded)
-    }
-
-    /// BolusCalcDataSnapshotResponse ceiling flags. This fixture asserts layout and the known-false
-    /// case only — do not add a `true`-case assertion without a bench-captured fixture.
-    @Test func bolusCalcSnapshotCeilingFlagsKnownFalse() {
-        var cargo = [UInt8](repeating: 0, count: 46)
-        // maxBolusHourlyTotal (uint32 @20) = 20000 milliunits, ceiling configured but not hit
-        let mbht = Bytes.toUint32(20000)
-        for i in 0..<4 { cargo[20 + i] = mbht[i] }
-        cargo[24] = 0  // maxBolusEventsExceeded — known-false fixture
-        cargo[25] = 0  // maxIobEventsExceeded — known-false fixture
-
-        let m = BolusCalcDataSnapshotResponse(cargo: cargo)
-        #expect(m.maxBolusHourlyTotal == 20000)
+        // Bytes 24 and 25 are 0 here. Assert the true case only from a bench capture with a flag set.
         #expect(!m.maxBolusEventsExceeded)
         #expect(!m.maxIobEventsExceeded)
     }
@@ -369,8 +352,7 @@ import Testing
         #expect(m.currentCarbRatio == 6000)  // regression guard (byte 0-3, unaffected)
     }
 
-    /// EGV V2 parses a 9-byte cargo (Control-IQ+ firmware appends a trailing byte); a VALID
-    /// status (1) with an in-range reading is displayable.
+    /// EGV V2 parses a 9-byte cargo (Control-IQ+ firmware appends a trailing byte).
     @Test func egvV2NineByteCargo() {
         // From a real pump frame c1 08 09 | c5 67 e2 22 9e 00 01 04 00 | crc
         let cargo: [UInt8] = [0xc5, 0x67, 0xe2, 0x22, 0x9e, 0x00, 0x01, 0x04, 0x00]
@@ -378,7 +360,7 @@ import Testing
         #expect(m.cgmReading == 158)
         #expect(m.egvStatusId == 1)  // VALID
         #expect(m.trendRate == 4)
-        #expect(m.hasValidReading)
+        #expect(m.egvStatus == .valid)
     }
 
     /// A short buffer fed to a fixed-size pure-READ `init(cargo:)` must not trap and must zero-default
