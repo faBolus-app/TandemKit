@@ -369,8 +369,7 @@ import Testing
         #expect(m.currentCarbRatio == 6000)  // regression guard (byte 0-3, unaffected)
     }
 
-    /// EGV V2 parses a 9-byte cargo (Control-IQ+ firmware appends a trailing byte); a VALID
-    /// status (1) with an in-range reading is displayable.
+    /// EGV V2 parses a 9-byte cargo (Control-IQ+ firmware appends a trailing byte).
     @Test func egvV2NineByteCargo() {
         // From a real pump frame c1 08 09 | c5 67 e2 22 9e 00 01 04 00 | crc
         let cargo: [UInt8] = [0xc5, 0x67, 0xe2, 0x22, 0x9e, 0x00, 0x01, 0x04, 0x00]
@@ -378,7 +377,7 @@ import Testing
         #expect(m.cgmReading == 158)
         #expect(m.egvStatusId == 1)  // VALID
         #expect(m.trendRate == 4)
-        #expect(m.hasValidReading)
+        #expect(m.egvStatus == .valid)
     }
 
     /// A short buffer fed to a fixed-size pure-READ `init(cargo:)` must not trap and must zero-default

@@ -270,15 +270,4 @@ import Testing
                 frame: frame, characteristic: .control, authenticationKey: key, requireSignature: false)
         }
     }
-
-    /// A Mobi's CGM status read is C when the secondary features report dynamic warm-up, else B, never A.
-    @Test func mobiCGMStatusFormFollowsTheWarmupBit() {
-        let secondary = { (bits: UInt32) in PumpFeaturesV2Response(cargo: [0, 6] + Bytes.toUint32(bits)) }
-        #expect(mobiCGMStatusRequest(secondaryFeatures: secondary(0x200)) is CGMStatusCRequest)
-        #expect(mobiCGMStatusRequest(secondaryFeatures: secondary(0)) is CgmStatusV2Request)
-        #expect(mobiCGMStatusRequest(secondaryFeatures: nil) is CgmStatusV2Request)
-        // A reply about another set says nothing about warm-up.
-        let main = PumpFeaturesV2Response(cargo: [0, 0] + Bytes.toUint32(0x200))
-        #expect(mobiCGMStatusRequest(secondaryFeatures: main) is CgmStatusV2Request)
-    }
 }

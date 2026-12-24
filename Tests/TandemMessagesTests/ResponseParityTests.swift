@@ -539,7 +539,7 @@ import Testing
         #expect(msg.cgmReading == 142)
         #expect(msg.trendRate == 12)
         #expect(msg.egvStatusId == 1)
-        #expect(msg.hasValidReading)
+        #expect(msg.egvStatus == .valid)
     }
 
     @Test func basalStatusResponseParses() throws {

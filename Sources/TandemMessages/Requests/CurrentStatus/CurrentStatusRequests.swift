@@ -182,18 +182,12 @@ public struct CGMStatusRequest: EmptyCurrentStatusRequest {
 }
 public struct CgmStatusV2Request: EmptyCurrentStatusRequest {
     // CGM status B (190 -> 191). For a t:slim at API 3.2 or later, or after a G7 grace-period alert at any API
-    // below 4.1; when to send it is the caller's choice. The 20-byte layout is pumpX2's, for both models.
+    // below 4.1; when to send it is the caller's choice. For a Mobi, unless it takes status C; never the original
+    // form (op 80). The 20-byte layout is pumpX2's, for both models.
     public static let props = statusProps(0xBE)
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { self.cargo = [] }
 }
-/// The CGM status read for a Mobi: status C when the secondary feature set reports dynamic CGM warm-up, else
-/// status B, never the original form. A pump whose secondary features weren't read (nil, or a reply about
-/// another set) gets B. The t:slim's choice goes by API version, and is the caller's.
-public func mobiCGMStatusRequest(secondaryFeatures: PumpFeaturesV2Response?) -> any Message {
-    secondaryFeatures?.dynamicCGMWarmupSupported == true ? CGMStatusCRequest() : CgmStatusV2Request()
-}
-
 public struct CGMStatusCRequest: EmptyCurrentStatusRequest {
     // CGM status C (204 -> 205): status B with the sensor warm-up appended. For use in place of B when the pump
     // reports dynamic CGM warm-up (`PumpFeaturesV2Response.dynamicCGMWarmupSupported`), expected from pump API

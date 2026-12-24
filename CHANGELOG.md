@@ -6,6 +6,17 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+Unused code removed. Source-breaking: see Removed.
+
+### Removed
+
+- The trend arrow worked out from an EGV reply's rate, and its helpers: `EgvTrend` and `EgvGuiData`'s `trendArrow`,
+  `trendRateIfKnown`, `trendRateIsUnavailable` and `hasValidReading`. Use the pump's own icon
+  (`HomeScreenMirrorResponse.cgmTrendArrow`) for the trend, and `egvStatus` for whether a reading is valid.
+- `mobiCGMStatusRequest(secondaryFeatures:)`. Send `CGMStatusCRequest` to a Mobi whose secondary features report
+  `dynamicCGMWarmupSupported`, else `CgmStatusV2Request`.
+- `BenchBolusPlanner`, in the bench package: the bench sends fixed doses (`BenchBolusKind`).
+
 ## [0.23.0] — 2026-12-22
 
 A cancel or suspend is always sent, and the older writes refuse a value that doesn't fit. Source-breaking: see Changed.

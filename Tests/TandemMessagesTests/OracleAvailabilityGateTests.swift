@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import OracleTestSupport
 
 /// Oracle byte-parity must fail closed when the oracle is unavailable. Default/CI/release runs
 /// require JDK 21 + `cliparser.jar`; `PUMPX2_ALLOW_ORACLE_SKIP` is a local Swift-only opt-out and
@@ -43,25 +44,25 @@ import Foundation
     /// inputs, so they run (and can fail) on EVERY host regardless of which JVM is installed.
     @Test func javaMajorVersionParsingIsCorrect() {
         // Modern quoted-version shapes.
-        #expect(OracleRunner.parseJavaMajorVersion(from: #"openjdk version "21.0.12.1" 2026-08-18"#) == 21)
+        #expect(JavaVersion.parseMajor(from: #"openjdk version "21.0.12.1" 2026-08-18"#) == 21)
         #expect(
-            OracleRunner.parseJavaMajorVersion(
+            JavaVersion.parseMajor(
                 from: "openjdk version \"11.0.23\" 2024-04-16 LTS\nOpenJDK Runtime Environment Corretto-11.0.23.9.1"
             ) == 11)
-        #expect(OracleRunner.parseJavaMajorVersion(from: #"openjdk version "14.0.2" 2020-07-14"#) == 14)
+        #expect(JavaVersion.parseMajor(from: #"openjdk version "14.0.2" 2020-07-14"#) == 14)
         // Legacy `1.x` shape (pre-JEP-223 versioning): major is the SECOND component.
-        #expect(OracleRunner.parseJavaMajorVersion(from: #"java version "1.8.0_401""#) == 8)
+        #expect(JavaVersion.parseMajor(from: #"java version "1.8.0_401""#) == 8)
         // Unparseable input must resolve to nil, not a guessed default.
-        #expect(OracleRunner.parseJavaMajorVersion(from: "") == nil)
-        #expect(OracleRunner.parseJavaMajorVersion(from: "not a java version string") == nil)
+        #expect(JavaVersion.parseMajor(from: "") == nil)
+        #expect(JavaVersion.parseMajor(from: "not a java version string") == nil)
     }
 
     /// The >=21 boundary that makes "present-but-wrong JVM" detectable. Asserts BOTH sides so this
-    /// fails if `minimumJavaMajor` is ever loosened below 21.
+    /// fails if `JavaVersion.minimumMajor` is ever loosened below 21.
     @Test func subTwentyOneJvmIsUnsupported() {
-        #expect(!OracleRunner.isSupportedJavaMajor(11))
-        #expect(!OracleRunner.isSupportedJavaMajor(20))
-        #expect(OracleRunner.isSupportedJavaMajor(21))
-        #expect(OracleRunner.isSupportedJavaMajor(22))
+        #expect(!JavaVersion.isSupported(major: 11))
+        #expect(!JavaVersion.isSupported(major: 20))
+        #expect(JavaVersion.isSupported(major: 21))
+        #expect(JavaVersion.isSupported(major: 22))
     }
 }
