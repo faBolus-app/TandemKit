@@ -43,13 +43,13 @@ public struct MessageProps: Sendable {
     /// Explicit risk override; `nil` derives a fail-safe default (see `operationRisk`).
     private let riskOverride: OperationRisk?
 
-    /// Device/API send-gating metadata, the Swift mirror of upstream `@MessageProps`
-    /// `supportedDevices=` / `minApi=`. Both additive-optional; `nil` = unrestricted so existing
-    /// call sites stay sendable. Consumed only by `isSupported(onModel:apiVersion:)`.
+    /// Which pumps a message is for, the Swift mirror of upstream `@MessageProps` `supportedDevices=` / `minApi=`.
+    /// `nil` = unrestricted. The link refuses a message to a pump outside `supportedDevices`, and until it knows
+    /// the model. It doesn't refuse on `minApi`: the support matrix decides from what the pump answers.
 
     /// The pump families this message is legal to send to; `nil` = every device (unrestricted).
     public let supportedDevices: [PumpModel]?
-    /// The minimum negotiated API version this message requires; `nil` = no floor (unrestricted).
+    /// The API version this message is expected from; `nil` = no floor.
     public let minApi: ApiVersion?
 
     public init(
@@ -80,22 +80,6 @@ public struct MessageProps: Sendable {
         self.requestOpCode = requestOpCode
         self.supportedDevices = supportedDevices
         self.minApi = minApi
-    }
-
-    /// Whether this message is legal to send to `model` + `apiVersion`. **Fail-open:**
-    /// unrestricted messages stay sendable; unknown model/api does not refuse.
-    ///
-    /// Each declared dimension (device family, API floor) is evaluated independently: a known
-    /// t:slim must not send a Mobi-only message just because API is still unknown. An unknown
-    /// dimension fails open for that dimension only (API is negotiated via op33 after JPAKE).
-    public func isSupported(onModel model: PumpModel?, apiVersion: ApiVersion?) -> Bool {
-        // Unrestricted message ⇒ always supported (behavior-preserving for every un-annotated message).
-        if supportedDevices == nil && minApi == nil { return true }
-        // Device restriction violated: a KNOWN model is not in the declared device set (independent of API).
-        if let supportedDevices, let model, !supportedDevices.contains(model) { return false }
-        // API floor violated: a KNOWN negotiated version is below the declared minimum (independent of model).
-        if let minApi, let apiVersion, apiVersion < minApi { return false }
-        return true
     }
 
     /// The operation-risk class. Uses the explicit `risk:` when a message declares one;

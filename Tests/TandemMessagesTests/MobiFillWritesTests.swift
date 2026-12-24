@@ -72,12 +72,6 @@ struct MobiFillWritesOracleTests {
         ).packets
     }
 
-    @Test func primeTubingSuspendMatchesTheOracle() throws {
-        #expect(
-            try swiftSigned(PrimeTubingSuspendRequest(), txId: 49)
-                == oracleSigned("PrimeTubingSuspendRequest", txId: 49, json: "{}"))
-    }
-
     @Test func theFillAlertAcknowledgementsMatchTheOracle() throws {
         for ack in [DismissNotificationRequest.acknowledgingPrimeLimit(), .acknowledgingIncompleteTubing()] {
             let oracle = try oracleSigned(

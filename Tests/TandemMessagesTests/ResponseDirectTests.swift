@@ -37,24 +37,7 @@ import Testing
         #expect(m.carbRatioGramsPerUnit == 10.0)
         #expect(m.maxBolusAmount == 25000)
         #expect(m.maxBolusHourlyTotal == 15000)
-        // cargo left @24/@25 == 0 in this fixture, exercised explicitly by
-        // bolusCalcSnapshotCeilingFlagsKnownFalse below.
-        #expect(!m.maxBolusEventsExceeded)
-        #expect(!m.maxIobEventsExceeded)
-    }
-
-    /// BolusCalcDataSnapshotResponse ceiling flags. This fixture asserts layout and the known-false
-    /// case only — do not add a `true`-case assertion without a bench-captured fixture.
-    @Test func bolusCalcSnapshotCeilingFlagsKnownFalse() {
-        var cargo = [UInt8](repeating: 0, count: 46)
-        // maxBolusHourlyTotal (uint32 @20) = 20000 milliunits, ceiling configured but not hit
-        let mbht = Bytes.toUint32(20000)
-        for i in 0..<4 { cargo[20 + i] = mbht[i] }
-        cargo[24] = 0  // maxBolusEventsExceeded — known-false fixture
-        cargo[25] = 0  // maxIobEventsExceeded — known-false fixture
-
-        let m = BolusCalcDataSnapshotResponse(cargo: cargo)
-        #expect(m.maxBolusHourlyTotal == 20000)
+        // Bytes 24 and 25 are 0 here. Assert the true case only from a bench capture with a flag set.
         #expect(!m.maxBolusEventsExceeded)
         #expect(!m.maxIobEventsExceeded)
     }

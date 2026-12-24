@@ -636,8 +636,7 @@ import TandemMessages
     }
 
     @Test func untestedSignedWriteWaitsForTheHoldButIsNotAProbe() {
-        // DismissNotification is untested on P1: it waits for the hold, and a probe that stopped
-        // doesn't block it.
+        // DismissNotification is untested on P1: it waits for the hold.
         var h = readyP1()
         let id = h.submit(DismissNotificationRequest(kind: .alert, notificationId: 1)!, allowing: .benign)
         #expect(h.writes(of: DismissNotificationRequest.self) == 0)
@@ -651,6 +650,31 @@ import TandemMessages
             return
         }
         #expect(h.state.ladder.flaps == 0)
+    }
+
+    /// A probe's op-77 stops the reads still to be probed, not an untested signed write, and a signed write's
+    /// op-77 doesn't stop probing.
+    @Test func aStoppedProbeAndAnUntestedSignedWriteDoNotStopEachOther() {
+        let dismiss = DismissNotificationRequest(kind: .alert, notificationId: 1)!
+        var stopped = readyP1()
+        stopped.advance(by: 10)
+        _ = stopped.submit(LoadStatusRequest())
+        stopped.replyError(code: 6)
+        stopped.advance(by: 1)
+        let probe = stopped.submit(TempRateStatusRequest())
+        #expect(stopped.results[probe] == .notSent(.probeStopped))
+        let write = stopped.submit(dismiss, allowing: .benign)
+        #expect(stopped.results[write] == nil)
+        #expect(stopped.writes(of: DismissNotificationRequest.self) == 1)
+
+        var probing = readyP1()
+        probing.advance(by: 10)
+        _ = probing.submit(dismiss, allowing: .benign)
+        probing.replyError(code: 0, signedAt: Self.pumpTime + 10)
+        probing.advance(by: 1.5)
+        let read = probing.submit(LoadStatusRequest())
+        #expect(probing.results[read] == nil)
+        #expect(probing.writes(of: LoadStatusRequest.self) == 1)
     }
 
     /// On a pump with no evidence (P2's API 4.0), the handshake's own answers make its reads supported, so

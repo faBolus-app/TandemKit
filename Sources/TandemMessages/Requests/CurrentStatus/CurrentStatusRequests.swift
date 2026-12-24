@@ -300,28 +300,12 @@ public struct GetSavedG7PairingCodeRequest: EmptyCurrentStatusRequest {
     public init(emptyCargo: Void = ()) { cargo = [] }
 }
 public struct HighestAamRequest: EmptyCurrentStatusRequest {
-    // op120 → response 121. Auto-adjustment-mode (AAM) read; upstream carries NO floor, but AAM is a
-    // Control-IQ-era capability (its sibling `ActiveAamBitsRequest` is upstream `minApi=MOBI_API_V3_5`).
-    // Debug `tslim-reconnect-loop`: `PumpReadScheduler.alertRead()` auto-polled this on a Control-IQ-off
-    // API-2.5 t:slim X2 → op-77 → the pump tore the BLE link down (~90 ms) → connect/disconnect flap. Given
-    // the SAME `.mobi_v3_5` floor as its AAM sibling — defense-in-depth for the app-side static suppression
-    // in `PumpKnownUnsupportedReads`. Metadata-only (does not affect wire bytes, so OracleParity is
-    // unchanged); fail-open on a nil apiVersion is preserved, so the floor bites only once
-    // a call site supplies a KNOWN below-floor apiVersion — the app-side static suppression is the live fix.
-    // Debug `pump-software-4-0-unknown-version` (F2) considered tagging this `supportedDevices: [.mobi]`
-    // and deliberately did NOT — and neither should anything else. `MessagePropsGatingTests`'
-    // `aamReadsCarryTheControlIQEraFloor()` asserts `supportedDevices == nil` here on purpose: AAM is
-    // API-gated, NOT device-gated, because a Control-IQ t:slim at a high-enough API may legitimately
-    // support it. Unlike the genuinely upstream-MOBI_ONLY messages, the floor above is THIS repo's own
-    // Control-IQ-era proxy, so there is no upstream device-family claim to restore.
-    //
-    // RESIDUAL EXPOSURE (recorded, not fixed): a real t:slim X2 reported API 4.0 — above the entire
-    // `ApiVersion` table — and because the comparison is lower-bound-only, this floor no longer bites on
-    // that pump. The app-side `PumpKnownUnsupportedReads` is keyed on the literal "2.5", so it returns
-    // empty there too. BOTH protections are therefore inert for op-120 on that firmware. The only reason
-    // this is not live is that nothing schedules it: `alertRead()` does not send it and it was removed from
-    // the read burst. The real fix is version classification that fails CLOSED on an unclassifiable
-    // version, not a device tag.
+    // op120 → response 121. Auto-adjustment-mode (AAM) read. Upstream carries no floor; this is the floor of its
+    // sibling `ActiveAamBitsRequest`, since AAM is a Control-IQ-era capability. No `[.mobi]` tag, which
+    // `MessagePropsGatingTests.aamReadsCarryTheControlIQEraFloor()` asserts: a Control-IQ t:slim at a high-enough
+    // API may support it, and upstream doesn't mark it Mobi-only. The floor doesn't stop the link sending it (see
+    // `MessageProps`). An earlier app's polling drew op-77 and a link drop on a Control-IQ-off t:slim X2 at API 2.5,
+    // though that pump answered it on the bench (`SupportMatrix.classEvidence`).
     public static let props = statusProps(120, minApi: .mobi_v3_5)
     public var cargo: [UInt8] = []
     public init(emptyCargo: Void = ()) { cargo = [] }

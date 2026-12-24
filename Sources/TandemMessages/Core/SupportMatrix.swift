@@ -166,14 +166,6 @@ public struct SupportMatrix: Sendable, Equatable, Codable {
         entry(for: MessageKey(message), unit: unit, model: model, apiVersion: apiVersion)
     }
 
-    /// Whether `message` may be sent once as a careful probe: an unsigned read with no answer yet
-    /// on this unit (untested, suspected or not). When is the connection layer's call: alone, after the
-    /// link has held, at most one per connection.
-    public func mayProbe(_ message: some Message, unit: PumpUnit?, model: PumpModel?, apiVersion: ApiVersion?) -> Bool {
-        guard !message.signed, message.operationRisk == .read else { return false }
-        return entry(for: message, unit: unit, model: model, apiVersion: apiVersion).status == .untested
-    }
-
     /// Records what `unit` did with `key`: `.supported` for an answer, `.unsupported` for an op-77
     /// that means the command isn't there (BAD_OPCODE), `.droppedAfterError` for an error 0 that the
     /// link dropped after. Deciding which reply is which is the connection layer's.

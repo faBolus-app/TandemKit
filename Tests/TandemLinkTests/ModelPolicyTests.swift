@@ -751,7 +751,7 @@ import TandemMessages
         let writes: [any Message] = [
             ChangeTimeDateRequest(tandemEpochTime: 1), SuspendPumpingRequest(), ResumePumpingRequest(),
             try FillCannulaRequest(primeSize: 300), EnterChangeCartridgeModeRequest(), DisconnectPumpRequest(),
-            StartDexcomG6SensorSessionRequest(sensorCode: 9311)!
+            StartDexcomG6SensorSessionRequest(sensorCode: 9311)!, SetG6TransmitterIdRequest(txId: "8L459R")
         ]
         for message in writes {
             var tslim = readyTslim()

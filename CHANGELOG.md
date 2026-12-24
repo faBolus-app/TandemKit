@@ -15,6 +15,11 @@ Unused code removed. Source-breaking: see Removed.
   (`HomeScreenMirrorResponse.cgmTrendArrow`) for the trend, and `egvStatus` for whether a reading is valid.
 - `mobiCGMStatusRequest(secondaryFeatures:)`. Send `CGMStatusCRequest` to a Mobi whose secondary features report
   `dynamicCGMWarmupSupported`, else `CgmStatusV2Request`.
+- `MessageProps.isSupported(onModel:apiVersion:)`. The link never asked it, and it disagreed with the link, which
+  refuses a model-restricted message until the model is known and doesn't refuse on `minApi`. Read
+  `supportedDevices` and `minApi`, which stay, or send the message and take the link's answer.
+- `SupportMatrix.mayProbe(_:unit:model:apiVersion:)`. The link decides what to probe; `entry(for:unit:model:apiVersion:)`
+  still gives a command's status.
 - `BenchBolusPlanner`, in the bench package: the bench sends fixed doses (`BenchBolusKind`).
 
 ## [0.23.0] — 2026-12-22
