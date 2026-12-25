@@ -41,7 +41,8 @@ jobs:
 
       - name: The root dependency graph stays LoopKit-free
         run: |
-          if swift package show-dependencies --format json | grep -qi loopkit; then
+          deps=$(swift package show-dependencies --format json)
+          if grep -qi loopkit <<<"$deps"; then
             echo "::error::LoopKit is in the root TandemKit dependency graph"
             exit 1
           fi

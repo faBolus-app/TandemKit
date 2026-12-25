@@ -40,7 +40,7 @@ fi
 # Pull SPDX-ish tokens out of the SBOM and reject any that are known-but-not-allowed.
 while IFS= read -r tok; do
   [[ -n "$tok" ]] || continue
-  if ! printf '%s\n' "$tok" | grep -qE "^($ALLOWED)$"; then
+  if ! grep -qE "^($ALLOWED)$" <<<"$tok"; then
     echo "DISALLOWED LICENSE in $SBOM: '$tok' is not on the SPDX allowlist ($ALLOWED)"; fail=1
   fi
 done < <(grep -oE "$KNOWN_SPDX" "$SBOM" | sort -u)

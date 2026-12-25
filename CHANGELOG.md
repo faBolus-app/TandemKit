@@ -6,7 +6,10 @@ git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
-Unused code removed. Source-breaking: see Removed.
+## [0.24.0] — 2026-12-24
+
+Unused code removed. The bytes sent to a pump and the way its replies are decoded are unchanged. Source-breaking: see
+Removed.
 
 ### Removed
 
@@ -736,7 +739,8 @@ Mbed TLS) and `TandemBLE` (the CoreBluetooth central), then legacy 16-character 
 (`PairingAuth.createV1`, `LegacyPairingCoordinator`) and the 26-byte CONTROL form of the op-77 error reply, both checked
 on an API 2.5 t:slim X2. A signed 0.10 U saline bolus was delivered on a pump.
 
-[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/faBolus-app/TandemKit/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/faBolus-app/TandemKit/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/faBolus-app/TandemKit/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/faBolus-app/TandemKit/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/faBolus-app/TandemKit/compare/v0.20.0...v0.21.0

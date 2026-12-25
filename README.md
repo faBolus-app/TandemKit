@@ -72,7 +72,7 @@ and macOS 13+. CI builds it with Xcode 26.6 and 27.2. Pin a release tag:
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/faBolus-app/TandemKit.git", exact: "0.23.0"),
+.package(url: "https://github.com/faBolus-app/TandemKit.git", exact: "0.24.0"),
 // then, per target:
 .product(name: "TandemMessages", package: "TandemKit"),
 .product(name: "TandemAuth", package: "TandemKit"),
